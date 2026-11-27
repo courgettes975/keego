@@ -3,8 +3,8 @@ KEEGO - version portable (Windows x64)
 
 FORK NON OFFICIEL de KeePassXC. KEEGO n'est ni affilie ni approuve par le projet KeePassXC.
 Base : KeePassXC 2.8.0. Licence : GPL-2 ou GPL-3 (voir COPYING et LICENSE.*).
-Code source : https://github.com/keepassxreboot/keepassxc (amont) ; les modifications de KEEGO
-sont fournies avec ce projet (dossier du fork).
+Code source de KEEGO : https://github.com/courgettes975/keego
+Projet amont : https://github.com/keepassxreboot/keepassxc
 
 UTILISATION
 - Organisation : KEEGO.exe (lanceur) + un dossier KEEGO-fichiers qui contient tout le reste.

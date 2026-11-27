@@ -5890,7 +5890,7 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
         <translation>Licence</translation>
     </message>
     <message>
-        <source>KEEGO is an unofficial fork of KeePassXC. It is not affiliated with or endorsed by the KeePassXC project. License: GNU GPL version 2 or version 3 (see COPYING and the LICENSE.* files in the application folder).</source>
+        <source>Unofficial fork of KeePassXC: KEEGO is not affiliated with or endorsed by the KeePassXC project. License: GNU GPL version 2 or version 3 (see COPYING and the LICENSE.* files in the application folder).</source>
         <translation>KEEGO est un fork non officiel de KeePassXC. Il n’est ni affilié ni approuvé par le projet KeePassXC. Licence : GNU GPL version 2 ou version 3 (voir COPYING et les fichiers LICENSE.* dans le dossier de l’application).</translation>
     </message>
     <message>

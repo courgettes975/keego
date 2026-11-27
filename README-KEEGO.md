@@ -3,7 +3,7 @@
 **KEEGO est un fork NON OFFICIEL de [KeePassXC](https://github.com/keepassxreboot/keepassxc).**
 Il n'est ni affilié, ni approuvé, ni soutenu par le projet KeePassXC. « KeePassXC » est le nom de ce projet amont ; KEEGO est une application distincte.
 
-Base : KeePassXC 2.8.0 (branche `develop`). Licence : GPL-2 ou GPL-3, comme l'amont (voir `COPYING` et `LICENSE.*`).
+Dépôt : <https://github.com/courgettes975/keego>. Base : KeePassXC 2.8.0 (branche `develop`). Licence : GPL-2 ou GPL-3, comme l'amont (voir `COPYING` et `LICENSE.*`).
 
 > **Statut : version de développement, non auditée.** Ne remplacez pas votre gestionnaire actuel sans sauvegarde de vos bases. Aucun audit indépendant n'a été fait (voir `docs/security-audit-fido2.md`).
 

@@ -1188,8 +1188,8 @@ void MainWindow::showLicenseDialog()
 
 void MainWindow::openGitRepositoryUrl()
 {
-    // KEEGO has no public repository of its own yet: the link goes to the upstream KeePassXC project.
-    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/keepassxreboot/keepassxc")));
+    // Public repository of KEEGO (the upstream KeePassXC project is linked from its README)
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/courgettes975/keego")));
 }
 
 void MainWindow::showUpdateCheckDialog()
