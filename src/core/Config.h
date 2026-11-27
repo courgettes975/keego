@@ -245,6 +245,12 @@ public:
     static bool isPortable();
     static QString portableConfigDir();
 
+    // KEEGO: in portable mode, remembered database / key file paths are stored relative to the
+    // application folder so they survive a change of drive letter (USB stick). Absolute paths
+    // from older configs are still read as-is. Exposed for unit tests.
+    static QString toPortablePath(const QString& path, const QString& baseDir);
+    static QString fromPortablePath(const QString& path, const QString& baseDir);
+
 signals:
     void changed(ConfigKey key);
 

@@ -11,8 +11,9 @@ UTILISATION
 - Le fichier ".portable" active le mode portable : la configuration est ecrite dans le dossier
   "config" a cote de KEEGO.exe, pas dans le profil Windows. Ne supprimez pas ce fichier.
 - Gardez vos bases .kdbx a un emplacement que vous controlez ; faites des sauvegardes.
-- Limite connue : les chemins des bases recemment ouvertes peuvent etre memorises en absolu. Si la
-  lettre du lecteur USB change, rouvrez la base manuellement.
+- Les bases recemment ouvertes et les fichiers cles sont memorises avec un chemin RELATIF au dossier
+  de KEEGO (s'ils sont sur la meme cle) : un changement de lettre de lecteur ne les casse pas.
+  Les bases situees sur un autre lecteur restent memorisees avec leur chemin complet.
 
 SECURITE
 - Les verifications de mise a jour sont desactivees (aucun canal KEEGO n'existe encore).

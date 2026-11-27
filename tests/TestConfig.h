@@ -28,6 +28,12 @@ private slots:
 
     void testUpgrade();
     void testURLDoubleClickMigration();
+
+    // KEEGO: relative paths for remembered databases in portable mode
+    void testPortablePathConversion();
+    void testPortablePathRoundTrip();
+    void testPortableConfigStoresRelativePaths();
+    void testNonPortableConfigKeepsAbsolutePaths();
 };
 
 #endif // KEEPASSX_TESTCONFIG_H

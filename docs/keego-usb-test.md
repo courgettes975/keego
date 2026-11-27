@@ -26,7 +26,7 @@ Simulation (`subst X:` sur une copie du paquet, base absente de `E:`) : KEEGO d�
 « Échec d'ouverture de E:\KEEGO-Portable\data\test-usb.kdbx » et propose ce chemin périmé dans les bases récentes.
 Conséquence : si Windows attribue une autre lettre à la clé, l'ouverture automatique des dernières bases échoue ; il faut rouvrir la base à la main.
 
-Correctif à concevoir (phase suivante) : stocker les chemins relatifs au dossier de l'application en mode portable, avec repli sur le chemin absolu, tests unitaires à l'appui.
+**Corrigé** dans `feature/02-portable-relative-paths` : voir `keego-portable-relative-paths.md`.
 
 ## Limites de ce test
 - Un seul support USB, exFAT. NTFS/FAT32, autres machines, clé en lecture seule, retrait à chaud : non testés.

@@ -244,6 +244,121 @@ static const QHash<Config::ConfigKey, ConfigDirective> configStrings = {
 
 QPointer<Config> Config::m_instance(nullptr);
 
+namespace
+{
+    // KEEGO: which settings hold file paths that must stay valid when the portable folder
+    // moves (e.g. a USB stick that gets another drive letter).
+    enum class PathKind
+    {
+        None,
+        String,        // a single path
+        List,          // a list of paths
+        HashKeysValues, // database path -> key file path
+        HashKeys       // database path -> opaque value (not a path)
+    };
+
+    PathKind pathKindFor(Config::ConfigKey key)
+    {
+        switch (key) {
+        case Config::LastActiveDatabase:
+            return PathKind::String;
+        case Config::LastDatabases:
+        case Config::LastOpenedDatabases:
+            return PathKind::List;
+        case Config::LastKeyFiles:
+            return PathKind::HashKeysValues;
+        case Config::LastChallengeResponse:
+            return PathKind::HashKeys;
+        default:
+            return PathKind::None;
+        }
+    }
+
+    using PathFunc = QString (*)(const QString&, const QString&);
+
+    QVariant mapPaths(const QVariant& value, PathKind kind, const QString& baseDir, PathFunc fn)
+    {
+        switch (kind) {
+        case PathKind::String:
+            return value.typeId() == QMetaType::QString ? QVariant(fn(value.toString(), baseDir)) : value;
+        case PathKind::List:
+            // QSettings returns a plain string when a list has a single element
+            if (value.typeId() == QMetaType::QString) {
+                return fn(value.toString(), baseDir);
+            }
+            if (value.typeId() == QMetaType::QStringList) {
+                QStringList out;
+                for (const auto& p : value.toStringList()) {
+                    out << fn(p, baseDir);
+                }
+                return out;
+            }
+            return value;
+        case PathKind::HashKeysValues:
+        case PathKind::HashKeys: {
+            if (value.typeId() != QMetaType::QVariantHash) {
+                return value;
+            }
+            QVariantHash out;
+            const auto hash = value.toHash();
+            for (auto it = hash.constBegin(); it != hash.constEnd(); ++it) {
+                QVariant v = it.value();
+                if (kind == PathKind::HashKeysValues && v.typeId() == QMetaType::QString) {
+                    v = fn(v.toString(), baseDir);
+                }
+                out.insert(fn(it.key(), baseDir), v);
+            }
+            return out;
+        }
+        default:
+            return value;
+        }
+    }
+
+    QVariant portablePathsOnRead(Config::ConfigKey key, const QVariant& value)
+    {
+        const auto kind = pathKindFor(key);
+        if (kind == PathKind::None || !Config::isPortable()) {
+            return value;
+        }
+        return mapPaths(value, kind, QCoreApplication::applicationDirPath(), &Config::fromPortablePath);
+    }
+
+    QVariant portablePathsOnWrite(Config::ConfigKey key, const QVariant& value)
+    {
+        const auto kind = pathKindFor(key);
+        if (kind == PathKind::None || !Config::isPortable()) {
+            return value;
+        }
+        return mapPaths(value, kind, QCoreApplication::applicationDirPath(), &Config::toPortablePath);
+    }
+} // namespace
+
+QString Config::toPortablePath(const QString& path, const QString& baseDir)
+{
+    // Leave empty values, URLs (remote databases), Qt resources and already relative paths untouched
+    if (path.isEmpty() || path.startsWith(QLatin1Char(':')) || path.contains(QStringLiteral("://"))
+        || !QDir::isAbsolutePath(path)) {
+        return path;
+    }
+    const auto relative = QDir(baseDir).relativeFilePath(path);
+    // Different volume (other drive letter, UNC share): no relative form exists, keep absolute
+    if (QDir::isAbsolutePath(relative)) {
+        return path;
+    }
+    return QDir::toNativeSeparators(relative);
+}
+
+QString Config::fromPortablePath(const QString& path, const QString& baseDir)
+{
+    // Absolute paths (written by older versions or on another volume), URLs and resources are kept as-is
+    if (path.isEmpty() || path.startsWith(QLatin1Char(':')) || path.contains(QStringLiteral("://"))
+        || QDir::isAbsolutePath(path)) {
+        return path;
+    }
+    return QDir::toNativeSeparators(QDir::cleanPath(QDir(baseDir).absoluteFilePath(path)));
+}
+
 QVariant Config::get(ConfigKey key)
 {
     auto cfg = configStrings[key];
@@ -254,9 +369,9 @@ QVariant Config::get(ConfigKey key)
     }
 #endif
     if (m_localSettings && cfg.type == Local) {
-        return m_localSettings->value(cfg.name, defaultValue);
+        return portablePathsOnRead(key, m_localSettings->value(cfg.name, defaultValue));
     }
-    return m_settings->value(cfg.name, defaultValue);
+    return portablePathsOnRead(key, m_settings->value(cfg.name, defaultValue));
 }
 
 QVariant Config::getDefault(Config::ConfigKey key)
@@ -291,10 +406,11 @@ void Config::set(ConfigKey key, const QVariant& value)
     }
 
     auto cfg = configStrings[key];
+    const auto stored = portablePathsOnWrite(key, value);
     if (cfg.type == Local && m_localSettings) {
-        m_localSettings->setValue(cfg.name, value);
+        m_localSettings->setValue(cfg.name, stored);
     } else {
-        m_settings->setValue(cfg.name, value);
+        m_settings->setValue(cfg.name, stored);
     }
 
     emit changed(key);
