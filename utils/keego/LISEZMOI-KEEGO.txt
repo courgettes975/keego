@@ -1,0 +1,24 @@
+KEEGO - version portable (Windows x64)
+======================================
+
+FORK NON OFFICIEL de KeePassXC. KEEGO n'est ni affilie ni approuve par le projet KeePassXC.
+Base : KeePassXC 2.8.0. Licence : GPL-2 ou GPL-3 (voir COPYING et LICENSE.*).
+Code source : https://github.com/keepassxreboot/keepassxc (amont) ; les modifications de KEEGO
+sont fournies avec ce projet (dossier du fork).
+
+UTILISATION
+- Copiez le dossier KEEGO-Portable sur la cle USB, puis lancez KEEGO.exe.
+- Le fichier ".portable" active le mode portable : la configuration est ecrite dans le dossier
+  "config" a cote de KEEGO.exe, pas dans le profil Windows. Ne supprimez pas ce fichier.
+- Gardez vos bases .kdbx a un emplacement que vous controlez ; faites des sauvegardes.
+- Limite connue : les chemins des bases recemment ouvertes peuvent etre memorises en absolu. Si la
+  lettre du lecteur USB change, rouvrez la base manuellement.
+
+SECURITE
+- Les verifications de mise a jour sont desactivees (aucun canal KEEGO n'existe encore).
+- Le proxy de messagerie native du navigateur (keepassxc-proxy.exe) n'est pas inclus dans ce paquet.
+  L'integration navigateur reste desactivee par defaut ; ne l'activez pas avant sa revue par le projet.
+- Verifiez les empreintes SHA-256 dans SHA256SUMS.txt.
+
+STATUT : version de developpement, non auditee. Ne remplacez pas votre gestionnaire actuel sans
+sauvegarde de vos bases.
