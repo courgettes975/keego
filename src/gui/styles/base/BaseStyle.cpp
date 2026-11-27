@@ -80,7 +80,7 @@ namespace Phantom
         constexpr qreal SliderHandle_Rounding = 8.0;
 
         constexpr qreal CheckMark_WidthOfHeightScale = 0.8;
-        constexpr qreal PushButton_HorizontalPaddingFontHeightRatio = 1.2;
+        constexpr qreal PushButton_HorizontalPaddingFontHeightRatio = 1.0; // KEEGO: keep upstream width (settings pages are tight)
         constexpr qreal TabBar_HPaddingFontRatio = 1.25;
         constexpr qreal TabBar_VPaddingFontRatio = 1.0 / 1.25;
         constexpr qreal GroupBox_LabelBottomMarginFontRatio = 1.0 / 4.0;

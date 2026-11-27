@@ -21,12 +21,14 @@
 #include "core/Database.h"
 #include "core/PasswordHealth.h"
 #include "gui/MessageBox.h"
+#include "gui/databasekey/Fido2EditWidget.h"
 #include "gui/databasekey/KeyFileEditWidget.h"
 #include "gui/databasekey/PasswordEditWidget.h"
 #include "gui/databasekey/YubiKeyEditWidget.h"
 #include "keys/ChallengeResponseKey.h"
 #include "keys/FileKey.h"
 #include "keys/PasswordKey.h"
+#include "keys/fido2/Fido2Keyring.h"
 #include "quickunlock/QuickUnlockInterface.h"
 
 #include <QLayout>
@@ -39,6 +41,7 @@ DatabaseSettingsWidgetDatabaseKey::DatabaseSettingsWidgetDatabaseKey(QWidget* pa
     , m_passwordEditWidget(new PasswordEditWidget(this))
     , m_keyFileEditWidget(new KeyFileEditWidget(this))
     , m_yubiKeyEditWidget(new YubiKeyEditWidget(this))
+    , m_fido2EditWidget(new Fido2EditWidget(this))
 {
     auto* vbox = new QVBoxLayout(this);
     vbox->setSizeConstraint(QLayout::SetMinimumSize);
@@ -57,6 +60,7 @@ DatabaseSettingsWidgetDatabaseKey::DatabaseSettingsWidgetDatabaseKey(QWidget* pa
     m_additionalKeyOptions->layout()->setSpacing(20);
     m_additionalKeyOptions->layout()->addWidget(m_keyFileEditWidget);
     m_additionalKeyOptions->layout()->addWidget(m_yubiKeyEditWidget);
+    m_additionalKeyOptions->layout()->addWidget(m_fido2EditWidget);
     m_additionalKeyOptions->setVisible(false);
 
     connect(m_additionalKeyOptionsToggle, SIGNAL(clicked()), SLOT(showAdditionalKeyOptions()));
@@ -71,6 +75,20 @@ void DatabaseSettingsWidgetDatabaseKey::loadSettings(QSharedPointer<Database> db
 {
     DatabaseSettingsWidget::loadSettings(db);
 
+    // KEEGO: tell the FIDO2 widget which keys (if any) already protect this database
+    {
+        Fido2KeyData fido2Data;
+        QByteArray fido2Component;
+        if (Fido2KeyData::read(m_db->publicCustomData(), fido2Data, nullptr) && m_db->key()) {
+            for (const auto& key : m_db->key()->keys()) {
+                if (key->uuid() == Fido2ComponentKey::UUID) {
+                    fido2Component = key->rawKey();
+                }
+            }
+        }
+        m_fido2EditWidget->setExisting(fido2Data, fido2Component);
+    }
+
     if (!m_db->key() || m_db->key()->isEmpty()) {
         // Database has no key, we are about to add a new one
         m_passwordEditWidget->changeVisiblePage(KeyComponentWidget::Page::Edit);
@@ -83,6 +101,9 @@ void DatabaseSettingsWidgetDatabaseKey::loadSettings(QSharedPointer<Database> db
                 m_passwordEditWidget->setComponentAdded(true);
             } else if (key->uuid() == FileKey::UUID) {
                 m_keyFileEditWidget->setComponentAdded(true);
+                hasAdditionalKeys = true;
+            } else if (key->uuid() == Fido2ComponentKey::UUID) {
+                m_fido2EditWidget->setComponentAdded(true);
                 hasAdditionalKeys = true;
             }
         }
@@ -100,6 +121,7 @@ void DatabaseSettingsWidgetDatabaseKey::loadSettings(QSharedPointer<Database> db
     connect(m_passwordEditWidget->findChild<QPushButton*>("removeButton"), SIGNAL(clicked()), SLOT(markDirty()));
     connect(m_keyFileEditWidget->findChild<QPushButton*>("removeButton"), SIGNAL(clicked()), SLOT(markDirty()));
     connect(m_yubiKeyEditWidget->findChild<QPushButton*>("removeButton"), SIGNAL(clicked()), SLOT(markDirty()));
+    connect(m_fido2EditWidget->findChild<QPushButton*>("removeButton"), SIGNAL(clicked()), SLOT(markDirty()));
 }
 
 void DatabaseSettingsWidgetDatabaseKey::initialize()
@@ -108,6 +130,7 @@ void DatabaseSettingsWidgetDatabaseKey::initialize()
     m_passwordEditWidget->setComponentAdded(false);
     m_keyFileEditWidget->setComponentAdded(false);
     m_yubiKeyEditWidget->setComponentAdded(false);
+    m_fido2EditWidget->setComponentAdded(false);
     blockSignals(blocked);
 }
 
@@ -120,6 +143,7 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
     m_isDirty |= (m_passwordEditWidget->visiblePage() == KeyComponentWidget::Page::Edit);
     m_isDirty |= (m_keyFileEditWidget->visiblePage() == KeyComponentWidget::Page::Edit);
     m_isDirty |= (m_yubiKeyEditWidget->visiblePage() == KeyComponentWidget::Page::Edit);
+    m_isDirty |= (m_fido2EditWidget->visiblePage() == KeyComponentWidget::Page::Edit);
 
     if (m_db->key() && !m_db->key()->isEmpty() && !m_isDirty) {
         // Key unchanged
@@ -130,6 +154,7 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
 
     QSharedPointer<Key> oldPasswordKey;
     QSharedPointer<Key> oldFileKey;
+    QSharedPointer<Key> oldFido2Key;
     QSharedPointer<ChallengeResponseKey> oldChallengeResponse;
 
     for (const auto& key : m_db->key()->keys()) {
@@ -137,6 +162,8 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
             oldPasswordKey = key;
         } else if (key->uuid() == FileKey::UUID) {
             oldFileKey = key;
+        } else if (key->uuid() == Fido2ComponentKey::UUID) {
+            oldFido2Key = key;
         }
     }
 
@@ -204,6 +231,11 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
         return false;
     }
 
+    // KEEGO: FIDO2 security key (enrols the hardware key when its page is in Edit mode)
+    if (!addToCompositeKey(m_fido2EditWidget, newKey, oldFido2Key)) {
+        return false;
+    }
+
     if (newKey->keys().isEmpty() && newKey->challengeResponseKeys().isEmpty()) {
         MessageBox::critical(this,
                              tr("No encryption key added"),
@@ -214,6 +246,13 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
     }
 
     m_db->setKey(newKey, true, false, false);
+
+    // KEEGO: keep the public FIDO2 record (credential ids and wrapped key component) in sync with the key
+    if (m_fido2EditWidget->visiblePage() == KeyComponentWidget::Page::Edit) {
+        m_fido2EditWidget->pendingData().write(m_db->publicCustomData());
+    } else if (m_fido2EditWidget->visiblePage() == KeyComponentWidget::Page::AddNew) {
+        Fido2KeyData::remove(m_db->publicCustomData());
+    }
 
     getQuickUnlock()->reset(m_db->publicUuid());
 

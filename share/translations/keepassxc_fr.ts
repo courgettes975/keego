@@ -1883,6 +1883,18 @@ Confirmez-vous ?</translation>
         <source>I have a key file</source>
         <translation>J’ai un fichier clé</translation>
     </message>
+    <message>
+        <source>This database also requires your FIDO2 security key. Plug it in; Windows will ask you to touch it or use its PIN or fingerprint when you unlock.</source>
+        <translation>Cette base exige aussi votre clé de sécurité FIDO2. Branchez-la ; Windows vous demandera de la toucher ou d'utiliser son code PIN ou son empreinte au déverrouillage.</translation>
+    </message>
+    <message>
+        <source>FIDO2 key: %1</source>
+        <translation>Clé FIDO2 : %1</translation>
+    </message>
+    <message>
+        <source>FIDO2 security keys are only supported on Windows in this version.</source>
+        <translation>Les clés de sécurité FIDO2 ne sont prises en charge que sous Windows dans cette version.</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseSettingWidgetMetaData</name>
@@ -10811,6 +10823,155 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <source>Unknown</source>
         <comment>Unknown hardware key name</comment>
         <translation>Inconnue</translation>
+    </message>
+</context>
+<context>
+    <name>Fido2EditWidget</name>
+    <message>
+        <source>(unnamed key)</source>
+        <translation>(clé sans nom)</translation>
+    </message>
+    <message>
+        <source>FIDO2 key</source>
+        <translation>Clé FIDO2</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key could not be enrolled.</source>
+        <translation>La clé FIDO2 n'a pas pu être enregistrée.</translation>
+    </message>
+    <message>
+        <source>FIDO2 security keys are only supported on Windows in this version.</source>
+        <translation>Les clés de sécurité FIDO2 ne sont prises en charge que sous Windows dans cette version.</translation>
+    </message>
+    <message>
+        <source>Name of this key:</source>
+        <translation>Nom de cette clé :</translation>
+    </message>
+    <message>
+        <source>e.g. Feitian, office</source>
+        <translation>ex. Feitian, bureau</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;This database is already protected by: &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Plug in an &lt;b&gt;additional (backup) key&lt;/b&gt;. When you save, Windows will ask you to touch the key or use its PIN or fingerprint twice.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Cette base est déjà protégée par : &lt;b&gt;%1&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Branchez une &lt;b&gt;clé supplémentaire (de secours)&lt;/b&gt;. À l'enregistrement, Windows vous demandera deux fois de toucher la clé ou d'utiliser son code PIN ou son empreinte.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Plug in your FIDO2 security key (Feitian, YubiKey…). When you save, Windows will ask you to touch the key or use its PIN or fingerprint twice.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Important:&lt;/b&gt; add a second (backup) key afterwards. If you lose the only key, the database can no longer be opened. A database protected this way cannot be opened with standard KeePass clients.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Branchez votre clé de sécurité FIDO2 (Feitian, YubiKey…). À l'enregistrement, Windows vous demandera deux fois de toucher la clé ou d'utiliser son code PIN ou son empreinte.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Important :&lt;/b&gt; ajoutez ensuite une seconde clé (de secours). Si vous perdez l'unique clé, la base ne pourra plus être ouverte. Une base protégée ainsi ne peut pas être ouverte avec un client KeePass standard.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>FIDO2 security key</source>
+        <translation>Clé de sécurité FIDO2</translation>
+    </message>
+    <message>
+        <source>Add FIDO2 key</source>
+        <translation>Ajouter une clé FIDO2</translation>
+    </message>
+    <message>
+        <source>Backup key…</source>
+        <translation>Clé de secours…</translation>
+    </message>
+    <message>
+        <source>Remove FIDO2</source>
+        <translation>Retirer FIDO2</translation>
+    </message>
+    <message>
+        <source>FIDO2 key set</source>
+        <translation>Clé FIDO2 définie</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Use a FIDO2 security key (Feitian, YubiKey…) as an additional factor.&lt;/p&gt;&lt;p&gt;KEEGO extension: only KEEGO can open the database.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Utilisez une clé de sécurité FIDO2 (Feitian, YubiKey…) comme facteur supplémentaire.&lt;/p&gt;&lt;p&gt;Extension KEEGO : seul KEEGO peut ouvrir la base.&lt;/p&gt;</translation>
+    </message>
+</context>
+<context>
+    <name>Fido2Keyring</name>
+    <message>
+        <source>The FIDO2 key information of this database is not valid.</source>
+        <translation>Les informations de clé FIDO2 de cette base ne sont pas valides.</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key information of this database has no version.</source>
+        <translation>Les informations de clé FIDO2 de cette base n'ont pas de version.</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key information of this database has an invalid version.</source>
+        <translation>Les informations de clé FIDO2 de cette base ont une version invalide.</translation>
+    </message>
+    <message>
+        <source>This database uses a newer FIDO2 key format (version %1). Update KEEGO.</source>
+        <translation>Cette base utilise un format de clé FIDO2 plus récent (version %1). Mettez KEEGO à jour.</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key information of this database has no relying party.</source>
+        <translation>Les informations de clé FIDO2 de cette base n'indiquent pas de partie de confiance.</translation>
+    </message>
+    <message>
+        <source>The database does not list any FIDO2 key.</source>
+        <translation>La base ne liste aucune clé FIDO2.</translation>
+    </message>
+    <message>
+        <source>A FIDO2 key entry of this database is not valid.</source>
+        <translation>Une entrée de clé FIDO2 de cette base n'est pas valide.</translation>
+    </message>
+    <message>
+        <source>A FIDO2 key entry of this database is damaged.</source>
+        <translation>Une entrée de clé FIDO2 de cette base est endommagée.</translation>
+    </message>
+    <message>
+        <source>This database does not use a FIDO2 key.</source>
+        <translation>Cette base n'utilise pas de clé FIDO2.</translation>
+    </message>
+    <message>
+        <source>Invalid FIDO2 key material.</source>
+        <translation>Matériel de clé FIDO2 invalide.</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key returned an unusable credential.</source>
+        <translation>La clé FIDO2 a renvoyé un identifiant inutilisable.</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key does not support the hmac-secret extension.</source>
+        <translation>La clé FIDO2 ne prend pas en charge l'extension hmac-secret.</translation>
+    </message>
+    <message>
+        <source>This database does not use a FIDO2 key yet.</source>
+        <translation>Cette base n'utilise pas encore de clé FIDO2.</translation>
+    </message>
+    <message>
+        <source>This FIDO2 key does not match the database.</source>
+        <translation>Cette clé FIDO2 ne correspond pas à la base.</translation>
+    </message>
+    <message>
+        <source>No FIDO2 key matched this database.</source>
+        <translation>Aucune clé FIDO2 ne correspond à cette base.</translation>
+    </message>
+</context>
+<context>
+    <name>Fido2WindowsBackend</name>
+    <message>
+        <source>The operation was cancelled.</source>
+        <translation>L'opération a été annulée.</translation>
+    </message>
+    <message>
+        <source>No compatible FIDO2 key was found, or it does not know this credential.</source>
+        <translation>Aucune clé FIDO2 compatible n'a été trouvée, ou elle ne connaît pas cet identifiant.</translation>
+    </message>
+    <message>
+        <source>The FIDO2 key did not respond in time.</source>
+        <translation>La clé FIDO2 n'a pas répondu à temps.</translation>
+    </message>
+    <message>
+        <source>Windows WebAuthn error %1 (0x%2).</source>
+        <translation>Erreur WebAuthn de Windows %1 (0x%2).</translation>
+    </message>
+    <message>
+        <source>This version of Windows is too old for FIDO2 hmac-secret (WebAuthn API 6 is required).</source>
+        <translation>Cette version de Windows est trop ancienne pour FIDO2 hmac-secret (API WebAuthn 6 requise).</translation>
+    </message>
+    <message>
+        <source>Invalid FIDO2 request.</source>
+        <translation>Requête FIDO2 invalide.</translation>
     </message>
 </context>
 </TS>

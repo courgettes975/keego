@@ -1,6 +1,6 @@
 # Connexion par clé matérielle : YubiKey (existant) et Feitian (FIDO2, à construire)
 
-Statut : **noyau FIDO2 implémenté et testé (automatique + vraie clé Feitian) ; interface utilisateur non câblée ; YubiKey existante non testée en réel.**
+Statut : **FIDO2 (Feitian) implémenté, câblé dans l'interface et validé sur une vraie clé (enrôlement et déverrouillage par l'interface) ; clé de secours validée seulement avec de fausses clés ; YubiKey existante non testée en réel.**
 
 ## 1. Ce qui existe déjà (amont, vérifié dans le code)
 - **YubiKey / OnlyKey en défi-réponse HMAC-SHA1** (slots 1 et 2), par USB (`src/keys/drivers/YubiKeyInterfaceUSB.cpp`, `ykcore`) et par NFC/lecteur de cartes (`YubiKeyInterfacePCSC.cpp`). Le support est compilé dans KEEGO (la bibliothèque `ykcore.lib` est liée et le bouton « Actualiser les clés matérielles » apparaît à l'écran de déverrouillage).
@@ -54,29 +54,42 @@ N'importe quelle clé enrôlée retrouve le même `K`. `K` n'est jamais stocké 
 - **Manuel avec une vraie clé** : enrôlement, ouverture, mauvais PIN, clé retirée, clé de secours, retrait du FIDO2, ouverture dans KeePassXC standard (doit échouer proprement), clé non compatible `hmac-secret`.
 
 ## 7. État d'avancement et preuves
-**Matériel détecté** : clé USB composite Feitian (VID 096E, PID 086E : interfaces FIDO HID, lecteur CCID et « FEITIAN Biometrics » ; description « FIDO CCID WBF »), probablement une clé à empreinte ; modèle exact non identifié.
+**Matériel** : clé USB composite Feitian (VID 096E, PID 086E : interfaces FIDO HID, lecteur CCID et « FEITIAN Biometrics » ; description « FIDO CCID WBF »), probablement une clé à empreinte ; modèle exact non identifié.
 
-**Fait (branche `feature/04-fido2-key`)**
-- `src/keys/fido2/Fido2Backend.h` : interface minimale (créer un credential, obtenir un hmac-secret).
-- `src/keys/fido2/Fido2Keyring.{h,cpp}` : HKDF-SHA256, enveloppe AES-256-GCM, JSON public versionné, enrôlement (première clé, clé de secours), déverrouillage, retrait, `Fido2ComponentKey`.
-- `src/keys/fido2/Fido2WindowsBackend.{h,cpp}` : backend WebAuthn Windows (`webauthn.lib`).
-- `utils/keego/fido2-probe/` : sonde C autonome qui a validé la faisabilité sur la vraie clé.
-- Tests : `tests/TestFido2.cpp` (29 cas, écrits avant le code ; vecteur officiel RFC 5869 ; mutation vérifiée : ignorer l'identifiant de credential fait échouer 4 tests) et `tests/TestFido2Hardware.cpp` (manuel, ignoré sans `KEEGO_FIDO2_HARDWARE=1`).
+**Utilisation (Windows)**
+1. Ouvrir la base, puis « Base de données > Sécurité de la base de données > Ajouter une protection supplémentaire ».
+2. Section « Clé de sécurité FIDO2 » : « Ajouter une clé FIDO2 », nommer la clé, OK. Windows demande **deux fois** la clé (création, puis protection du composant). La base est enregistrée automatiquement avec la nouvelle clé (comportement amont lors d'un changement de clé).
+3. Ensuite, « Clé de secours… » ajoute une seconde clé (fortement recommandé) ; « Retirer FIDO2 » supprime la protection et ré-chiffre la base.
+4. À l'ouverture, l'écran de déverrouillage affiche un message FIDO2 ; mot de passe + clé (Windows demande la clé une fois). L'accès rapide (Windows Hello) est désactivé pour ces bases.
 
-**Preuves sur la vraie clé (poste Windows non administrateur, API WebAuthn 9)**
-1. Sonde : même sel → même secret ; sel différent → secret différent ; secret non nul (3 assertions).
-2. Test matériel de bout en bout : création du credential, enveloppe de `K`, enregistrement d'une base KDBX4 avec `KEEGO_FIDO2` dans l'en-tête public, relecture de l'en-tête sans clé, déverrouillage par la clé, ouverture de la base avec mot de passe + composant FIDO2 : **réussi** (3 sollicitations de la clé, 18 s).
+**Fait**
+- Noyau (`src/keys/fido2/`) : interface `Fido2Backend`, `Fido2Keyring` (HKDF-SHA256, AES-256-GCM, JSON public versionné, clé principale et de secours), `Fido2WindowsBackend` (API WebAuthn).
+- Interface : `Fido2EditWidget` (réglages de clé de la base), `DatabaseSettingsWidgetDatabaseKey` (enrôlement, retrait, enregistrement/suppression de l'entrée publique), `DatabaseOpenWidget` (détection avant déverrouillage, demande de la clé, pas d'accès rapide), traductions françaises.
+- Tests : `tests/TestFido2.cpp` (29 cas, écrits avant le code ; vecteur RFC 5869 ; mutation vérifiée), `tests/TestFido2Hardware.cpp` (manuel, `KEEGO_FIDO2_HARDWARE=1`). Suite complète : 46/46 hors `testcli`.
 
-**Pas encore fait**
-- Interface : enrôlement dans « Sécurité de la base de données », choix de la clé à l'ouverture, avertissement de compatibilité, désactivation de l'accès rapide. Rien n'est utilisable depuis les menus.
-- Une seule clé testée ; la clé de secours (2e clé) n'a été testée qu'avec une fausse clé.
-- Plusieurs credentials sur une seule demande Windows (aujourd'hui une sollicitation par credential essayé).
-- YubiKey (existant) : non testée faute de clé.
-- Linux/macOS : aucun backend.
-- Audit de sécurité indépendant : aucun ; le schéma d'enveloppe est classique (HKDF + AES-GCM) mais non relu par un tiers.
+**Preuves sur la vraie clé (poste non administrateur, API WebAuthn 9)**
+1. Sonde C autonome : même sel, même secret ; sel différent, secret différent.
+2. Test matériel du noyau : création, enveloppe, base KDBX4 avec `KEEGO_FIDO2` dans l'en-tête public, relecture sans clé, déverrouillage, ouverture : réussi.
+3. **Par l'interface** : enrôlement depuis « Sécurité de la base de données » (la base enregistrée refuse alors le mot de passe seul : « HMAC ne correspond pas », et son en-tête public contient l'entrée `KEEGO_FIDO2`) ; puis réouverture : message FIDO2 affiché, mot de passe saisi, clé demandée par Windows, base déverrouillée.
+
+**Défauts trouvés et corrigés pendant les essais**
+- Une description FIDO2 trop longue élargissait toute la page de réglages (défilement horizontal) : texte raccourci, libellés de boutons raccourcis.
+- Le traducteur de marque réécrivait « KeePassXC standard » en « KEEGO standard » dans l'avertissement de compatibilité : phrase reformulée (« clients KeePass standard »).
+
+**Limites et points ouverts**
+- Clé de secours : validée avec de fausses clés (tests automatiques) ; l'essai réel par l'interface n'a pas abouti (aucune action sur la clé pendant les 150 s d'attente de l'essai). Non vérifiée en réel.
+- Une seule clé physique disponible ; deux clés différentes jamais testées ensemble.
+- La ligne de commande (`keepassxc-cli`, option `--pw-stdin` de l'application) ne sait pas ouvrir une base FIDO2 : le mot de passe seul échoue. Pas de prise en charge prévue dans cette phase.
+- Assistant « Nouvelle base de données » : le même widget y apparaît ; non essayé.
+- Retrait de la protection par l'interface : non essayé en réel.
+- Une demande Windows par credential essayé (si deux clés sont enrôlées et que la première est absente, la demande pour la première échoue avant d'essayer la seconde).
+- Windows uniquement (API WebAuthn) ; Linux/macOS : aucun backend.
+- YubiKey (défi-réponse HMAC-SHA1 existant) : non testée en réel, aucune YubiKey disponible.
+- Aucun audit de sécurité indépendant. Les signatures d'attestation/assertion ne sont pas vérifiées (seul `hmac-secret` est utilisé).
+- Si la clé est perdue sans clé de secours, la base est irrécupérable (par conception, aucune porte dérobée).
 
 ## 8. Pour continuer
-1. Votre accord pour câbler l'interface (réglages de clé de la base et écran de déverrouillage), avec les garde-fous ci-dessus.
-2. Idéalement une **seconde clé** (Feitian ou YubiKey) pour tester la clé de secours en réel.
+1. Essayer la clé de secours et le retrait par l'interface avec quelqu'un devant l'écran (3 sollicitations de la clé).
+2. Idéalement une **seconde clé** (Feitian ou YubiKey) pour tester deux clés différentes.
 
 Sources consultées : notes de version libfido2 (https://developers.yubico.com/libfido2/Release_Notes.html), description technique de CTAP2 hmac-secret (https://developers.yubico.com/WebAuthn/Concepts/PRF_Extension/CTAP2_HMAC_Secret_Deep_Dive.html).

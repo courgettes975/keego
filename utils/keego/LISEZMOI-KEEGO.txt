@@ -21,5 +21,11 @@ SECURITE
   L'integration navigateur reste desactivee par defaut ; ne l'activez pas avant sa revue par le projet.
 - Verifiez les empreintes SHA-256 dans SHA256SUMS.txt.
 
+CLE DE SECURITE FIDO2 (Feitian, YubiKey...) - Windows
+- Base de donnees > Securite de la base de donnees > Ajouter une protection supplementaire > Cle de securite FIDO2.
+- Ajoutez AUSSI une cle de secours : sans elle, perdre la cle rend la base irrecuperable.
+- Une base protegee ainsi ne s ouvre qu avec KEEGO (pas avec un client KeePass standard ni en ligne de commande).
+- Voir docs/hardware-keys-yubikey-feitian.md.
+
 STATUT : version de developpement, non auditee. Ne remplacez pas votre gestionnaire actuel sans
 sauvegarde de vos bases.

@@ -26,6 +26,11 @@
 #include "keys/ChallengeResponseKey.h"
 #include "keys/FileKey.h"
 #include "keys/drivers/YubiKeyInterfaceUSB.h"
+#include "keys/fido2/Fido2Keyring.h"
+#ifdef Q_OS_WIN
+#include "keys/fido2/Fido2WindowsBackend.h"
+#endif
+#include "core/AsyncTask.h"
 #include "quickunlock/QuickUnlockInterface.h"
 
 #include <QCheckBox>
@@ -282,7 +287,17 @@ void DatabaseOpenWidget::load(const QString& filename)
         }
     }
 
+    // KEEGO: the public header tells whether a FIDO2 security key is required (read before unlocking)
+    m_fido2Required = Fido2KeyData::read(m_db->publicCustomData(), m_fido2Data, nullptr);
+
     toggleQuickUnlockScreen();
+
+    if (m_fido2Required) {
+        m_ui->messageWidget->showMessage(tr("This database also requires your FIDO2 security key. "
+                                            "Plug it in; Windows will ask you to touch it or use its PIN or fingerprint "
+                                            "when you unlock."),
+                                         MessageWidget::Information);
+    }
 
     // Do initial auto-poll
     pollHardwareKey();
@@ -374,7 +389,7 @@ void DatabaseOpenWidget::openDatabase()
         }
 
         // Save Quick Unlock credentials if available
-        if (!blockQuickUnlock && isQuickUnlockAvailable()) {
+        if (!blockQuickUnlock && isQuickUnlockAvailable() && !m_fido2Required) {
             auto keyData = databaseKey->serialize();
             getQuickUnlock()->setKey(m_db->publicUuid(), keyData);
             m_ui->messageWidget->hideMessage();
@@ -491,6 +506,30 @@ QSharedPointer<CompositeKey> DatabaseOpenWidget::buildDatabaseKey()
 
     if (config()->get(Config::RememberLastKeyFiles).toBool()) {
         config()->set(Config::LastChallengeResponse, lastChallengeResponse);
+    }
+
+    // KEEGO: FIDO2 security key. The key unwraps the database key component; it is never logged or stored.
+    if (m_fido2Required) {
+        QByteArray component;
+        QString fidoError;
+        bool fidoOk = false;
+#ifdef Q_OS_WIN
+        Fido2WindowsBackend backend(window() ? static_cast<quintptr>(window()->winId()) : 0);
+        if (backend.isAvailable(&fidoError)) {
+            const auto fidoData = m_fido2Data;
+            // blocking hardware interaction: run it off the UI thread
+            fidoOk = AsyncTask::runAndWaitForFuture(
+                [&]() { return Fido2Keyring::unlock(backend, fidoData, component, &fidoError); });
+        }
+#else
+        fidoError = tr("FIDO2 security keys are only supported on Windows in this version.");
+#endif
+        if (!fidoOk) {
+            m_ui->messageWidget->showMessage(tr("FIDO2 key: %1").arg(fidoError), MessageWidget::Error);
+            return {};
+        }
+        databaseKey->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+        component.fill('\0');
     }
 
     return databaseKey;
@@ -614,7 +653,9 @@ void DatabaseOpenWidget::setUserInteractionLock(bool state)
 
 bool DatabaseOpenWidget::canPerformQuickUnlock() const
 {
-    return !m_db.isNull() && isQuickUnlockAvailable() && getQuickUnlock()->hasKey(m_db->publicUuid());
+    // KEEGO: a FIDO2-protected database never unlocks without its hardware key (no Quick Unlock)
+    return !m_db.isNull() && !m_fido2Required && isQuickUnlockAvailable()
+           && getQuickUnlock()->hasKey(m_db->publicUuid());
 }
 
 bool DatabaseOpenWidget::isOnQuickUnlockScreen() const

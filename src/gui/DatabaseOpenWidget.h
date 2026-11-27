@@ -25,6 +25,7 @@
 
 #include "gui/DialogyWidget.h"
 #include "gui/MessageWidget.h"
+#include "keys/fido2/Fido2Keyring.h"
 #include "osutils/DeviceListener.h"
 
 class CompositeKey;
@@ -88,6 +89,9 @@ private:
     bool m_pollingHardwareKey = false;
     bool m_manualHardwareKeyRefresh = false;
     bool m_blockQuickUnlock = false;
+    // KEEGO: the database requires a FIDO2 security key (read from the public header before unlocking)
+    bool m_fido2Required = false;
+    Fido2KeyData m_fido2Data;
     bool m_unlockingDatabase = false;
     bool m_triedToQuit = false;
     QTimer m_hideTimer;
