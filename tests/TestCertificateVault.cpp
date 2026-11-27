@@ -1,0 +1,285 @@
+/*
+ *  Copyright (C) 2026 KEEGO contributors (unofficial fork of KeePassXC)
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, either version 2 or (at your option)
+ *  version 3 of the License.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include <QFile>
+#include <QObject>
+#include <QTest>
+
+#include "config-keepassx-tests.h"
+#include "core/CertificateInfo.h"
+#include "core/CertificateVault.h"
+#include "core/Database.h"
+#include "core/Entry.h"
+#include "core/EntryAttachments.h"
+#include "core/EntryAttributes.h"
+#include "core/Group.h"
+#include "crypto/Crypto.h"
+
+namespace
+{
+    // SHA-256 of tests/data/certs/test-valid.* (printed by make-fixtures.ps1)
+    const QString ValidSha256 =
+        QStringLiteral("73:C6:15:04:09:A3:25:12:5B:90:6A:8A:FB:B7:B6:73:BC:8B:EA:4C:9F:2A:F8:82:77:B7:90:D5:6B:D5:CC:3C");
+
+    QByteArray file(const QString& name)
+    {
+        QFile f(QString("%1/certs/%2").arg(KEEPASSX_TEST_DATA_DIR, name));
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
+} // namespace
+
+class TestCertificateVault : public QObject
+{
+    Q_OBJECT
+private slots:
+    void initTestCase();
+    void testPemCertificate();
+    void testPemWithPrivateKeyIsDetected();
+    void testDer();
+    void testPkcs12();
+    void testPkcs12WrongPassword();
+    void testPkcs12EmptyPassword();
+    void testExpired();
+    void testDaysLeftArithmetic();
+    void testGarbageRejected();
+    void testSupportedNames();
+    void testImportCreatesEntry();
+    void testImportPkcs12KeepsPasswordWithEntry();
+    void testDuplicateRefused();
+    void testExpiring();
+    void testNonVaultEntriesIgnored();
+};
+
+QTEST_GUILESS_MAIN(TestCertificateVault)
+
+void TestCertificateVault::initTestCase()
+{
+    QVERIFY(Crypto::init());
+    QVERIFY2(!file("test-valid.pem").isEmpty(), "test fixtures missing");
+}
+
+void TestCertificateVault::testPemCertificate()
+{
+    QString error;
+    const auto list = CertificateParser::parse(file("test-valid.pem"), {}, &error);
+    QCOMPARE(list.size(), 1);
+    const auto& c = list[0];
+    QCOMPARE(c.commonName, QString("KEEGO Test Valid"));
+    QVERIFY(c.subject.contains("KEEGO Tests"));
+    QVERIFY(c.isSelfSigned());
+    QCOMPARE(c.sha256, ValidSha256);
+    QCOMPARE(c.format, QString("PEM"));
+    QVERIFY(!c.hasPrivateKey);
+    QCOMPARE(c.notBefore.date(), QDate(2026, 1, 1));
+    QCOMPARE(c.notAfter.date(), QDate(2046, 1, 1));
+    QVERIFY(!c.isExpired());
+    QVERIFY(!c.serialNumber.isEmpty());
+}
+
+void TestCertificateVault::testPemWithPrivateKeyIsDetected()
+{
+    const auto list = CertificateParser::parse(file("test-withkey.pem"), {}, nullptr);
+    QCOMPARE(list.size(), 1);
+    QVERIFY(list[0].hasPrivateKey);
+    QCOMPARE(list[0].sha256, ValidSha256);
+}
+
+void TestCertificateVault::testDer()
+{
+    const auto list = CertificateParser::parse(file("test-valid.crt"), {}, nullptr);
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(list[0].format, QString("DER"));
+    QCOMPARE(list[0].sha256, ValidSha256);
+}
+
+void TestCertificateVault::testPkcs12()
+{
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#12 is read through the Windows crypto API");
+#endif
+    QString error;
+    const auto list = CertificateParser::parse(file("test-valid.pfx"), "keego-test", &error);
+    QVERIFY2(list.size() == 1, qPrintable(error));
+    QCOMPARE(list[0].sha256, ValidSha256);
+    QCOMPARE(list[0].format, QString("PKCS#12"));
+    QVERIFY(list[0].hasPrivateKey);
+}
+
+void TestCertificateVault::testPkcs12WrongPassword()
+{
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#12 is read through the Windows crypto API");
+#endif
+    QString error;
+    QVERIFY(CertificateParser::parse(file("test-valid.pfx"), "wrong", &error).isEmpty());
+    QVERIFY(!error.isEmpty());
+    QVERIFY(!error.contains("wrong")); // the password is never echoed
+}
+
+void TestCertificateVault::testPkcs12EmptyPassword()
+{
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#12 is read through the Windows crypto API");
+#endif
+    QString error;
+    const auto list = CertificateParser::parse(file("test-nopass.pfx"), {}, &error);
+    QVERIFY2(list.size() == 1, qPrintable(error));
+    QCOMPARE(list[0].commonName, QString("KEEGO Test NoPassword"));
+}
+
+void TestCertificateVault::testExpired()
+{
+    const auto list = CertificateParser::parse(file("test-expired.pem"), {}, nullptr);
+    QCOMPARE(list.size(), 1);
+    QVERIFY(list[0].isExpired());
+    QVERIFY(list[0].daysLeft() < 0);
+}
+
+void TestCertificateVault::testDaysLeftArithmetic()
+{
+    const QDateTime now = QDateTime(QDate(2026, 6, 1), QTime(12, 0), Qt::UTC);
+    CertificateInfo c;
+    c.notAfter = now.addSecs(36 * 3600);
+    QCOMPARE(c.daysLeft(now), 1);
+    c.notAfter = now.addSecs(12 * 3600);
+    QCOMPARE(c.daysLeft(now), 0);
+    QVERIFY(!c.isExpired(now));
+    c.notAfter = now.addSecs(-3600);
+    QCOMPARE(c.daysLeft(now), -1);
+    QVERIFY(c.isExpired(now));
+    c.notAfter = now.addDays(30);
+    QCOMPARE(c.daysLeft(now), 30);
+}
+
+void TestCertificateVault::testGarbageRejected()
+{
+    QString error;
+    QVERIFY(CertificateParser::parse("this is not a certificate", {}, &error).isEmpty());
+    QVERIFY(!error.isEmpty());
+    error.clear();
+    QVERIFY(CertificateParser::parse("-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n", {}, &error)
+                .isEmpty());
+    QVERIFY(!error.isEmpty());
+    QVERIFY(CertificateParser::parse({}, {}, &error).isEmpty());
+    QVERIFY(CertificateParser::parse(QByteArray(CertificateParser::MaxFileSize + 1, 'x'), {}, &error).isEmpty());
+}
+
+void TestCertificateVault::testSupportedNames()
+{
+    for (const char* n : {"a.p12", "a.PFX", "a.pem", "a.cer", "a.crt", "a.der"}) {
+        QVERIFY(CertificateParser::isSupportedFileName(n));
+    }
+    for (const char* n : {"a.txt", "a", "a.key", "a.kdbx"}) {
+        QVERIFY(!CertificateParser::isSupportedFileName(n));
+    }
+}
+
+void TestCertificateVault::testImportCreatesEntry()
+{
+    Database db;
+    QString error;
+    auto* entry = CertificateVault::importData(&db, nullptr, "test-withkey.pem", file("test-withkey.pem"), {}, &error);
+    QVERIFY2(entry, qPrintable(error));
+
+    QCOMPARE(entry->title(), QString("KEEGO Test Valid"));
+    QCOMPARE(entry->group()->name(), QString("Certificates"));
+    QVERIFY(entry->attachments()->hasKey("test-withkey.pem"));
+    QCOMPARE(entry->attachments()->value("test-withkey.pem"), file("test-withkey.pem"));
+    QVERIFY(entry->timeInfo().expires());
+    QCOMPARE(entry->timeInfo().expiryTime().date(), QDate(2046, 1, 1));
+    QVERIFY(CertificateVault::isVaultEntry(entry));
+
+    // no key material in attributes, the PEM file has no password
+    for (const auto& key : entry->attributes()->keys()) {
+        QVERIFY(!entry->attributes()->value(key).contains("PRIVATE KEY"));
+    }
+    QVERIFY(entry->password().isEmpty());
+
+    const auto items = CertificateVault::items(&db);
+    QCOMPARE(items.size(), 1);
+    QCOMPARE(items[0].info.sha256, ValidSha256);
+    QVERIFY(items[0].info.hasPrivateKey);
+    QCOMPARE(items[0].info.notAfter.date(), QDate(2046, 1, 1));
+}
+
+void TestCertificateVault::testImportPkcs12KeepsPasswordWithEntry()
+{
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#12 is read through the Windows crypto API");
+#endif
+    Database db;
+    QString error;
+    auto* entry = CertificateVault::importData(&db, nullptr, "test-valid.pfx", file("test-valid.pfx"), "keego-test", &error);
+    QVERIFY2(entry, qPrintable(error));
+    QCOMPARE(entry->password(), QString("keego-test"));
+    // the password appears only in the password field, never in the public attributes
+    for (const auto& key : entry->attributes()->keys()) {
+        if (key != "Password") {
+            QVERIFY2(!entry->attributes()->value(key).contains("keego-test"), qPrintable(key));
+        }
+    }
+
+    // wrong password: nothing is created
+    Database db2;
+    QVERIFY(!CertificateVault::importData(&db2, nullptr, "test-valid.pfx", file("test-valid.pfx"), "nope", &error));
+    QVERIFY(CertificateVault::items(&db2).isEmpty());
+    QVERIFY(db2.rootGroup()->entriesRecursive().isEmpty());
+}
+
+void TestCertificateVault::testDuplicateRefused()
+{
+    Database db;
+    QString error;
+    QVERIFY(CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, &error));
+    // the same certificate in another format is the same certificate
+    QVERIFY(!CertificateVault::importData(&db, nullptr, "b.crt", file("test-valid.crt"), {}, &error));
+    QVERIFY(error.contains("already"));
+    QCOMPARE(CertificateVault::items(&db).size(), 1);
+}
+
+void TestCertificateVault::testExpiring()
+{
+    Database db;
+    QVERIFY(CertificateVault::importData(&db, nullptr, "x.pem", file("test-expired.pem"), {}, nullptr));
+    QVERIFY(CertificateVault::importData(&db, nullptr, "y.pem", file("test-valid.pem"), {}, nullptr));
+
+    // expired one is always reported, the valid one (2046) only far in the future
+    auto soon = CertificateVault::expiring(&db, 30);
+    QCOMPARE(soon.size(), 1);
+    QCOMPARE(soon[0].info.commonName, QString("KEEGO Test Expired"));
+
+    const QDateTime late = QDateTime(QDate(2045, 12, 20), QTime(0, 0), Qt::UTC);
+    QCOMPARE(CertificateVault::expiring(&db, 30, late).size(), 2);
+    QCOMPARE(CertificateVault::expiring(&db, 5, late).size(), 1);
+
+    // sorted: soonest expiry first
+    const auto all = CertificateVault::items(&db);
+    QCOMPARE(all.first().info.commonName, QString("KEEGO Test Expired"));
+}
+
+void TestCertificateVault::testNonVaultEntriesIgnored()
+{
+    Database db;
+    auto* e = new Entry();
+    e->setGroup(db.rootGroup());
+    e->setTitle("normal");
+    e->attributes()->set("KEEGO.Certificate.SHA256", "AA:BB"); // forged detail without the marker
+    QVERIFY(CertificateVault::items(&db).isEmpty());
+    QVERIFY(!CertificateVault::isVaultEntry(e));
+}
+
+#include "TestCertificateVault.moc"

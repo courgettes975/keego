@@ -128,6 +128,7 @@ public:
         Security_ClearClipboardTimeoutTotp,     // KEEGO: -1 = same delay as passwords
         Security_ClearClipboardTimeoutToken,    // KEEGO: -1 = same delay as passwords
         Security_ConfirmCopySecret,             // KEEGO: ask before copying a password, token or TOTP code
+        Security_CertificateAlertDays,          // KEEGO: warn at unlock about certificates expiring within N days (0 = never)
         Security_ClearSearch,
         Security_ClearSearchTimeout,
         Security_HideNotes,

@@ -670,6 +670,19 @@
 <context>
     <name>ApplicationSettingsWidgetSecurity</name>
     <message>
+        <source>Warn about certificates expiring within</source>
+        <translation>Avertir des certificats qui expirent dans</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <comment>Days</comment>
+        <translation> jours</translation>
+    </message>
+    <message>
         <source>Clear copied usernames after</source>
         <translation>Effacer les noms d’utilisateur copiés après</translation>
     </message>
@@ -2790,6 +2803,10 @@ C’est très certainement un bogue, signalez-le aux développeurs.</translation
 </context>
 <context>
     <name>DatabaseWidget</name>
+    <message numerus="yes">
+        <source>%n certificate(s) expire within %1 day(s) or have expired (%2 already expired). See Database &gt; Reports &gt; Certificates.</source>
+        <translation><numerusform>%n certificat expire dans moins de %1 jour(s) ou a expiré (%2 déjà expiré). Voir Base de données &gt; Relevés &gt; Certificats.</numerusform><numerusform>%n certificats expirent dans moins de %1 jour(s) ou ont expiré (%2 déjà expirés). Voir Base de données &gt; Relevés &gt; Certificats.</numerusform><numerusform>%n certificats expirent dans moins de %1 jour(s) ou ont expiré (%2 déjà expirés). Voir Base de données &gt; Relevés &gt; Certificats.</numerusform></translation>
+    </message>
     <message>
         <source>Copy secret</source>
         <translation>Copier le secret</translation>
@@ -11082,6 +11099,150 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message numerus="yes">
         <source>%n entry(ies) removed. </source>
         <translation><numerusform>%n entrée supprimée. </numerusform><numerusform>%n entrées supprimées. </numerusform><numerusform>%n entrées supprimées. </numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>CertificateParser</name>
+    <message>
+        <source>The file is not a valid X.509 certificate.</source>
+        <translation>Le fichier n’est pas un certificat X.509 valide.</translation>
+    </message>
+    <message>
+        <source>No certificate found in this PEM file.</source>
+        <translation>Aucun certificat trouvé dans ce fichier PEM.</translation>
+    </message>
+    <message>
+        <source>Wrong password, or the PKCS#12 file is damaged.</source>
+        <translation>Mot de passe incorrect, ou fichier PKCS#12 endommagé.</translation>
+    </message>
+    <message>
+        <source>The PKCS#12 file cannot be read.</source>
+        <translation>Le fichier PKCS#12 est illisible.</translation>
+    </message>
+    <message>
+        <source>No certificate found in this PKCS#12 file.</source>
+        <translation>Aucun certificat trouvé dans ce fichier PKCS#12.</translation>
+    </message>
+    <message>
+        <source>The file is empty or too large.</source>
+        <translation>Le fichier est vide ou trop volumineux.</translation>
+    </message>
+</context>
+<context>
+    <name>CertificateVault</name>
+    <message>
+        <source>No database.</source>
+        <translation>Aucune base de données.</translation>
+    </message>
+    <message>
+        <source>Unsupported file type (expected .p12, .pfx, .pem, .cer, .crt or .der).</source>
+        <translation>Type de fichier non pris en charge (attendu : .p12, .pfx, .pem, .cer, .crt ou .der).</translation>
+    </message>
+    <message>
+        <source>No certificate found.</source>
+        <translation>Aucun certificat trouvé.</translation>
+    </message>
+    <message>
+        <source>This certificate is already in the vault.</source>
+        <translation>Ce certificat est déjà dans le coffre.</translation>
+    </message>
+    <message>
+        <source>Cannot open the file.</source>
+        <translation>Impossible d’ouvrir le fichier.</translation>
+    </message>
+    <message>
+        <source>The file is empty or too large.</source>
+        <translation>Le fichier est vide ou trop volumineux.</translation>
+    </message>
+    <message>
+        <source>Certificates</source>
+        <translation>Certificats</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsPageCertificates</name>
+    <message>
+        <source>Certificates</source>
+        <translation>Certificats</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetCertificates</name>
+    <message>
+        <source>Import a certificate…</source>
+        <translation>Importer un certificat…</translation>
+    </message>
+    <message>
+        <source>Copy SHA-256 fingerprint</source>
+        <translation>Copier l’empreinte SHA-256</translation>
+    </message>
+    <message>
+        <source>Certificates are stored as entries of this database, encrypted with it. The file is an attachment of the entry; the password of a .p12/.pfx file is kept in the entry's password field.</source>
+        <translation>Les certificats sont stockés comme des entrées de cette base, chiffrées avec elle. Le fichier est une pièce jointe de l’entrée ; le mot de passe d’un fichier .p12/.pfx est conservé dans le champ mot de passe de l’entrée.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Issuer</source>
+        <translation>Émetteur</translation>
+    </message>
+    <message>
+        <source>SHA-256</source>
+        <translation>SHA-256</translation>
+    </message>
+    <message>
+        <source>Expires</source>
+        <translation>Expire le</translation>
+    </message>
+    <message>
+        <source>Days left</source>
+        <translation>Jours restants</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Clé</translation>
+    </message>
+    <message>
+        <source>Expired</source>
+        <translation>Expiré</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>Oui</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Non</translation>
+    </message>
+    <message>
+        <source>No certificate in this database. Use "Import a certificate…".</source>
+        <translation>Aucun certificat dans cette base. Utilisez « Importer un certificat… ».</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s).</source>
+        <translation><numerusform>%n certificat.</numerusform><numerusform>%n certificats.</numerusform><numerusform>%n certificats.</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 expired, %2 expiring within %3 day(s).</source>
+        <translation>%1 expiré(s), %2 expirant dans moins de %3 jour(s).</translation>
+    </message>
+    <message>
+        <source>Import a certificate</source>
+        <translation>Importer un certificat</translation>
+    </message>
+    <message>
+        <source>Certificates (*.p12 *.pfx *.pem *.crt *.cer *.der);;All files (*)</source>
+        <translation>Certificats (*.p12 *.pfx *.pem *.crt *.cer *.der);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>PKCS#12 password</source>
+        <translation>Mot de passe PKCS#12</translation>
+    </message>
+    <message>
+        <source>Password of the .p12/.pfx file (leave empty if none):</source>
+        <translation>Mot de passe du fichier .p12/.pfx (laisser vide s’il n’y en a pas) :</translation>
     </message>
 </context>
 </TS>

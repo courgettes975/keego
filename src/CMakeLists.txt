@@ -26,6 +26,8 @@ set(core_SOURCES
         core/CustomData.cpp
         core/Database.cpp
         core/DatabaseStats.cpp
+        core/CertificateInfo.cpp
+        core/CertificateVault.cpp
         core/DuplicateFinder.cpp
         core/Entry.cpp
         core/EntryAttachments.cpp
@@ -201,6 +203,8 @@ set(gui_SOURCES
         gui/reports/ReportsPageStatistics.cpp
         gui/reports/ReportsWidgetDuplicates.cpp
         gui/reports/ReportsPageDuplicates.cpp
+        gui/reports/ReportsWidgetCertificates.cpp
+        gui/reports/ReportsPageCertificates.cpp
         gui/osutils/DeviceListener.cpp
         gui/osutils/OSUtilsBase.cpp
         gui/osutils/ScreenLockListener.cpp
@@ -369,6 +373,10 @@ target_link_libraries(keepassxc_core
         ${ZLIB_LIBRARIES}
         ${MINIZIP_LIBRARIES}
         ${thirdparty_LIBRARIES})
+if(WIN32)
+    # KEEGO: certificate vault reads PKCS#12 through the system crypto API
+    target_link_libraries(keepassxc_core crypt32.lib)
+endif()
 
 # GUI Library Definition
 add_library(keepassxc_gui STATIC ${gui_SOURCES})

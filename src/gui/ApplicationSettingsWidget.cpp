@@ -137,6 +137,7 @@ ApplicationSettingsWidget::ApplicationSettingsWidget(QWidget* parent)
         {Config::Security_ClearClipboardTimeoutToken, m_secUi->clearClipboardTokenSpinBox},
         {Config::Security_ClearClipboardTimeoutTotp, m_secUi->clearClipboardTotpSpinBox},
         {Config::Security_ConfirmCopySecret, m_secUi->confirmCopySecretCheckBox},
+        {Config::Security_CertificateAlertDays, m_secUi->certificateAlertSpinBox},
         {Config::Security_ClearSearch, m_secUi->clearSearchCheckBox},
         {Config::Security_ClearSearchTimeout, m_secUi->clearSearchSpinBox},
         {Config::Security_LockDatabaseIdle, m_secUi->lockDatabaseIdleCheckBox},

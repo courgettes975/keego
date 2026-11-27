@@ -37,6 +37,7 @@
 #include "core/EntrySearcher.h"
 #include "core/Merger.h"
 #include "core/Tools.h"
+#include "core/CertificateVault.h"
 #include "gui/Clipboard.h"
 #include "gui/CloneDialog.h"
 #include "gui/DatabaseOpenDialog.h"
@@ -1369,6 +1370,29 @@ void DatabaseWidget::loadDatabase(bool accepted)
                     tr("Entries expiring within %1 day(s)", "", expirationOffset).arg(expirationOffset);
             }
             requestSearch(QString("is:expired-%1").arg(expirationOffset));
+        }
+
+        // KEEGO: warn about certificates of the vault that expire soon (first unlock only)
+        if (m_groupBeforeLock.isNull()) {
+            const int alertDays = config()->get(Config::Security_CertificateAlertDays).toInt();
+            if (alertDays > 0) {
+                const auto due = CertificateVault::expiring(m_db.data(), alertDays);
+                if (!due.isEmpty()) {
+                    int expired = 0;
+                    for (const auto& item : due) {
+                        expired += item.info.isExpired() ? 1 : 0;
+                    }
+                    showMessage(tr("%n certificate(s) expire within %1 day(s) or have expired (%2 already expired). "
+                                   "See Database > Reports > Certificates.",
+                                   "",
+                                   due.size())
+                                    .arg(alertDays)
+                                    .arg(expired),
+                                MessageWidget::Warning,
+                                true,
+                                MessageWidget::DisableAutoHide);
+                }
+            }
         }
 
         m_groupBeforeLock = QUuid();

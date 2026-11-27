@@ -115,6 +115,12 @@ add_unit_test(NAME testentry SOURCES TestEntry.cpp
 add_unit_test(NAME testduplicatefinder SOURCES TestDuplicateFinder.cpp
         LIBS ${TEST_LIBRARIES})
 
+add_unit_test(NAME testcertificatesreport SOURCES TestCertificatesReport.cpp
+        LIBS ${TEST_LIBRARIES})
+
+add_unit_test(NAME testcertificatevault SOURCES TestCertificateVault.cpp
+        LIBS ${TEST_LIBRARIES})
+
 add_unit_test(NAME testclipboardkinds SOURCES TestClipboardKinds.cpp
         LIBS ${TEST_LIBRARIES})
 
