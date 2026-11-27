@@ -37,6 +37,7 @@ class TestFido2Hardware : public QObject
 private slots:
     void initTestCase();
     void testRealKeyEnrollUnlockAndDatabase();
+    void testRealKeyEachCredentialAloneOpensDatabase();
 };
 
 QTEST_MAIN(TestFido2Hardware)
@@ -94,6 +95,46 @@ void TestFido2Hardware::testRealKeyEnrollUnlockAndDatabase()
     Database db;
     QVERIFY2(db.open(path, composite, &error), qPrintable(error));
     QCOMPARE(db.metadata()->name(), QStringLiteral("hardware test"));
+#else
+    QSKIP("Windows only.");
+#endif
+}
+
+void TestFido2Hardware::testRealKeyEachCredentialAloneOpensDatabase()
+{
+#ifdef Q_OS_WIN
+    // Needs an existing database with 2+ enrolled credentials: KEEGO_FIDO2_DB and KEEGO_FIDO2_PW
+    const auto path = QString::fromLocal8Bit(qgetenv("KEEGO_FIDO2_DB"));
+    const auto password = QString::fromLocal8Bit(qgetenv("KEEGO_FIDO2_PW"));
+    if (qgetenv("KEEGO_FIDO2_HARDWARE") != "1" || path.isEmpty()) {
+        QSKIP("Manual hardware test: set KEEGO_FIDO2_HARDWARE=1, KEEGO_FIDO2_DB and KEEGO_FIDO2_PW.");
+    }
+
+    QString error;
+    Fido2KeyData all;
+    {
+        Database peek;
+        peek.open(path, nullptr, &error);
+        QVERIFY2(Fido2KeyData::read(peek.publicCustomData(), all, &error), qPrintable(error));
+    }
+    QVERIFY2(all.credentials.size() >= 2, "the database needs at least two enrolled keys");
+
+    Fido2WindowsBackend backend;
+    // keep ONE credential at a time (in memory only, the file is never modified)
+    for (int keep = 0; keep < all.credentials.size(); ++keep) {
+        Fido2KeyData only = all;
+        only.credentials = {all.credentials[keep]};
+
+        QByteArray component;
+        qInfo("Credential %d/%d alone: touch your key...", keep + 1, static_cast<int>(all.credentials.size()));
+        QVERIFY2(Fido2Keyring::unlock(backend, only, component, &error), qPrintable(error));
+
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<PasswordKey>::create(password));
+        composite->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+        Database db;
+        QVERIFY2(db.open(path, composite, &error), qPrintable(error));
+    }
 #else
     QSKIP("Windows only.");
 #endif
