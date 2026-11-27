@@ -33,8 +33,23 @@ class Clipboard : public QObject
     Q_OBJECT
 
 public:
-    void setText(const QString& text, bool clear = true);
+    /** What is being copied: each kind can have its own clearing delay (KEEGO). */
+    enum class Kind
+    {
+        Text,     // generic text (title, URL, notes, selection)
+        Username,
+        Password,
+        Token,    // protected custom attribute (API key, token...)
+        Totp
+    };
+
+    void setText(const QString& text, bool clear = true, Kind kind = Kind::Text);
     int secondsToClear();
+
+    /** Delay in seconds before the clipboard is cleared for this kind; 0 = clear immediately. */
+    static int timeoutForKind(Kind kind);
+    /** True when copying this kind should ask for confirmation first (option, off by default). */
+    static bool needsConfirmation(Kind kind);
 
     static Clipboard* instance();
 
@@ -56,6 +71,7 @@ private:
 
     QTimer* m_timer;
     int m_secondsToClear = 0;
+    int m_totalSeconds = 0;
 
 #ifdef Q_OS_MACOS
     // This object lives for the whole program lifetime and we cannot delete it on exit,

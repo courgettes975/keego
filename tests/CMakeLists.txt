@@ -112,6 +112,12 @@ set_target_properties(testautotype PROPERTIES ENABLE_EXPORTS ON)
 add_unit_test(NAME testentry SOURCES TestEntry.cpp
         LIBS ${TEST_LIBRARIES})
 
+add_unit_test(NAME testduplicatefinder SOURCES TestDuplicateFinder.cpp
+        LIBS ${TEST_LIBRARIES})
+
+add_unit_test(NAME testclipboardkinds SOURCES TestClipboardKinds.cpp
+        LIBS ${TEST_LIBRARIES})
+
 add_unit_test(NAME testmerge SOURCES TestMerge.cpp
         LIBS testsupport ${TEST_LIBRARIES})
 

@@ -26,6 +26,7 @@ set(core_SOURCES
         core/CustomData.cpp
         core/Database.cpp
         core/DatabaseStats.cpp
+        core/DuplicateFinder.cpp
         core/Entry.cpp
         core/EntryAttachments.cpp
         core/EntryAttributes.cpp
@@ -198,6 +199,8 @@ set(gui_SOURCES
         gui/reports/ReportsPageHibp.cpp
         gui/reports/ReportsWidgetStatistics.cpp
         gui/reports/ReportsPageStatistics.cpp
+        gui/reports/ReportsWidgetDuplicates.cpp
+        gui/reports/ReportsPageDuplicates.cpp
         gui/osutils/DeviceListener.cpp
         gui/osutils/OSUtilsBase.cpp
         gui/osutils/ScreenLockListener.cpp

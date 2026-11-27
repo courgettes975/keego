@@ -19,6 +19,7 @@
 #include "ui_ReportsDialog.h"
 
 #include "ReportsPageHealthcheck.h"
+#include "ReportsPageDuplicates.h"
 #include "ReportsPageHibp.h"
 #include "ReportsPageStatistics.h"
 #ifdef KPXC_FEATURE_BROWSER
@@ -61,6 +62,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     , m_healthPage(new ReportsPageHealthcheck())
     , m_hibpPage(new ReportsPageHibp())
     , m_statPage(new ReportsPageStatistics())
+    , m_duplicatesPage(new ReportsPageDuplicates())
 #ifdef KPXC_FEATURE_BROWSER
     , m_browserStatPage(new ReportsPageBrowserStatistics())
     , m_passkeysPage(new ReportsPagePasskeys())
@@ -72,6 +74,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     connect(m_ui->buttonBox, SIGNAL(rejected()), SLOT(reject()));
     addPage(m_statPage);
     addPage(m_healthPage);
+    addPage(m_duplicatesPage);
 #ifdef KPXC_FEATURE_BROWSER
     addPage(m_passkeysPage);
     addPage(m_browserStatPage);

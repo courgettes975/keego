@@ -145,6 +145,10 @@ static const QHash<Config::ConfigKey, ConfigDirective> configStrings = {
     // Security
     {Config::Security_ClearClipboard, {QS("Security/ClearClipboard"), Roaming, true}},
     {Config::Security_ClearClipboardTimeout, {QS("Security/ClearClipboardTimeout"), Roaming, 10}},
+    {Config::Security_ClearClipboardTimeoutUsername, {QS("Security/ClearClipboardTimeoutUsername"), Roaming, -1}},
+    {Config::Security_ClearClipboardTimeoutTotp, {QS("Security/ClearClipboardTimeoutTotp"), Roaming, -1}},
+    {Config::Security_ClearClipboardTimeoutToken, {QS("Security/ClearClipboardTimeoutToken"), Roaming, -1}},
+    {Config::Security_ConfirmCopySecret, {QS("Security/ConfirmCopySecret"), Roaming, false}},
     {Config::Security_ClearSearch, {QS("Security/ClearSearch"), Roaming, false}},
     {Config::Security_ClearSearchTimeout, {QS("Security/ClearSearchTimeout"), Roaming, 5}},
     {Config::Security_HideNotes, {QS("Security/Security_HideNotes"), Roaming, false}},

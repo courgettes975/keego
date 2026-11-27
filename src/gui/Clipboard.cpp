@@ -44,7 +44,34 @@ Clipboard::Clipboard(QObject* parent)
     connect(qApp, SIGNAL(aboutToQuit()), SLOT(clearCopiedText()));
 }
 
-void Clipboard::setText(const QString& text, bool clear)
+int Clipboard::timeoutForKind(Kind kind)
+{
+    const int general = config()->get(Config::Security_ClearClipboardTimeout).toInt();
+    Config::ConfigKey key;
+    switch (kind) {
+    case Kind::Username:
+        key = Config::Security_ClearClipboardTimeoutUsername;
+        break;
+    case Kind::Totp:
+        key = Config::Security_ClearClipboardTimeoutTotp;
+        break;
+    case Kind::Token:
+        key = Config::Security_ClearClipboardTimeoutToken;
+        break;
+    default:
+        return general; // Password and generic text use the general delay
+    }
+    const int specific = config()->get(key).toInt();
+    return specific < 0 ? general : specific;
+}
+
+bool Clipboard::needsConfirmation(Kind kind)
+{
+    const bool secret = kind == Kind::Password || kind == Kind::Token || kind == Kind::Totp;
+    return secret && config()->get(Config::Security_ConfirmCopySecret).toBool();
+}
+
+void Clipboard::setText(const QString& text, bool clear, Kind kind)
 {
     if (!osUtils->setClipboardText(text)) {
         auto* clipboard = QApplication::clipboard();
@@ -74,9 +101,10 @@ void Clipboard::setText(const QString& text, bool clear)
     if (clear) {
         m_lastCopied = text;
         if (config()->get(Config::Security_ClearClipboard).toBool()) {
-            int timeout = config()->get(Config::Security_ClearClipboardTimeout).toInt();
+            const int timeout = timeoutForKind(kind);
             if (timeout > 0) {
                 m_secondsToClear = timeout;
+                m_totalSeconds = timeout;
                 sendCountdownStatus();
                 m_timer->start(1000);
             } else {
@@ -131,7 +159,7 @@ void Clipboard::countdownTick()
 void Clipboard::sendCountdownStatus()
 {
     emit updateCountdown(
-        100 * m_secondsToClear / config()->get(Config::Security_ClearClipboardTimeout).toInt(),
+        100 * m_secondsToClear / qMax(1, m_totalSeconds),
         QObject::tr("Clearing the clipboard in %1 second(s)…", "", m_secondsToClear).arg(m_secondsToClear));
 }
 

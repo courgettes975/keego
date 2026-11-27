@@ -25,6 +25,7 @@
 #include <QHostInfo>
 #include <QInputDialog>
 #include <QKeyEvent>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QSplitter>
@@ -551,7 +552,7 @@ void DatabaseWidget::copyTotp()
         return;
     }
 
-    setClipboardTextAndMinimize(currentEntry->totp());
+    copyToClipboard(currentEntry->totp(), Clipboard::Kind::Totp);
 }
 
 void DatabaseWidget::setupTotp()
@@ -710,7 +711,8 @@ void DatabaseWidget::copyUsername()
 {
     auto currentEntry = currentSelectedEntry();
     if (currentEntry) {
-        setClipboardTextAndMinimize(currentEntry->resolveMultiplePlaceholders(currentEntry->username()));
+        copyToClipboard(currentEntry->resolveMultiplePlaceholders(currentEntry->username()),
+                        Clipboard::Kind::Username);
     }
 }
 
@@ -718,7 +720,8 @@ void DatabaseWidget::copyPassword()
 {
     auto currentEntry = currentSelectedEntry();
     if (currentEntry) {
-        setClipboardTextAndMinimize(currentEntry->resolveMultiplePlaceholders(currentEntry->password()));
+        copyToClipboard(currentEntry->resolveMultiplePlaceholders(currentEntry->password()),
+                        Clipboard::Kind::Password);
     }
 }
 
@@ -726,8 +729,9 @@ void DatabaseWidget::copyPasswordTotp()
 {
     auto currentEntry = currentSelectedEntry();
     if (currentEntry) {
-        setClipboardTextAndMinimize(
-            currentEntry->resolveMultiplePlaceholders(currentEntry->password()).append(currentEntry->totp()));
+        copyToClipboard(
+            currentEntry->resolveMultiplePlaceholders(currentEntry->password()).append(currentEntry->totp()),
+            Clipboard::Kind::Password); // password followed by the code: same delay as a password
     }
 }
 
@@ -751,8 +755,9 @@ void DatabaseWidget::copyAttribute(QAction* action)
 {
     auto currentEntry = currentSelectedEntry();
     if (currentEntry) {
-        setClipboardTextAndMinimize(
-            currentEntry->resolveMultiplePlaceholders(currentEntry->attributes()->value(action->data().toString())));
+        const QString name = action->data().toString();
+        const auto kind = currentEntry->attributes()->isProtected(name) ? Clipboard::Kind::Token : Clipboard::Kind::Text;
+        copyToClipboard(currentEntry->resolveMultiplePlaceholders(currentEntry->attributes()->value(name)), kind);
     }
 }
 
@@ -815,7 +820,24 @@ void DatabaseWidget::showTotpKeyQrCode()
 
 void DatabaseWidget::setClipboardTextAndMinimize(const QString& text)
 {
-    clipboard()->setText(text);
+    copyToClipboard(text, Clipboard::Kind::Text);
+}
+
+void DatabaseWidget::copyToClipboard(const QString& text, Clipboard::Kind kind)
+{
+    // Optional protection against accidental copies of secrets (off by default)
+    if (Clipboard::needsConfirmation(kind)) {
+        const auto answer = QMessageBox::question(this,
+                                                  tr("Copy secret"),
+                                                  tr("Copy this secret to the clipboard? It will be cleared after %1 second(s).")
+                                                      .arg(Clipboard::timeoutForKind(kind)),
+                                                  QMessageBox::Yes | QMessageBox::No,
+                                                  QMessageBox::No);
+        if (answer != QMessageBox::Yes) {
+            return;
+        }
+    }
+    clipboard()->setText(text, true, kind);
     if (config()->get(Config::HideWindowOnCopy).toBool()) {
         if (config()->get(Config::MinimizeOnCopy).toBool()) {
             getMainWindow()->minimizeOrHide();
@@ -1542,21 +1564,21 @@ void DatabaseWidget::entryActivationSignalReceived(Entry* entry, EntryModel::Mod
     switch (column) {
     case EntryModel::Username:
         if (config()->get(Config::Security_EnableCopyOnDoubleClick).toBool()) {
-            setClipboardTextAndMinimize(entry->resolveMultiplePlaceholders(entry->username()));
+            copyToClipboard(entry->resolveMultiplePlaceholders(entry->username()), Clipboard::Kind::Username);
         } else {
             switchToEntryEdit(entry);
         }
         break;
     case EntryModel::Password:
         if (config()->get(Config::Security_EnableCopyOnDoubleClick).toBool()) {
-            setClipboardTextAndMinimize(entry->resolveMultiplePlaceholders(entry->password()));
+            copyToClipboard(entry->resolveMultiplePlaceholders(entry->password()), Clipboard::Kind::Password);
         } else {
             switchToEntryEdit(entry);
         }
         break;
     case EntryModel::Totp:
         if (entry->hasValidTotp()) {
-            setClipboardTextAndMinimize(entry->totp());
+            copyToClipboard(entry->totp(), Clipboard::Kind::Totp);
         } else {
             setupTotp();
         }

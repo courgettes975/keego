@@ -124,6 +124,10 @@ public:
 
         Security_ClearClipboard,
         Security_ClearClipboardTimeout,
+        Security_ClearClipboardTimeoutUsername, // KEEGO: -1 = same delay as passwords
+        Security_ClearClipboardTimeoutTotp,     // KEEGO: -1 = same delay as passwords
+        Security_ClearClipboardTimeoutToken,    // KEEGO: -1 = same delay as passwords
+        Security_ConfirmCopySecret,             // KEEGO: ask before copying a password, token or TOTP code
         Security_ClearSearch,
         Security_ClearSearchTimeout,
         Security_HideNotes,

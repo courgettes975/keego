@@ -24,6 +24,7 @@
 #include "core/Database.h"
 #include "core/Group.h"
 #include "core/Metadata.h"
+#include "gui/Clipboard.h"
 #include "gui/MessageWidget.h"
 #include "gui/entry/EntryModel.h"
 #include "remote/RemoteHandler.h"
@@ -218,6 +219,7 @@ public slots:
     void performAutoTypeURL();
     void performAutoTypeURLEnter();
     void setClipboardTextAndMinimize(const QString& text);
+    void copyToClipboard(const QString& text, Clipboard::Kind kind);
     void openUrl();
     void downloadSelectedFavicons();
     void downloadAllFavicons();

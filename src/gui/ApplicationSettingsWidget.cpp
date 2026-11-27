@@ -133,6 +133,10 @@ ApplicationSettingsWidget::ApplicationSettingsWidget(QWidget* parent)
         {Config::Security_RelockAutoType, m_generalUi->autoTypeRelockDatabaseCheckBox},
         {Config::Security_ClearClipboard, m_secUi->clearClipboardCheckBox},
         {Config::Security_ClearClipboardTimeout, m_secUi->clearClipboardSpinBox},
+        {Config::Security_ClearClipboardTimeoutUsername, m_secUi->clearClipboardUsernameSpinBox},
+        {Config::Security_ClearClipboardTimeoutToken, m_secUi->clearClipboardTokenSpinBox},
+        {Config::Security_ClearClipboardTimeoutTotp, m_secUi->clearClipboardTotpSpinBox},
+        {Config::Security_ConfirmCopySecret, m_secUi->confirmCopySecretCheckBox},
         {Config::Security_ClearSearch, m_secUi->clearSearchCheckBox},
         {Config::Security_ClearSearchTimeout, m_secUi->clearSearchSpinBox},
         {Config::Security_LockDatabaseIdle, m_secUi->lockDatabaseIdleCheckBox},
@@ -254,6 +258,10 @@ ApplicationSettingsWidget::ApplicationSettingsWidget(QWidget* parent)
     connect(m_secUi->clearClipboardCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
         m_secUi->clearClipboardSpinBox->setEnabled(checked
                                                    && !config()->isManaged(Config::Security_ClearClipboardTimeout));
+        // KEEGO: per-type delays only make sense when the clipboard is cleared
+        m_secUi->clearClipboardUsernameSpinBox->setEnabled(checked);
+        m_secUi->clearClipboardTokenSpinBox->setEnabled(checked);
+        m_secUi->clearClipboardTotpSpinBox->setEnabled(checked);
     });
     connect(m_secUi->clearSearchCheckBox, &QCheckBox::toggled, this, [this](bool checked) {
         m_secUi->clearSearchSpinBox->setEnabled(checked && !config()->isManaged(Config::Security_ClearSearchTimeout));
