@@ -20,9 +20,11 @@
 #include "ReportsWidgetDuplicates.h"
 #include "gui/Icons.h"
 
+#include <QCoreApplication>
+
 QString ReportsPageDuplicates::name()
 {
-    return QObject::tr("Duplicates");
+    return QCoreApplication::translate("ReportsPageDuplicates", "Duplicates");
 }
 
 QIcon ReportsPageDuplicates::icon()

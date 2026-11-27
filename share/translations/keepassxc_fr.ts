@@ -670,6 +670,26 @@
 <context>
     <name>ApplicationSettingsWidgetSecurity</name>
     <message>
+        <source>Clear copied usernames after</source>
+        <translation>Effacer les noms d’utilisateur copiés après</translation>
+    </message>
+    <message>
+        <source>Clear copied tokens and API keys after</source>
+        <translation>Effacer les jetons et clés d’API copiés après</translation>
+    </message>
+    <message>
+        <source>Clear copied one-time codes after</source>
+        <translation>Effacer les codes à usage unique copiés après</translation>
+    </message>
+    <message>
+        <source>Same as passwords</source>
+        <translation>Comme les mots de passe</translation>
+    </message>
+    <message>
+        <source>Ask for confirmation before copying a password, token or one-time code</source>
+        <translation>Demander confirmation avant de copier un mot de passe, un jeton ou un code à usage unique</translation>
+    </message>
+    <message>
         <source>Timeouts</source>
         <translation>Délais d’attente</translation>
     </message>
@@ -2770,6 +2790,14 @@ C’est très certainement un bogue, signalez-le aux développeurs.</translation
 </context>
 <context>
     <name>DatabaseWidget</name>
+    <message>
+        <source>Copy secret</source>
+        <translation>Copier le secret</translation>
+    </message>
+    <message numerus="yes">
+        <source>Copy this secret to the clipboard? It will be cleared after %n second(s).</source>
+        <translation><numerusform>Copier ce secret dans le presse-papiers ? Il sera effacé après %n seconde.</numerusform><numerusform>Copier ce secret dans le presse-papiers ? Il sera effacé après %n secondes.</numerusform><numerusform>Copier ce secret dans le presse-papiers ? Il sera effacé après %n secondes.</numerusform></translation>
+    </message>
     <message>
         <source>Searches and Tags</source>
         <translation>Recherches et étiquettes</translation>
@@ -10972,6 +11000,88 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>Invalid FIDO2 request.</source>
         <translation>Requête FIDO2 invalide.</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsPageDuplicates</name>
+    <message>
+        <source>Duplicates</source>
+        <translation>Doublons</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetDuplicates</name>
+    <message>
+        <source>Only entries with the same password</source>
+        <translation>Seulement les entrées avec le même mot de passe</translation>
+    </message>
+    <message>
+        <source>Search for duplicates</source>
+        <translation>Rechercher les doublons</translation>
+    </message>
+    <message>
+        <source>Keep selected entry, recycle the others</source>
+        <translation>Garder l’entrée choisie, recycler les autres</translation>
+    </message>
+    <message>
+        <source>Keep the most recent of each group</source>
+        <translation>Garder la plus récente de chaque groupe</translation>
+    </message>
+    <message>
+        <source>Entries with the same title, user name and address are duplicates. Extra copies are moved to the recycle bin; nothing is deleted for good unless the recycle bin is disabled for this database.</source>
+        <translation>Les entrées ayant le même titre, le même nom d’utilisateur et la même adresse sont des doublons. Les copies en trop sont déplacées dans la corbeille ; rien n’est supprimé définitivement sauf si la corbeille est désactivée pour cette base.</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Nom d’utilisateur</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>Groupe</translation>
+    </message>
+    <message>
+        <source>Modified</source>
+        <translation>Modifiée</translation>
+    </message>
+    <message>
+        <source>Click "Search for duplicates" to start. The search only reads the database.</source>
+        <translation>Cliquez sur « Rechercher les doublons » pour commencer. La recherche ne fait que lire la base.</translation>
+    </message>
+    <message>
+        <source> (most recent)</source>
+        <translation> (la plus récente)</translation>
+    </message>
+    <message>
+        <source>No duplicates found.</source>
+        <translation>Aucun doublon trouvé.</translation>
+    </message>
+    <message>
+        <source>Remove duplicates</source>
+        <translation>Supprimer les doublons</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n copies: %1</source>
+        <translation><numerusform>%n copie : %1</numerusform><numerusform>%n copies : %1</numerusform><numerusform>%n copies : %1</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 group(s) of duplicates, %n extra copy(ies).</source>
+        <translation><numerusform>%1 groupe(s) de doublons, %n copie en trop.</numerusform><numerusform>%1 groupe(s) de doublons, %n copies en trop.</numerusform><numerusform>%1 groupe(s) de doublons, %n copies en trop.</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>Move %n entry(ies) to the recycle bin?</source>
+        <translation><numerusform>Déplacer %n entrée dans la corbeille ?</numerusform><numerusform>Déplacer %n entrées dans la corbeille ?</numerusform><numerusform>Déplacer %n entrées dans la corbeille ?</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>The recycle bin is disabled: %n entry(ies) will be DELETED permanently. Continue?</source>
+        <translation><numerusform>La corbeille est désactivée : %n entrée sera SUPPRIMÉE définitivement. Continuer ?</numerusform><numerusform>La corbeille est désactivée : %n entrées seront SUPPRIMÉES définitivement. Continuer ?</numerusform><numerusform>La corbeille est désactivée : %n entrées seront SUPPRIMÉES définitivement. Continuer ?</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n entry(ies) removed. </source>
+        <translation><numerusform>%n entrée supprimée. </numerusform><numerusform>%n entrées supprimées. </numerusform><numerusform>%n entrées supprimées. </numerusform></translation>
     </message>
 </context>
 </TS>

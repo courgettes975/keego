@@ -213,6 +213,9 @@
         <property name="text">
          <string>Clear copied one-time codes after</string>
         </property>
+        <property name="buddy">
+         <cstring>clearClipboardTotpSpinBox</cstring>
+        </property>
        </widget>
       </item>
       <item row="5" column="1">

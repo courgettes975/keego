@@ -115,7 +115,7 @@ void ReportsWidgetDuplicates::scan()
         const auto& group = m_groups[i];
         extra += group.entries.size() - 1;
         auto* top = new QTreeWidgetItem(m_tree);
-        top->setText(0, tr("%1 copies: %2").arg(group.entries.size()).arg(group.suggestedKeep->title()));
+        top->setText(0, tr("%n copies: %1", "", group.entries.size()).arg(group.suggestedKeep->title()));
         top->setData(0, GroupRole, i);
         for (Entry* entry : group.entries) {
             auto* item = new QTreeWidgetItem(top);
@@ -129,7 +129,8 @@ void ReportsWidgetDuplicates::scan()
     }
 
     m_summary->setText(m_groups.isEmpty() ? tr("No duplicates found.")
-                                          : tr("%1 group(s), %2 extra entr(ies).").arg(m_groups.size()).arg(extra));
+                                          : tr("%1 group(s) of duplicates, %n extra copy(ies).", "", extra)
+                                                .arg(m_groups.size()));
     updateButtons();
 }
 
@@ -142,9 +143,9 @@ void ReportsWidgetDuplicates::updateButtons()
 
 bool ReportsWidgetDuplicates::confirmRemoval(int count) const
 {
-    QString text = tr("Move %1 entr(ies) to the recycle bin?").arg(count);
+    QString text = tr("Move %n entry(ies) to the recycle bin?", "", count);
     if (DuplicateFinder::permanentDeletion(m_db.data())) {
-        text = tr("The recycle bin is disabled: %1 entr(ies) will be DELETED permanently. Continue?").arg(count);
+        text = tr("The recycle bin is disabled: %n entry(ies) will be DELETED permanently. Continue?", "", count);
     }
     return QMessageBox::question(const_cast<ReportsWidgetDuplicates*>(this),
                                  tr("Remove duplicates"),
@@ -169,7 +170,7 @@ void ReportsWidgetDuplicates::recycle(const QList<QPair<DuplicateFinder::Group, 
         done += DuplicateFinder::recycleExtras(m_db.data(), job.first, job.second);
     }
     scan(); // refresh the list (pointers of removed entries are no longer valid)
-    m_summary->setText(tr("%1 entr(ies) removed. ").arg(done) + m_summary->text());
+    m_summary->setText(tr("%n entry(ies) removed. ", "", done) + m_summary->text());
 }
 
 void ReportsWidgetDuplicates::keepSelected()

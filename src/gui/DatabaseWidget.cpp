@@ -829,8 +829,9 @@ void DatabaseWidget::copyToClipboard(const QString& text, Clipboard::Kind kind)
     if (Clipboard::needsConfirmation(kind)) {
         const auto answer = QMessageBox::question(this,
                                                   tr("Copy secret"),
-                                                  tr("Copy this secret to the clipboard? It will be cleared after %1 second(s).")
-                                                      .arg(Clipboard::timeoutForKind(kind)),
+                                                  tr("Copy this secret to the clipboard? It will be cleared after %n second(s).",
+                                                     "",
+                                                     Clipboard::timeoutForKind(kind)),
                                                   QMessageBox::Yes | QMessageBox::No,
                                                   QMessageBox::No);
         if (answer != QMessageBox::Yes) {
