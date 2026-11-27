@@ -305,6 +305,12 @@ endif()
 
 add_subdirectory(browser)
 add_subdirectory(proxy)
+if(KPXC_FEATURE_SSHAGENT)
+    # KEEGO: SSH key manager page of the reports dialog
+    list(APPEND gui_SOURCES
+            gui/reports/ReportsWidgetSshKeys.cpp
+            gui/reports/ReportsPageSshKeys.cpp)
+endif()
 if(KPXC_FEATURE_BROWSER)
     set(browser_LIB browser)
     list(APPEND gui_SOURCES

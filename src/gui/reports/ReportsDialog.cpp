@@ -20,6 +20,9 @@
 
 #include "ReportsPageHealthcheck.h"
 #include "ReportsPageCertificates.h"
+#ifdef KPXC_FEATURE_SSHAGENT
+#include "ReportsPageSshKeys.h"
+#endif
 #include "ReportsPageDuplicates.h"
 #include "ReportsPageHibp.h"
 #include "ReportsPageStatistics.h"
@@ -65,6 +68,9 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     , m_statPage(new ReportsPageStatistics())
     , m_duplicatesPage(new ReportsPageDuplicates())
     , m_certificatesPage(new ReportsPageCertificates())
+#ifdef KPXC_FEATURE_SSHAGENT
+    , m_sshKeysPage(new ReportsPageSshKeys())
+#endif
 #ifdef KPXC_FEATURE_BROWSER
     , m_browserStatPage(new ReportsPageBrowserStatistics())
     , m_passkeysPage(new ReportsPagePasskeys())
@@ -78,6 +84,9 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     addPage(m_healthPage);
     addPage(m_duplicatesPage);
     addPage(m_certificatesPage);
+#ifdef KPXC_FEATURE_SSHAGENT
+    addPage(m_sshKeysPage);
+#endif
 #ifdef KPXC_FEATURE_BROWSER
     addPage(m_passkeysPage);
     addPage(m_browserStatPage);

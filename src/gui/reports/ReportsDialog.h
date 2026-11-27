@@ -31,6 +31,7 @@ class ReportsPageHibp;
 class ReportsPageStatistics;
 class ReportsPageDuplicates;
 class ReportsPageCertificates;
+class ReportsPageSshKeys;
 #ifdef KPXC_FEATURE_BROWSER
 class ReportsPageBrowserStatistics;
 class ReportsPagePasskeys;
@@ -85,6 +86,9 @@ private:
     const QSharedPointer<ReportsPageStatistics> m_statPage;
     const QSharedPointer<ReportsPageDuplicates> m_duplicatesPage;
     const QSharedPointer<ReportsPageCertificates> m_certificatesPage;
+#ifdef KPXC_FEATURE_SSHAGENT
+    const QSharedPointer<ReportsPageSshKeys> m_sshKeysPage;
+#endif
 #ifdef KPXC_FEATURE_BROWSER
     const QSharedPointer<ReportsPageBrowserStatistics> m_browserStatPage;
     const QSharedPointer<ReportsPagePasskeys> m_passkeysPage;

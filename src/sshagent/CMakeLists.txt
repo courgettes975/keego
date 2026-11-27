@@ -25,6 +25,7 @@ if(KPXC_FEATURE_SSHAGENT)
         OpenSSHKey.cpp
         OpenSSHKeyGen.cpp
         OpenSSHKeyGenDialog.cpp
+        SshKeyManager.cpp
         SSHAgent.cpp
     )
 

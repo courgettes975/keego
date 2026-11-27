@@ -7648,6 +7648,38 @@ Voulez-vous la remplacer ?</translation>
 <context>
     <name>QObject</name>
     <message>
+        <source>Generate an SSH key</source>
+        <translation>Générer une clé SSH</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Size (bits)</source>
+        <translation>Taille (bits)</translation>
+    </message>
+    <message>
+        <source>Comment</source>
+        <translation>Commentaire</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> jours</translation>
+    </message>
+    <message>
+        <source>Expires after</source>
+        <translation>Expire après</translation>
+    </message>
+    <message>
+        <source>The private key is stored in the database, not protected by a passphrase of its own.</source>
+        <translation>La clé privée est stockée dans la base de données, sans phrase secrète propre.</translation>
+    </message>
+    <message>
         <source>Database not opened</source>
         <translation>La base de données n’est pas ouverte</translation>
     </message>
@@ -11243,6 +11275,179 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>Password of the .p12/.pfx file (leave empty if none):</source>
         <translation>Mot de passe du fichier .p12/.pfx (laisser vide s’il n’y en a pas) :</translation>
+    </message>
+</context>
+<context>
+    <name>SshKeyManager</name>
+    <message>
+        <source>No database.</source>
+        <translation>Aucune base de données.</translation>
+    </message>
+    <message>
+        <source>Unsupported key size.</source>
+        <translation>Taille de clé non prise en charge.</translation>
+    </message>
+    <message>
+        <source>Key generation failed.</source>
+        <translation>La génération de la clé a échoué.</translation>
+    </message>
+    <message>
+        <source>The file is empty or too large.</source>
+        <translation>Le fichier est vide ou trop volumineux.</translation>
+    </message>
+    <message>
+        <source>This is not a private key file.</source>
+        <translation>Ce n’est pas un fichier de clé privée.</translation>
+    </message>
+    <message>
+        <source>This key is already in the database.</source>
+        <translation>Cette clé est déjà dans la base de données.</translation>
+    </message>
+    <message>
+        <source>SSH keys</source>
+        <translation>Clés SSH</translation>
+    </message>
+    <message>
+        <source>SSH key</source>
+        <translation>Clé SSH</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsPageSshKeys</name>
+    <message>
+        <source>SSH keys</source>
+        <translation>Clés SSH</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetSshKeys</name>
+    <message>
+        <source>Generate an SSH key</source>
+        <translation>Générer une clé SSH</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Size (bits)</source>
+        <translation>Taille (bits)</translation>
+    </message>
+    <message>
+        <source>Comment</source>
+        <translation>Commentaire</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> jours</translation>
+    </message>
+    <message>
+        <source>Expires after</source>
+        <translation>Expire après</translation>
+    </message>
+    <message>
+        <source>The private key is stored in the database, not protected by a passphrase of its own.</source>
+        <translation>La clé privée est stockée dans la base de données, sans phrase secrète propre.</translation>
+    </message>
+    <message>
+        <source>Generate…</source>
+        <translation>Générer…</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Importer…</translation>
+    </message>
+    <message>
+        <source>Copy public key</source>
+        <translation>Copier la clé publique</translation>
+    </message>
+    <message>
+        <source>Copy fingerprint</source>
+        <translation>Copier l’empreinte</translation>
+    </message>
+    <message>
+        <source>Save public key…</source>
+        <translation>Enregistrer la clé publique…</translation>
+    </message>
+    <message>
+        <source>Export private key…</source>
+        <translation>Exporter la clé privée…</translation>
+    </message>
+    <message>
+        <source>SSH keys are stored as entries of this database (the private key is an attachment). Keys created here work with the SSH agent settings of the entry.</source>
+        <translation>Les clés SSH sont stockées comme des entrées de cette base (la clé privée est une pièce jointe). Les clés créées ici fonctionnent avec les réglages d’agent SSH de l’entrée.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation>Empreinte</translation>
+    </message>
+    <message>
+        <source>Expires</source>
+        <translation>Expire le</translation>
+    </message>
+    <message>
+        <source>Agent</source>
+        <translation>Agent</translation>
+    </message>
+    <message>
+        <source>encrypted</source>
+        <translation>chiffrée</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>inconnu</translation>
+    </message>
+    <message>
+        <source>Configured</source>
+        <translation>Configuré</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>Non</translation>
+    </message>
+    <message>
+        <source>The public part cannot be read without the passphrase.</source>
+        <translation>La partie publique est illisible sans la phrase secrète.</translation>
+    </message>
+    <message>
+        <source>No SSH key in this database.</source>
+        <translation>Aucune clé SSH dans cette base de données.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n SSH key(s).</source>
+        <translation><numerusform>%n clé SSH.</numerusform><numerusform>%n clés SSH.</numerusform><numerusform>%n clés SSH.</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 expired.</source>
+        <translation>%1 expirée(s).</translation>
+    </message>
+    <message>
+        <source>Import an SSH private key</source>
+        <translation>Importer une clé privée SSH</translation>
+    </message>
+    <message>
+        <source>Save public key</source>
+        <translation>Enregistrer la clé publique</translation>
+    </message>
+    <message>
+        <source>Cannot write the file.</source>
+        <translation>Impossible d’écrire le fichier.</translation>
+    </message>
+    <message>
+        <source>Export private key</source>
+        <translation>Exporter la clé privée</translation>
+    </message>
+    <message>
+        <source>The private key will be written to a file WITHOUT encryption. Anyone who can read that file can use the key. Continue?</source>
+        <translation>La clé privée sera écrite dans un fichier SANS chiffrement. Toute personne pouvant lire ce fichier pourra utiliser la clé. Continuer ?</translation>
     </message>
 </context>
 </TS>

@@ -188,6 +188,10 @@ target_compile_definitions(testcli PRIVATE KEEPASSX_CLI_PATH="$<TARGET_FILE:keep
 if(KPXC_FEATURE_SSHAGENT)
     add_unit_test(NAME testopensshkey SOURCES TestOpenSSHKey.cpp
             LIBS sshagent testsupport ${TEST_LIBRARIES})
+    add_unit_test(NAME testsshkeymanager SOURCES TestSshKeyManager.cpp
+            LIBS sshagent testsupport ${TEST_LIBRARIES})
+    add_unit_test(NAME testsshkeysreport SOURCES TestSshKeysReport.cpp
+            LIBS sshagent testsupport ${TEST_LIBRARIES})
     if(NOT WIN32)
         add_unit_test(NAME testsshagent SOURCES TestSSHAgent.cpp
                 LIBS sshagent testsupport ${TEST_LIBRARIES})
