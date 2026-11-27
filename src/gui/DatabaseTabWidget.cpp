@@ -595,6 +595,13 @@ void DatabaseTabWidget::showDatabaseSecurity()
     currentDatabaseWidget()->switchToDatabaseSecurity();
 }
 
+void DatabaseTabWidget::showDuplicatesSearch()
+{
+    if (auto* widget = currentDatabaseWidget()) {
+        widget->switchToDuplicatesSearch();
+    }
+}
+
 #ifdef KPXC_FEATURE_BROWSER
 void DatabaseTabWidget::showPasskeys()
 {

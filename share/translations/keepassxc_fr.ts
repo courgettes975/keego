@@ -5870,6 +5870,14 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Find &amp;Duplicates…</source>
+        <translation>Rechercher les &amp;doublons…</translation>
+    </message>
+    <message>
+        <source>Search the database for duplicate entries</source>
+        <translation>Rechercher les entrées en double dans la base de données</translation>
+    </message>
+    <message>
         <source>&amp;Database</source>
         <translation>&amp;Base de données</translation>
     </message>

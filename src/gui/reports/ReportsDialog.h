@@ -65,6 +65,8 @@ public:
 
     void load(const QSharedPointer<Database>& db);
     void addPage(QSharedPointer<IReportsPage> page);
+    /** KEEGO: show the duplicates page and run its (read-only) search. */
+    void activateDuplicatesPage();
 
 #ifdef KPXC_FEATURE_BROWSER
     void activatePasskeysPage();

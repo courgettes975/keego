@@ -1719,6 +1719,12 @@ void DatabaseWidget::switchToRemoteSettings()
     m_databaseSettingDialog->showRemoteSettings();
 }
 
+void DatabaseWidget::switchToDuplicatesSearch()
+{
+    switchToDatabaseReports();
+    m_reportsDialog->activateDuplicatesPage();
+}
+
 #ifdef KPXC_FEATURE_BROWSER
 void DatabaseWidget::switchToPasskeys()
 {

@@ -235,6 +235,7 @@ public slots:
     void sortGroupsDesc();
     void switchToDatabaseSecurity();
     void switchToDatabaseReports();
+    void switchToDuplicatesSearch();
     void switchToDatabaseSettings();
     void switchToRemoteSettings();
 #ifdef KPXC_FEATURE_BROWSER

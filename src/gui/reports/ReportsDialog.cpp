@@ -55,6 +55,14 @@ public:
     {
         page->saveSettings(widget);
     }
+    bool is(const IReportsPage* other) const
+    {
+        return page.data() == other;
+    }
+    QWidget* pageWidget() const
+    {
+        return widget;
+    }
 
 private:
     QSharedPointer<IReportsPage> page;
@@ -136,6 +144,19 @@ void ReportsDialog::addPage(QSharedPointer<IReportsPage> page)
     m_ui->stackedWidget->addWidget(widget);
     m_ui->categoryList->addCategory(page->name(), page->icon());
     m_ui->categoryList->setCurrentCategory(category);
+}
+
+void ReportsDialog::activateDuplicatesPage()
+{
+    for (const auto& extra : m_extraPages) {
+        if (extra.is(m_duplicatesPage.data())) {
+            m_ui->stackedWidget->setCurrentWidget(extra.pageWidget());
+            m_ui->categoryList->setCurrentCategory(m_ui->stackedWidget->currentIndex());
+            // start the (read-only) search right away
+            QMetaObject::invokeMethod(extra.pageWidget(), "scan");
+            return;
+        }
+    }
 }
 
 #ifdef KPXC_FEATURE_BROWSER
