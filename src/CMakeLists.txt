@@ -85,6 +85,8 @@ set(core_SOURCES
         keys/FileKey.cpp
         keys/PasswordKey.cpp
         keys/ChallengeResponseKey.cpp
+        keys/fido2/Fido2Keyring.cpp
+        keys/fido2/Fido2WindowsBackend.cpp
         keys/drivers/YubiKey.h
         keys/drivers/YubiKey.cpp
         keys/drivers/YubiKeyInterface.cpp
@@ -397,6 +399,7 @@ if(UNIX AND NOT APPLE)
     endif()
 endif()
 if(WIN32)
+    target_link_libraries(keepassxc_core webauthn.lib) # KEEGO: FIDO2 hmac-secret via the Windows WebAuthn API
     target_link_libraries(keepassxc_gui Wtsapi32.lib Ws2_32.lib)
     if (WINSDK)
         target_link_libraries(keepassxc_gui WindowsApp.lib)

@@ -163,6 +163,12 @@ add_unit_test(NAME testconfig SOURCES TestConfig.cpp
 add_unit_test(NAME testbrandtranslator SOURCES TestBrandTranslator.cpp
         LIBS testsupport ${TEST_LIBRARIES})
 
+add_unit_test(NAME testfido2 SOURCES TestFido2.cpp
+        LIBS testsupport ${TEST_LIBRARIES})
+
+add_unit_test(NAME testfido2hardware SOURCES TestFido2Hardware.cpp
+        LIBS testsupport ${TEST_LIBRARIES})
+
 add_unit_test(NAME testcli SOURCES TestCli.cpp
         LIBS testsupport cli ${ZXCVBN_LIBRARIES} ${TEST_LIBRARIES})
 target_compile_definitions(testcli PRIVATE KEEPASSX_CLI_PATH="$<TARGET_FILE:keepassxc-cli>")
