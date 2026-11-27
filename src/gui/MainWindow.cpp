@@ -20,6 +20,12 @@
 #include "ui_MainWindow.h"
 
 #include <QCloseEvent>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFile>
+#include <QLabel>
+#include <QPlainTextEdit>
+#include <QVBoxLayout>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -408,6 +414,8 @@ MainWindow::MainWindow()
     m_ui->actionClearSSHAgent->setIcon(icons()->icon("utilities-terminal"));
 
     m_ui->actionAbout->setIcon(icons()->icon("help-about"));
+    m_ui->actionLicense->setIcon(icons()->icon("help-about"));
+    m_ui->actionGitRepository->setIcon(icons()->icon("system-help"));
     m_ui->actionDonate->setIcon(icons()->icon("donate"));
     m_ui->actionBugReport->setIcon(icons()->icon("bugreport"));
     m_ui->actionGettingStarted->setIcon(icons()->icon("getting-started"));
@@ -553,6 +561,8 @@ MainWindow::MainWindow()
     connect(m_ui->welcomeWidget, SIGNAL(importFile()), m_ui->tabWidget, SLOT(importFile()));
 
     connect(m_ui->actionAbout, SIGNAL(triggered()), SLOT(showAboutDialog()));
+    connect(m_ui->actionLicense, SIGNAL(triggered()), SLOT(showLicenseDialog()));
+    connect(m_ui->actionGitRepository, SIGNAL(triggered()), SLOT(openGitRepositoryUrl()));
     connect(m_ui->actionDonate, SIGNAL(triggered()), SLOT(openDonateUrl()));
     connect(m_ui->actionBugReport, SIGNAL(triggered()), SLOT(openBugReportUrl()));
     connect(m_ui->actionGettingStarted, SIGNAL(triggered()), SLOT(openGettingStartedGuide()));
@@ -1136,6 +1146,50 @@ void MainWindow::hasUpdateAvailable(bool hasUpdate, const QString& version, bool
     Q_UNUSED(version)
     Q_UNUSED(isManuallyRequested)
 #endif
+}
+
+void MainWindow::showLicenseDialog()
+{
+    // The license texts ship with the application (COPYING and LICENSE.* in its folder).
+    QString text;
+    for (const QString& dir : {QCoreApplication::applicationDirPath(), QCoreApplication::applicationDirPath() + "/.."}) {
+        QFile file(QDir(dir).filePath("COPYING"));
+        if (file.exists() && file.open(QIODevice::ReadOnly)) {
+            text = QString::fromUtf8(file.readAll());
+            break;
+        }
+    }
+    // The words "Unofficial fork" keep BrandTranslator from rewriting "KeePassXC" in this sentence
+    const QString header = tr("Unofficial fork of KeePassXC: KEEGO is not affiliated with or endorsed by the "
+                              "KeePassXC project. License: GNU GPL version 2 or version 3 (see COPYING and "
+                              "the LICENSE.* files in the application folder).");
+    if (text.isEmpty()) {
+        text = tr("The license file (COPYING) was not found next to the application. The GNU General Public License "
+                  "is available at https://www.gnu.org/licenses/.");
+    }
+
+    auto* dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(tr("License"));
+    dialog->resize(720, 560);
+    auto* layout = new QVBoxLayout(dialog);
+    auto* label = new QLabel(header, dialog);
+    label->setWordWrap(true);
+    layout->addWidget(label);
+    auto* view = new QPlainTextEdit(dialog);
+    view->setReadOnly(true);
+    view->setPlainText(text);
+    layout->addWidget(view, 1);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::close);
+    layout->addWidget(buttons);
+    dialog->show();
+}
+
+void MainWindow::openGitRepositoryUrl()
+{
+    // KEEGO has no public repository of its own yet: the link goes to the upstream KeePassXC project.
+    QDesktopServices::openUrl(QUrl(QStringLiteral("https://github.com/keepassxreboot/keepassxc")));
 }
 
 void MainWindow::showUpdateCheckDialog()

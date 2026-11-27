@@ -1,3 +1,5 @@
+> **KEEGO** est un fork NON OFFICIEL de KeePassXC, non affilie au projet KeePassXC. Voir [README-KEEGO.md](README-KEEGO.md). Le texte ci-dessous est le README du projet amont.
+
 # <img src="https://keepassxc.org/assets/img/keepassxc.svg" width="40" height="40"/> KeePassXC
 
 [![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/6326/badge)](https://bestpractices.coreinfrastructure.org/projects/6326)

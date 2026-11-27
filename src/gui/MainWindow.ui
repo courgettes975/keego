@@ -274,16 +274,8 @@
     <property name="title">
      <string>&amp;Help</string>
     </property>
-    <addaction name="separator"/>
-    <addaction name="actionGettingStarted"/>
-    <addaction name="actionUserGuide"/>
-    <addaction name="actionKeyboardShortcuts"/>
-    <addaction name="actionOnlineHelp"/>
-    <addaction name="separator"/>
-    <addaction name="actionCheckForUpdates"/>
-    <addaction name="actionDonate"/>
-    <addaction name="actionBugReport"/>
-    <addaction name="actionAbout"/>
+    <addaction name="actionLicense"/>
+    <addaction name="actionGitRepository"/>
    </widget>
    <widget class="QMenu" name="menuEntries">
     <property name="title">
@@ -755,6 +747,28 @@
    </property>
    <property name="toolTip">
     <string>YubiKey, Feitian, TPM and Windows Hello of this computer</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionLicense">
+   <property name="text">
+    <string>License…</string>
+   </property>
+   <property name="toolTip">
+    <string>Show the license of KEEGO</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionGitRepository">
+   <property name="text">
+    <string>Git repository…</string>
+   </property>
+   <property name="toolTip">
+    <string>Open the Git repository of the project</string>
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>

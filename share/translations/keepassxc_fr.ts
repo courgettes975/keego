@@ -5870,6 +5870,34 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>License…</source>
+        <translation>Licence…</translation>
+    </message>
+    <message>
+        <source>Show the license of KEEGO</source>
+        <translation>Afficher la licence de KEEGO</translation>
+    </message>
+    <message>
+        <source>Git repository…</source>
+        <translation>Dépôt Git…</translation>
+    </message>
+    <message>
+        <source>Open the Git repository of the project</source>
+        <translation>Ouvrir le dépôt Git du projet</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Licence</translation>
+    </message>
+    <message>
+        <source>KEEGO is an unofficial fork of KeePassXC. It is not affiliated with or endorsed by the KeePassXC project. License: GNU GPL version 2 or version 3 (see COPYING and the LICENSE.* files in the application folder).</source>
+        <translation>KEEGO est un fork non officiel de KeePassXC. Il n’est ni affilié ni approuvé par le projet KeePassXC. Licence : GNU GPL version 2 ou version 3 (voir COPYING et les fichiers LICENSE.* dans le dossier de l’application).</translation>
+    </message>
+    <message>
+        <source>The license file (COPYING) was not found next to the application. The GNU General Public License is available at https://www.gnu.org/licenses/.</source>
+        <translation>Le fichier de licence (COPYING) est introuvable à côté de l’application. La licence publique générale GNU est disponible sur https://www.gnu.org/licenses/.</translation>
+    </message>
+    <message>
         <source>&amp;Special</source>
         <translation>&amp;Spécial</translation>
     </message>

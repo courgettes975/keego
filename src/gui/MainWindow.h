@@ -113,6 +113,8 @@ private slots:
     void updateToolbarSeparatorVisibility();
     void updateWindowTitle();
     void showAboutDialog();
+    void showLicenseDialog();
+    void openGitRepositoryUrl();
     void performUpdateCheck();
     void showUpdateCheckDialog();
     void focusWindowChanged(QWindow* focusWindow);
