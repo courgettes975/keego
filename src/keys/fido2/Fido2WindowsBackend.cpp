@@ -21,6 +21,8 @@
 
 #include <QCoreApplication>
 
+#include <iterator>
+
 #include <windows.h>
 
 #include <webauthn.h>
@@ -30,6 +32,47 @@
 namespace
 {
     constexpr DWORD TimeoutMs = 90000;
+
+    // webauthn.dll is resolved at run time from the Windows system directory ONLY. A static import would
+    // search the application folder first, so a webauthn.dll dropped next to KEEGO.exe (for instance on a
+    // shared USB stick) would be loaded instead of the real one (DLL search-order hijacking).
+    struct WebAuthnApi
+    {
+        HMODULE module = nullptr;
+        decltype(&WebAuthNGetApiVersionNumber) getApiVersion = nullptr;
+        decltype(&WebAuthNAuthenticatorMakeCredential) makeCredential = nullptr;
+        decltype(&WebAuthNAuthenticatorGetAssertion) getAssertion = nullptr;
+        decltype(&WebAuthNFreeCredentialAttestation) freeAttestation = nullptr;
+        decltype(&WebAuthNFreeAssertion) freeAssertion = nullptr;
+        decltype(&WebAuthNGetErrorName) getErrorName = nullptr;
+
+        bool ok() const
+        {
+            return module && getApiVersion && makeCredential && getAssertion && freeAttestation && freeAssertion
+                   && getErrorName;
+        }
+    };
+
+    const WebAuthnApi& api()
+    {
+        static const WebAuthnApi loaded = [] {
+            WebAuthnApi a;
+            a.module = LoadLibraryExW(L"webauthn.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+            if (a.module) {
+                const auto get = [&a](const char* name) { return GetProcAddress(a.module, name); };
+                a.getApiVersion = reinterpret_cast<decltype(a.getApiVersion)>(get("WebAuthNGetApiVersionNumber"));
+                a.makeCredential =
+                    reinterpret_cast<decltype(a.makeCredential)>(get("WebAuthNAuthenticatorMakeCredential"));
+                a.getAssertion = reinterpret_cast<decltype(a.getAssertion)>(get("WebAuthNAuthenticatorGetAssertion"));
+                a.freeAttestation =
+                    reinterpret_cast<decltype(a.freeAttestation)>(get("WebAuthNFreeCredentialAttestation"));
+                a.freeAssertion = reinterpret_cast<decltype(a.freeAssertion)>(get("WebAuthNFreeAssertion"));
+                a.getErrorName = reinterpret_cast<decltype(a.getErrorName)>(get("WebAuthNGetErrorName"));
+            }
+            return a;
+        }();
+        return loaded;
+    }
 
     QString tr(const char* s)
     {
@@ -47,7 +90,7 @@ namespace
         if (hr == HRESULT_FROM_WIN32(ERROR_TIMEOUT)) {
             return tr("The FIDO2 key did not respond in time.");
         }
-        const auto* name = WebAuthNGetErrorName(hr);
+        const auto* name = api().ok() ? api().getErrorName(hr) : nullptr;
         return tr("Windows WebAuthn error %1 (0x%2).")
             .arg(name ? QString::fromWCharArray(name) : QStringLiteral("?"))
             .arg(static_cast<quint32>(hr), 8, 16, QLatin1Char('0'));
@@ -80,10 +123,26 @@ Fido2WindowsBackend::Fido2WindowsBackend(quintptr parentWindow, bool requireUser
 {
 }
 
+QString Fido2WindowsBackend::loadedLibraryPath()
+{
+    if (!api().module) {
+        return {};
+    }
+    wchar_t path[MAX_PATH * 2] = {};
+    const DWORD len = GetModuleFileNameW(api().module, path, static_cast<DWORD>(std::size(path)));
+    return len ? QString::fromWCharArray(path, static_cast<int>(len)) : QString();
+}
+
 bool Fido2WindowsBackend::isAvailable(QString* error) const
 {
+    if (!api().ok()) {
+        if (error) {
+            *error = tr("The Windows WebAuthn library (webauthn.dll) is not available on this system.");
+        }
+        return false;
+    }
     // Raw hmac-secret salts need WebAuthn API version 6 (get-assertion options v6)
-    if (WebAuthNGetApiVersionNumber() < WEBAUTHN_API_VERSION_6) {
+    if (api().getApiVersion() < WEBAUTHN_API_VERSION_6) {
         if (error) {
             *error = tr("This version of Windows is too old for FIDO2 hmac-secret (WebAuthn API 6 is required).");
         }
@@ -140,7 +199,8 @@ bool Fido2WindowsBackend::makeCredential(const QString& rpId,
     options.dwAttestationConveyancePreference = WEBAUTHN_ATTESTATION_CONVEYANCE_PREFERENCE_NONE;
 
     PWEBAUTHN_CREDENTIAL_ATTESTATION attestation = nullptr;
-    const HRESULT hr = WebAuthNAuthenticatorMakeCredential(owner(m_parent), &rp, &user, &cps, &cd, &options, &attestation);
+    const HRESULT hr =
+        api().makeCredential(owner(m_parent), &rp, &user, &cps, &cd, &options, &attestation);
     if (FAILED(hr) || !attestation) {
         if (error) {
             *error = describe(FAILED(hr) ? hr : E_FAIL);
@@ -149,7 +209,7 @@ bool Fido2WindowsBackend::makeCredential(const QString& rpId,
     }
     credentialId = QByteArray(reinterpret_cast<const char*>(attestation->pbCredentialId),
                               static_cast<int>(attestation->cbCredentialId));
-    WebAuthNFreeCredentialAttestation(attestation);
+    api().freeAttestation(attestation);
     return !credentialId.isEmpty();
 }
 
@@ -204,7 +264,7 @@ bool Fido2WindowsBackend::hmacSecret(const QString& rpId,
     options.pHmacSecretSaltValues = &values;
 
     PWEBAUTHN_ASSERTION assertion = nullptr;
-    const HRESULT hr = WebAuthNAuthenticatorGetAssertion(owner(m_parent), rpIdW.c_str(), &cd, &options, &assertion);
+    const HRESULT hr = api().getAssertion(owner(m_parent), rpIdW.c_str(), &cd, &options, &assertion);
     if (FAILED(hr) || !assertion) {
         if (error) {
             *error = describe(FAILED(hr) ? hr : E_FAIL);
@@ -222,7 +282,7 @@ bool Fido2WindowsBackend::hmacSecret(const QString& rpId,
     } else if (error) {
         *error = tr("The FIDO2 key does not support the hmac-secret extension.");
     }
-    WebAuthNFreeAssertion(assertion);
+    api().freeAssertion(assertion);
     SecureZeroMemory(saltCopy.data(), saltCopy.size());
     return ok;
 }

@@ -40,6 +40,9 @@ public:
 
     bool isAvailable(QString* error = nullptr) const;
 
+    // Full path of the webauthn.dll that was loaded (always from the Windows system directory), or empty
+    static QString loadedLibraryPath();
+
     bool makeCredential(const QString& rpId,
                         const QString& userLabel,
                         QByteArray& credentialId,

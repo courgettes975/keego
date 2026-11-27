@@ -55,6 +55,9 @@ public:
     /** Record to store in the database public custom data after a successful validate(). */
     Fido2KeyData pendingData() const;
 
+    /** Overwrite the secret key material this widget keeps while the settings page is open. */
+    void clearSecrets();
+
 protected:
     QWidget* componentEditWidget() override;
     void initComponentEditWidget(QWidget* widget) override;
@@ -74,6 +77,7 @@ private:
     mutable Fido2KeyData m_pending;
     mutable QByteArray m_pendingComponent;
     mutable bool m_hasPending = false;
+    mutable bool m_busy = false; // the hardware enrolment is running (guards against re-entrant saves)
 };
 
 #endif // KEEGO_FIDO2EDITWIDGET_H

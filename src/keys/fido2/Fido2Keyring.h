@@ -59,6 +59,9 @@ struct Fido2KeyData
     static constexpr int FormatVersion = 1;
     static constexpr int SaltSize = 32;
     static constexpr int WrappedSize = 60;
+    // Limits against hostile files: the record is read BEFORE unlocking, from an untrusted header
+    static constexpr int MaxCredentials = 16;
+    static constexpr int MaxJsonSize = 64 * 1024;
     static QString publicDataKey();
     static QString defaultRpId();
 

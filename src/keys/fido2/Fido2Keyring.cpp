@@ -24,6 +24,7 @@
 #include <QMessageAuthenticationCode>
 
 #include <botan/cipher_mode.h>
+#include <botan/mem_ops.h>
 
 #include "config-keepassx.h"
 #include "crypto/Random.h"
@@ -39,6 +40,15 @@ namespace
     QString tr(const char* s)
     {
         return QCoreApplication::translate("Fido2Keyring", s);
+    }
+
+    // Best-effort scrubbing of secret material held in a QByteArray
+    void wipe(QByteArray& bytes)
+    {
+        if (!bytes.isEmpty()) {
+            Botan::secure_scrub_memory(bytes.data(), static_cast<size_t>(bytes.size()));
+        }
+        bytes.clear();
     }
 
     void setError(QString* error, const QString& message)
@@ -130,6 +140,11 @@ bool Fido2KeyData::fromJson(const QByteArray& json, Fido2KeyData& out, QString* 
 {
     out = Fido2KeyData();
 
+    if (json.size() > MaxJsonSize) {
+        setError(error, tr("The FIDO2 key information of this database is too large."));
+        return false;
+    }
+
     QJsonParseError parseError;
     const auto doc = QJsonDocument::fromJson(json, &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isObject()) {
@@ -164,6 +179,10 @@ bool Fido2KeyData::fromJson(const QByteArray& json, Fido2KeyData& out, QString* 
     const auto list = root.value(QStringLiteral("credentials"));
     if (!list.isArray() || list.toArray().isEmpty()) {
         setError(error, tr("The database does not list any FIDO2 key."));
+        return false;
+    }
+    if (list.toArray().size() > MaxCredentials) {
+        setError(error, tr("The database lists too many FIDO2 keys."));
         return false;
     }
 
@@ -227,8 +246,10 @@ void Fido2KeyData::remove(QVariantMap& publicCustomData)
 QByteArray Fido2Keyring::hkdfSha256(const QByteArray& ikm, const QByteArray& salt, const QByteArray& info)
 {
     const auto effectiveSalt = salt.isEmpty() ? QByteArray(32, '\0') : salt;
-    const auto prk = QMessageAuthenticationCode::hash(ikm, effectiveSalt, QCryptographicHash::Sha256);
-    return QMessageAuthenticationCode::hash(info + QByteArray(1, '\x01'), prk, QCryptographicHash::Sha256);
+    auto prk = QMessageAuthenticationCode::hash(ikm, effectiveSalt, QCryptographicHash::Sha256);
+    auto okm = QMessageAuthenticationCode::hash(info + QByteArray(1, 1), prk, QCryptographicHash::Sha256);
+    wipe(prk);
+    return okm;
 }
 
 QByteArray Fido2Keyring::wrap(const QByteArray& secret,
@@ -242,7 +263,15 @@ QByteArray Fido2Keyring::wrap(const QByteArray& secret,
         return {};
     }
     try {
-        const auto key = wrapKeyFor(secret, salt, credentialId);
+        auto key = wrapKeyFor(secret, salt, credentialId);
+        struct Scrub
+        {
+            QByteArray& b;
+            ~Scrub()
+            {
+                wipe(b);
+            }
+        } scrub{key};
         const auto nonce = randomGen()->randomArray(NonceSize);
 
         auto cipher = Botan::Cipher_Mode::create_or_throw("AES-256/GCM", direction(true));
@@ -270,7 +299,15 @@ bool Fido2Keyring::unwrap(const QByteArray& secret,
         return false;
     }
     try {
-        const auto key = wrapKeyFor(secret, salt, credentialId);
+        auto key = wrapKeyFor(secret, salt, credentialId);
+        struct Scrub
+        {
+            QByteArray& b;
+            ~Scrub()
+            {
+                wipe(b);
+            }
+        } scrub{key};
         const auto nonce = wrapped.left(NonceSize);
         const auto body = wrapped.mid(NonceSize);
 
@@ -321,7 +358,7 @@ namespace
 
         QString wrapError;
         const auto wrapped = Fido2Keyring::wrap(secret, salt, credentialId, component, &wrapError);
-        secret.fill('\0');
+        wipe(secret);
         if (wrapped.isEmpty()) {
             setError(error, wrapError);
             return false;
@@ -365,6 +402,10 @@ bool Fido2Keyring::enrollAdditional(Fido2Backend& backend,
         setError(error, tr("This database does not use a FIDO2 key yet."));
         return false;
     }
+    if (data.credentials.size() >= Fido2KeyData::MaxCredentials) {
+        setError(error, tr("This database already has the maximum number of FIDO2 keys."));
+        return false;
+    }
     Fido2Credential record;
     if (!createRecord(backend, data.rpId, label, component, record, error)) {
         return false;
@@ -390,7 +431,7 @@ bool Fido2Keyring::unlock(Fido2Backend& backend, const Fido2KeyData& data, QByte
             continue;
         }
         const bool ok = secret.size() == 32 && unwrap(secret, credential.salt, credential.id, credential.wrapped, component);
-        secret.fill('\0');
+        wipe(secret);
         if (ok) {
             return true;
         }

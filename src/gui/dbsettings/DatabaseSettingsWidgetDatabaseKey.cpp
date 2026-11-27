@@ -131,6 +131,7 @@ void DatabaseSettingsWidgetDatabaseKey::initialize()
     m_keyFileEditWidget->setComponentAdded(false);
     m_yubiKeyEditWidget->setComponentAdded(false);
     m_fido2EditWidget->setComponentAdded(false);
+    m_fido2EditWidget->clearSecrets(); // do not keep the FIDO2 key component in memory once the page is done
     blockSignals(blocked);
 }
 

@@ -46,6 +46,12 @@ private slots:
     void testPublicCustomDataIntegration();
 
     void testDatabaseRoundTripWithFido2Component();
+
+    // security audit regressions
+    void testJsonLimits();
+    void testKdbx3ConversionKeepsFido2Openable();
+    void testKeyfileAndFido2ComponentOrder();
+    void testWebauthnIsLoadedFromSystem32();
 };
 
 #endif // KEEGO_TESTFIDO2_H

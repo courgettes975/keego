@@ -400,7 +400,7 @@ if(UNIX AND NOT APPLE)
     endif()
 endif()
 if(WIN32)
-    target_link_libraries(keepassxc_core webauthn.lib) # KEEGO: FIDO2 hmac-secret via the Windows WebAuthn API
+    # KEEGO: FIDO2 hmac-secret uses the Windows WebAuthn API, loaded at run time from System32 only (no import lib)
     target_link_libraries(keepassxc_gui Wtsapi32.lib Ws2_32.lib)
     if (WINSDK)
         target_link_libraries(keepassxc_gui WindowsApp.lib)

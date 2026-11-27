@@ -24,6 +24,7 @@
 #include <QVBoxLayout>
 
 #include "core/AsyncTask.h"
+#include <botan/mem_ops.h>
 #include "keys/CompositeKey.h"
 #ifdef Q_OS_WIN
 #include "keys/fido2/Fido2WindowsBackend.h"
@@ -51,6 +52,19 @@ Fido2KeyData Fido2EditWidget::pendingData() const
     return m_pending;
 }
 
+void Fido2EditWidget::clearSecrets()
+{
+    for (auto* secret : {&m_existingComponent, &m_pendingComponent}) {
+        if (!secret->isEmpty()) {
+            Botan::secure_scrub_memory(secret->data(), static_cast<size_t>(secret->size()));
+        }
+        secret->clear();
+    }
+    m_existing = Fido2KeyData();
+    m_pending = Fido2KeyData();
+    m_hasPending = false;
+}
+
 QString Fido2EditWidget::existingKeysText() const
 {
     QStringList labels;
@@ -72,6 +86,24 @@ bool Fido2EditWidget::addToCompositeKey(QSharedPointer<CompositeKey> key)
 
 bool Fido2EditWidget::validate(QString& errorMessage) const
 {
+    if (m_busy) {
+        errorMessage = tr("A FIDO2 operation is already in progress.");
+        return false;
+    }
+    struct BusyGuard
+    {
+        bool& flag;
+        explicit BusyGuard(bool& f)
+            : flag(f)
+        {
+            flag = true;
+        }
+        ~BusyGuard()
+        {
+            flag = false;
+        }
+    } busyGuard(m_busy);
+
     m_hasPending = false;
     m_pending = Fido2KeyData();
     m_pendingComponent.clear();

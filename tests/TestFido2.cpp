@@ -25,7 +25,15 @@
 #include "crypto/Crypto.h"
 #include "crypto/Random.h"
 #include "keys/CompositeKey.h"
+#include "format/KeePass2.h"
+#include "keys/FileKey.h"
 #include "keys/PasswordKey.h"
+#ifdef Q_OS_WIN
+#include "keys/fido2/Fido2WindowsBackend.h"
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#endif
 #include "keys/fido2/Fido2Keyring.h"
 #include "util/TemporaryFile.h"
 
@@ -479,4 +487,150 @@ void TestFido2::testDatabaseRoundTripWithFido2Component()
         Database db;
         QVERIFY(!db.open(path, composite, &error));
     }
+}
+
+void TestFido2::testJsonLimits()
+{
+    const auto id = QByteArray(64, 'i').toBase64();
+    const auto salt = QByteArray(32, 's').toBase64();
+    const auto wrapped = QByteArray(60, 'w').toBase64();
+    const auto make = [&](int count) {
+        QStringList items;
+        for (int i = 0; i < count; ++i) {
+            items << QStringLiteral(R"({"id":"%1","label":"k%2","salt":"%3","wrapped":"%4"})")
+                         .arg(QString::fromLatin1(id),
+                              QString::number(i),
+                              QString::fromLatin1(salt),
+                              QString::fromLatin1(wrapped));
+        }
+        return QStringLiteral(R"({"version":1,"rpId":"keego.local","credentials":[%1]})").arg(items.join(',')).toUtf8();
+    };
+
+    Fido2KeyData out;
+    QString error;
+    // a sane number of keys is accepted ...
+    QVERIFY2(Fido2KeyData::fromJson(make(Fido2KeyData::MaxCredentials), out, &error), qPrintable(error));
+    QCOMPARE(out.credentials.size(), static_cast<int>(Fido2KeyData::MaxCredentials));
+    // ... a hostile file cannot make the unlock loop prompt hundreds of times
+    QVERIFY(!Fido2KeyData::fromJson(make(Fido2KeyData::MaxCredentials + 1), out, &error));
+    QVERIFY(!error.isEmpty());
+    QVERIFY(!Fido2KeyData::fromJson(make(5000), out, &error));
+
+    // oversized documents are refused before parsing
+    QByteArray huge = make(1);
+    huge.insert(huge.size() - 2, QByteArray(Fido2KeyData::MaxJsonSize, ' '));
+    QVERIFY(!Fido2KeyData::fromJson(huge, out, &error));
+
+    // enrolling one key too many is refused as well
+    FakeKey key;
+    Fido2KeyData data;
+    QByteArray component;
+    QVERIFY(Fido2Keyring::enrollFirst(key, QStringLiteral("0"), data, component, nullptr));
+    for (int i = 1; i < Fido2KeyData::MaxCredentials; ++i) {
+        QVERIFY(Fido2Keyring::enrollAdditional(key, QString::number(i), component, data, &error));
+    }
+    QCOMPARE(data.credentials.size(), static_cast<int>(Fido2KeyData::MaxCredentials));
+    QVERIFY(!Fido2Keyring::enrollAdditional(key, QStringLiteral("too many"), component, data, &error));
+    QCOMPARE(data.credentials.size(), static_cast<int>(Fido2KeyData::MaxCredentials));
+}
+
+void TestFido2::testKdbx3ConversionKeepsFido2Openable()
+{
+    // Choosing the legacy KDBX 3 / AES-KDF format must never drop the FIDO2 record (it would make the
+    // database unrecoverable): the writer has to keep KDBX 4 because of the public custom data.
+    FakeKey key;
+    Fido2KeyData data;
+    QByteArray component;
+    QString error;
+    QVERIFY(Fido2Keyring::enrollFirst(key, QStringLiteral("a"), data, component, &error));
+
+    TemporaryFile file;
+    const auto path = file.fileName();
+    {
+        Database db;
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<PasswordKey>::create("master"));
+        composite->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+        QVERIFY(db.setKey(composite));
+        data.write(db.publicCustomData());
+        auto aes = KeePass2::uuidToKdf(KeePass2::KDF_AES_KDBX3);
+        aes->setRounds(1000);
+        QVERIFY(db.changeKdf(aes));
+        QVERIFY2(db.saveAs(path, Database::Atomic, QString(), &error), qPrintable(error));
+        QVERIFY2(db.formatVersion() >= KeePass2::FILE_VERSION_4, "FIDO2 databases must stay KDBX 4");
+    }
+
+    Fido2KeyData peeked;
+    {
+        Database peek;
+        peek.open(path, nullptr, &error);
+        QVERIFY2(Fido2KeyData::read(peek.publicCustomData(), peeked, &error), qPrintable(error));
+    }
+    QByteArray unlocked;
+    QVERIFY2(Fido2Keyring::unlock(key, peeked, unlocked, &error), qPrintable(error));
+    auto composite = QSharedPointer<CompositeKey>::create();
+    composite->addKey(QSharedPointer<PasswordKey>::create("master"));
+    composite->addKey(QSharedPointer<Fido2ComponentKey>::create(unlocked));
+    Database db;
+    QVERIFY2(db.open(path, composite, &error), qPrintable(error));
+}
+
+void TestFido2::testKeyfileAndFido2ComponentOrder()
+{
+    // The key components are hashed in insertion order. The settings page and the unlock page must add
+    // them in the same order (password, key file, FIDO2); a mismatch would lock the user out.
+    const auto component = randomGen()->randomArray(32);
+    TemporaryFile keyfile;
+    QVERIFY(keyfile.open());
+    keyfile.write(randomGen()->randomArray(64));
+    keyfile.close();
+
+    const auto build = [&](bool fidoFirst) {
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<PasswordKey>::create("master"));
+        auto fk = QSharedPointer<FileKey>::create();
+        QString err;
+        fk->load(keyfile.fileName(), &err);
+        if (fidoFirst) {
+            composite->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+            composite->addKey(fk);
+        } else {
+            composite->addKey(fk);
+            composite->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+        }
+        return composite;
+    };
+
+    // documents the pitfall: the order matters ...
+    QVERIFY(build(false)->rawKey() != build(true)->rawKey());
+    // ... and the supported order (password, key file, FIDO2) is deterministic
+    QCOMPARE(build(false)->rawKey(), build(false)->rawKey());
+}
+
+void TestFido2::testWebauthnIsLoadedFromSystem32()
+{
+#ifdef Q_OS_WIN
+    // Plant a (valid but unrelated) DLL named webauthn.dll next to the executable BEFORE the first use of
+    // the backend: it must never be the one that gets loaded (DLL search-order hijacking).
+    const auto planted = QDir(QCoreApplication::applicationDirPath()).absoluteFilePath("webauthn.dll");
+    QFile::remove(planted);
+    const auto system32 = qEnvironmentVariable("SystemRoot") + "/System32";
+    QVERIFY(QFile::copy(system32 + "/version.dll", planted));
+    struct Cleanup
+    {
+        QString path;
+        ~Cleanup()
+        {
+            QFile::remove(path);
+        }
+    } cleanup{planted};
+
+    Fido2WindowsBackend backend;
+    QString error;
+    QVERIFY2(backend.isAvailable(&error), qPrintable(error));
+    const auto loaded = QDir::fromNativeSeparators(Fido2WindowsBackend::loadedLibraryPath()).toLower();
+    QVERIFY2(loaded.startsWith(QDir::fromNativeSeparators(system32).toLower()), qPrintable(loaded));
+#else
+    QSKIP("Windows only.");
+#endif
 }
