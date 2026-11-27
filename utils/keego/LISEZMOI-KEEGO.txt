@@ -7,9 +7,13 @@ Code source : https://github.com/keepassxreboot/keepassxc (amont) ; les modifica
 sont fournies avec ce projet (dossier du fork).
 
 UTILISATION
+- Organisation : KEEGO.exe (lanceur) + un dossier KEEGO-fichiers qui contient tout le reste.
+  Gardez-les ENSEMBLE, dans le meme dossier : KEEGO.exe demarre KEEGO-fichiers\KEEGO-app.exe.
 - Copiez le dossier KEEGO-Portable sur la cle USB, puis lancez KEEGO.exe.
-- Le fichier ".portable" active le mode portable : la configuration est ecrite dans le dossier
-  "config" a cote de KEEGO.exe, pas dans le profil Windows. Ne supprimez pas ce fichier.
+- Le fichier ".portable" (dans KEEGO-fichiers) active le mode portable : la configuration est ecrite dans
+  KEEGO-fichiers\config, pas dans le profil Windows. Ne supprimez pas ce fichier.
+- La ligne de commande (KEEGO.exe ma-base.kdbx) est transmise telle quelle a l'application ; keego-cli.exe
+  (ligne de commande) se trouve dans KEEGO-fichiers.
 - Gardez vos bases .kdbx a un emplacement que vous controlez ; faites des sauvegardes.
 - Les bases recemment ouvertes et les fichiers cles sont memorises avec un chemin RELATIF au dossier
   de KEEGO (s'ils sont sur la meme cle) : un changement de lettre de lecteur ne les casse pas.
@@ -19,7 +23,7 @@ SECURITE
 - Les verifications de mise a jour sont desactivees (aucun canal KEEGO n'existe encore).
 - Le proxy de messagerie native du navigateur (keepassxc-proxy.exe) n'est pas inclus dans ce paquet.
   L'integration navigateur reste desactivee par defaut ; ne l'activez pas avant sa revue par le projet.
-- Verifiez les empreintes SHA-256 dans SHA256SUMS.txt.
+- Verifiez les empreintes SHA-256 dans KEEGO-fichiers\SHA256SUMS.txt.
 - Les binaires KEEGO sont signes (Authenticode) avec un certificat AUTO-SIGNE de developpement, et tous
   les fichiers du paquet sont couverts par le catalogue signe KEEGO.cat. Windows (SmartScreen, Proprietes
   du fichier) signalera l'editeur comme non approuve : c'est normal, ce n'est pas une autorite publique.

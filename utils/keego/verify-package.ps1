@@ -22,7 +22,7 @@ $failures = 0
 function Fail($msg) { Write-Host "ECHEC  $msg" -ForegroundColor Red; $script:failures++ }
 
 # 1) empreintes
-$sums = Join-Path $Package 'SHA256SUMS.txt'
+$sums = Join-Path $Package 'KEEGO-fichiers\SHA256SUMS.txt'   # liste dans le dossier, chemins relatifs a la racine
 if (-not (Test-Path $sums)) { Fail 'SHA256SUMS.txt absent' } else {
     foreach ($line in Get-Content $sums) {
         $hash, $rel = $line -split '  ', 2
@@ -54,7 +54,7 @@ foreach ($f in Get-ChildItem $Package -Recurse -Include *.exe, *.dll -File) {
 Write-Host "Binaires signes par KEEGO : $own ; signes par un tiers (valides) : $thirdParty"
 
 # 3) catalogue signe : liste exhaustive des fichiers autorises (detecte tout ajout, retrait ou modification)
-$catPath = Join-Path $Package 'KEEGO.cat'
+$catPath = Join-Path $Package 'KEEGO-fichiers\KEEGO.cat'
 if (-not (Test-Path $catPath)) {
     Fail 'KEEGO.cat absent (catalogue signe)'
 } else {

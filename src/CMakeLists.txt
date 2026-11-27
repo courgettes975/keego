@@ -442,6 +442,17 @@ target_link_libraries(${PROGNAME} keepassxc_gui)
 set_target_properties(${PROGNAME} PROPERTIES ENABLE_EXPORTS ON)
 
 if(WIN32)
+    # KEEGO: tiny launcher so that the package is "KEEGO.exe + one folder" (see utils/keego/make-portable.ps1).
+    # Static runtime and no Qt: it must run without any DLL next to it.
+    add_executable(keego_launcher WIN32
+        ${CMAKE_SOURCE_DIR}/utils/keego/launcher/KeegoLauncher.cpp
+        ${CMAKE_SOURCE_DIR}/utils/keego/launcher/launcher.rc)
+    set_target_properties(keego_launcher PROPERTIES OUTPUT_NAME "KEEGO-launcher")
+    set_property(TARGET keego_launcher PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
+    target_compile_definitions(keego_launcher PRIVATE UNICODE _UNICODE)
+endif()
+
+if(WIN32)
     set_target_properties(${PROGNAME} PROPERTIES WIN32_EXECUTABLE ON)
     include(GenerateProductVersion)
     generate_product_version(

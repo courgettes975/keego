@@ -1,6 +1,9 @@
 <#
 .SYNOPSIS
   Assemble le paquet portable KEEGO (Windows x64) a partir d'un dossier de build.
+.DESCRIPTION
+  Organisation : KEEGO.exe (petit lanceur) + un seul dossier KEEGO-fichiers contenant tout le reste
+  (application KEEGO-app.exe, DLL, plugins Qt, traductions, licences, .portable, VERSION, empreintes, catalogue).
 .EXAMPLE
   .\make-portable.ps1 -BuildDir D:\Claude\KEEGO\build-keego -QtDir D:\Claude\KEEGO\tools\Qt\6.8.3\msvc2022_64 `
       -VcpkgBin D:\Claude\KEEGO\build-baseline\vcpkg_installed\x64-windows\bin -OutDir D:\Claude\KEEGO\dist
@@ -19,39 +22,41 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $pkg  = Join-Path $OutDir 'KEEGO-Portable'
+$app  = Join-Path $pkg 'KEEGO-fichiers'
 if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
-New-Item -ItemType Directory -Force $pkg | Out-Null
+New-Item -ItemType Directory -Force $app | Out-Null
 
 # Executables (le proxy navigateur n'est volontairement PAS inclus : integration navigateur desactivee)
-Copy-Item (Join-Path $BuildDir 'src\KEEGO.exe') $pkg
-Copy-Item (Join-Path $BuildDir 'src\cli\keepassxc-cli.exe') (Join-Path $pkg 'keego-cli.exe')
+Copy-Item (Join-Path $BuildDir 'src\KEEGO-launcher.exe') (Join-Path $pkg 'KEEGO.exe')   # lanceur : seul fichier a la racine avec le dossier
+Copy-Item (Join-Path $BuildDir 'src\KEEGO.exe') (Join-Path $app 'KEEGO-app.exe')
+Copy-Item (Join-Path $BuildDir 'src\cli\keepassxc-cli.exe') (Join-Path $app 'keego-cli.exe')
 
 # Bibliotheques tierces (vcpkg) puis Qt
-foreach ($d in 'botan-3','minizip','qrencode','readline','z') { Copy-Item (Join-Path $VcpkgBin "$d.dll") $pkg }
+foreach ($d in 'botan-3','minizip','qrencode','readline','z') { Copy-Item (Join-Path $VcpkgBin "$d.dll") $app }
 $env:Path = "$QtDir\bin;$env:Path"
-& (Join-Path $QtDir 'bin\windeployqt.exe') --release --no-translations --no-opengl-sw (Join-Path $pkg 'KEEGO.exe') | Out-Null
+& (Join-Path $QtDir 'bin\windeployqt.exe') --release --no-translations --no-opengl-sw (Join-Path $app 'KEEGO-app.exe') | Out-Null
 
 # Runtime MSVC en deploiement local (le PC cible n'a pas forcement le Visual C++ Redistributable)
 $crt = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue |
     Sort-Object FullName | Select-Object -Last 1
 if (-not $crt) { throw "Runtime MSVC introuvable : installez le composant C++ de Visual Studio." }
-Copy-Item (Join-Path $crt.FullName '*.dll') $pkg
+Copy-Item (Join-Path $crt.FullName '*.dll') $app
 
 # Traductions de l'application
 $tr = Join-Path $BuildDir 'share\translations'
-if (Test-Path $tr) { New-Item -ItemType Directory -Force (Join-Path $pkg 'share\translations') | Out-Null
-    Copy-Item "$tr\keepassxc_*.qm" (Join-Path $pkg 'share\translations') }
+if (Test-Path $tr) { New-Item -ItemType Directory -Force (Join-Path $app 'share\translations') | Out-Null
+    Copy-Item "$tr\keepassxc_*.qm" (Join-Path $app 'share\translations') }
 
 # Mode portable : fichier .portable (config dans .\config) -> rien n'est ecrit dans le profil Windows
-New-Item -ItemType File -Force (Join-Path $pkg '.portable') | Out-Null
+New-Item -ItemType File -Force (Join-Path $app '.portable') | Out-Null
 
 # Licences et mentions (GPL : conserver les notices d'origine)
 foreach ($f in 'COPYING','LICENSE.GPL-2','LICENSE.GPL-3','LICENSE.LGPL-2.1','LICENSE.LGPL-3','LICENSE.BSD','LICENSE.MIT','LICENSE.CC0','LICENSE.OFL','LICENSE.NOKIA-LGPL-EXCEPTION') {
-    Copy-Item (Join-Path $repo $f) $pkg }
-Copy-Item (Join-Path $PSScriptRoot 'LISEZMOI-KEEGO.txt') $pkg
+    Copy-Item (Join-Path $repo $f) $app }
+Copy-Item (Join-Path $PSScriptRoot 'LISEZMOI-KEEGO.txt') $app
 $versionText = "KEEGO $Version (base KeePassXC 2.8.0)`r`nCommit: $(git -C $repo rev-parse --short HEAD)"
 
-# Signature Authenticode des binaires qui ne sont pas deja signes (KEEGO.exe, keego-cli.exe, DLL vcpkg).
+# Signature Authenticode des binaires qui ne sont pas deja signes (KEEGO.exe lanceur, KEEGO-app.exe, keego-cli.exe, DLL vcpkg).
 # Les DLL de Qt (The Qt Company) et le runtime MSVC (Microsoft) gardent leur signature d'origine.
 if ($SignThumbprint) {
     $cert = Get-Item "Cert:\CurrentUser\My\$SignThumbprint" -ErrorAction Stop
@@ -72,22 +77,22 @@ if ($SignThumbprint) {
             if ($LASTEXITCODE -ne 0) { throw "Echec de signature : $($f.Name)" }
         }
     }
-    Export-Certificate -Cert $cert -FilePath (Join-Path $pkg 'KEEGO-signing.cer') -Type CERT | Out-Null
+    Export-Certificate -Cert $cert -FilePath (Join-Path $app 'KEEGO-signing.cer') -Type CERT | Out-Null
     $versionText += "`r`nSignature : $($cert.Subject)`r`nEmpreinte du certificat (SHA-1) : $($cert.Thumbprint)`r`nFichiers signes par KEEGO : $($toSign.Count)"
     Write-Host "Signes : $($toSign.Count) fichiers (certificat $($cert.Thumbprint))"
 }
-Set-Content (Join-Path $pkg 'VERSION.txt') $versionText
+Set-Content (Join-Path $app 'VERSION.txt') $versionText
 
-# Empreintes SHA-256 de tous les fichiers
+# Empreintes SHA-256 de tous les fichiers (chemins relatifs a la racine du paquet ; la liste est dans KEEGO-fichiers)
 Get-ChildItem $pkg -Recurse -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object {
     '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.FullName.Substring($pkg.Length + 1) } |
-    Set-Content (Join-Path $pkg 'SHA256SUMS.txt')
+    Set-Content (Join-Path $app 'SHA256SUMS.txt')
 
 # Catalogue signe : couvre TOUS les fichiers du paquet (y compris DLL tierces, plugins Qt, traductions).
 # Un fichier ajoute, retire ou modifie fait echouer la verification (verify-package.ps1), meme si SHA256SUMS.txt
 # est recalcule par un attaquant, car le catalogue porte la signature de KEEGO.
 if ($SignThumbprint) {
-    $cat = Join-Path $pkg 'KEEGO.cat'
+    $cat = Join-Path $app 'KEEGO.cat'
     New-FileCatalog -Path $pkg -CatalogFilePath $cat -CatalogVersion 2.0 | Out-Null
     & $signtool.FullName sign /sha1 $SignThumbprint /fd SHA256 /d 'KEEGO catalogue' $cat *> $null
     if ($LASTEXITCODE -ne 0) { throw 'Echec de signature du catalogue.' }
