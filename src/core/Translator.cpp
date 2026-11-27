@@ -25,6 +25,7 @@
 #include <QRegularExpression>
 #include <QTranslator>
 
+#include "core/BrandTranslator.h"
 #include "core/Resources.h"
 
 /**
@@ -52,6 +53,14 @@ void Translator::installTranslators(const QString& uiLanguage)
         // couldn't load configured language or fallback
         qWarning("Couldn't load translations.");
     }
+
+    // KEEGO fork: installed last so it takes precedence; rewrites the product name in all UI texts
+    auto* brand = new BrandTranslator(qApp);
+    const auto catalogues = qApp->findChildren<QTranslator*>(QString(), Qt::FindDirectChildrenOnly);
+    for (auto* catalogue : catalogues) {
+        brand->addDelegate(catalogue);
+    }
+    QCoreApplication::installTranslator(brand);
 }
 
 /**

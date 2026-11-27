@@ -254,27 +254,28 @@ void KMessageWidget::setMessageType(KMessageWidget::MessageType type)
 {
     d->messageType = type;
     QColor bg0, bg1, bg2, border;
-    QColor fg = QColor(238, 238, 238);
+    // KEEGO: calm, flat tinted banners that follow the light/dark theme (instead of saturated blocks)
+    const bool darkTheme = palette().color(QPalette::Window).lightness() < 128;
+    QColor fg = darkTheme ? QColor(242, 242, 247) : QColor(29, 29, 31);
     switch (type) {
     case Positive:
-        bg1.setRgb(37, 163, 83);
+        bg1 = darkTheme ? QColor(31, 58, 40) : QColor(227, 246, 232);
         break;
     case Information:
-        bg1.setRgb(24, 187, 242);
+        bg1 = darkTheme ? QColor(20, 48, 79) : QColor(229, 241, 255);
         break;
     case Warning:
-        bg1.setRgb(252, 193, 57);
-        fg = QColor(48, 48, 48);
+        bg1 = darkTheme ? QColor(74, 59, 16) : QColor(255, 244, 209);
         break;
     case Error:
-        bg1.setRgb(198, 69, 21);
+        bg1 = darkTheme ? QColor(79, 33, 31) : QColor(255, 229, 227);
         break;
     }
 
     // Colors
     bg0 = bg1.lighter(105);
     bg2 = bg1.darker(105);
-    border = bg1.darker(115);
+    border = darkTheme ? bg1.lighter(135) : bg1.darker(108);
 
     // Tint close icon
     auto closeButtonPixmap = d->closeButtonPixmap;
@@ -298,20 +299,15 @@ void KMessageWidget::setMessageType(KMessageWidget::MessageType type)
 
     d->content->setStyleSheet(
         QStringLiteral(".QFrame {"
-        "background-color: qlineargradient(x1: 0, y1: 0, x2: 0, y2: 1,"
-        "    stop: 0 %1,"
-        "    stop: 0.1 %2,"
-        "    stop: 1.0 %3);"
-        "    border-radius: 2px;"
-        "    border: 1px solid %4;"
-        "    margin: %5px;"
-        "    padding: 5px;"
+        "background-color: %1;"
+        "    border-radius: 10px;"
+        "    border: 1px solid %2;"
+        "    margin: %3px;"
+        "    padding: 8px 10px;"
         "}"
-        ".QLabel { color: %6; }"
+        ".QLabel { color: %4; }"
         )
-        .arg(bg0.name(),
-             bg1.name(),
-             bg2.name(),
+        .arg(bg1.name(),
              border.name())
         // DefaultFrameWidth returns the size of the external margin + border width. We know our border is 1px,
         // so we subtract this from the frame normal QStyle FrameWidth to get our margin

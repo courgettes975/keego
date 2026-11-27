@@ -30,13 +30,24 @@ WelcomeWidget::WelcomeWidget(QWidget* parent)
 {
     m_ui->setupUi(this);
 
-    m_ui->welcomeLabel->setText(tr("Welcome to KeePassXC %1").arg(KEEPASSXC_VERSION));
+    m_ui->welcomeLabel->setText(tr("Welcome to KEEGO"));
     QFont welcomeLabelFont = m_ui->welcomeLabel->font();
-    welcomeLabelFont.setBold(true);
-    welcomeLabelFont.setPointSize(welcomeLabelFont.pointSize() + 4);
+    // KEEGO: larger, lighter typography and a bigger icon for a calmer welcome screen
+    welcomeLabelFont.setWeight(QFont::DemiBold);
+    welcomeLabelFont.setPointSize(welcomeLabelFont.pointSize() + 10);
     m_ui->welcomeLabel->setFont(welcomeLabelFont);
 
-    m_ui->iconLabel->setPixmap(icons()->applicationIcon().pixmap(64));
+    // Secondary text color: a softened mix of text and window colors (keeps contrast in light and dark themes)
+    auto subtitlePalette = m_ui->startLabel->palette();
+    const auto fg = subtitlePalette.color(QPalette::WindowText);
+    const auto bg = subtitlePalette.color(QPalette::Window);
+    subtitlePalette.setColor(QPalette::WindowText,
+                             QColor((fg.red() * 65 + bg.red() * 35) / 100,
+                                    (fg.green() * 65 + bg.green() * 35) / 100,
+                                    (fg.blue() * 65 + bg.blue() * 35) / 100));
+    m_ui->startLabel->setPalette(subtitlePalette);
+
+    m_ui->iconLabel->setPixmap(icons()->applicationIcon().pixmap(112));
     m_ui->buttonNewDatabase->setIcon(icons()->icon("document-new"));
     m_ui->buttonNewDatabase->setStyleSheet("text-align:center;");
     m_ui->buttonOpenDatabase->setIcon(icons()->icon("document-open"));

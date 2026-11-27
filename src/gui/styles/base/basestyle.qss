@@ -1,16 +1,9 @@
-QPushButton:default {
-    background: palette(highlight);
-    color: palette(highlighted-text);
-}
-
-/* Note: default button hover is defined in the respective theme style */
-QPushButton:!default:hover {
-    background: palette(mid);
-}
+/* KEEGO: default/primary and hovered buttons are painted natively by BaseStyle (rounded, accent colored) */
 
 QPushButton:checked {
     background: palette(highlight);
     color: palette(highlighted-text);
+    border-radius: 8px;
 }
 
 QSpinBox {
@@ -41,11 +34,12 @@ EntryPreviewWidget *[blendIn="true"]
 
 DatabaseOpenWidget #centralStack, DatabaseOpenWidget #publicSummaryLabel {
     border: 1px solid palette(mid);
+    border-radius: 12px; /* KEEGO: card look for the unlock panel */
     background: palette(light);
 }
 
 QGroupBox {
-    font-weight: bold;
+    font-weight: 600;
 }
 
 QGroupBox::title {
@@ -56,22 +50,29 @@ QGroupBox::title {
 
 QToolTip {
     border: none;
-    padding: 3px;
+    border-radius: 6px;
+    padding: 5px 8px;
 }
 
 DatabaseWidget #SearchBanner, DatabaseWidget #KeeShareBanner {
     font-weight: bold;
     background-color: palette(highlight);
     color: palette(highlighted-text);
-    border: 1px solid palette(dark);
-    padding: 2px;
+    border: none;
+    padding: 6px;
 }
 
 QPlainTextEdit, QTextEdit {
     background-color: palette(base);
-    padding-left: 4px;
+    border: 1px solid palette(mid);
+    border-radius: 8px; /* KEEGO: same rounded look as line edits */
+    padding: 6px 8px;
+}
+
+QPlainTextEdit:focus, QTextEdit:focus {
+    border: 1px solid palette(highlight);
 }
 
 *[title="true"] {
-    font-weight: bold;
+    font-weight: 600;
 }

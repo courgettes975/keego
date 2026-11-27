@@ -45,6 +45,10 @@
         <source>Copy to clipboard</source>
         <translation>Copier dans le presse-papiers</translation>
     </message>
+    <message>
+        <source>Unofficial fork of KeePassXC, not affiliated with the KeePassXC project.</source>
+        <translation>Fork non officiel de KeePassXC, sans affiliation avec le projet KeePassXC.</translation>
+    </message>
 </context>
 <context>
     <name>AccessControlDialog</name>
@@ -10644,6 +10648,10 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>Import File</source>
         <translation>Importer un fichier</translation>
+    </message>
+    <message>
+        <source>Welcome to KEEGO</source>
+        <translation>Bienvenue sur KEEGO</translation>
     </message>
 </context>
 <context>

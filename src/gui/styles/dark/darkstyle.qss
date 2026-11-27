@@ -1,37 +1,34 @@
 DatabaseWidget:!active,
 DatabaseWidget #groupView:!active, DatabaseWidget #tagView:!active,
 EntryPreviewWidget *:!active[blendIn="true"] {
-    background-color: #404042;
+    background-color: #28282A;
 }
 
 DatabaseWidget:disabled,
 DatabaseWidget #groupView:disabled, DatabaseWidget #tagView:disabled,
 EntryPreviewWidget *:disabled[blendIn="true"] {
-    background-color: #424242;
+    background-color: #2C2C2E;
 }
 
 QMenu {
-    border: 1px solid #56565A;
+    border: 1px solid #3A3A3C;
+    border-radius: 8px;
 }
 
 QMenu::separator {
     height: 1px;
-    background-color: #56565A;
+    background-color: #3A3A3C;
 }
 
-QPushButton:!default:hover {
-    /* Using slightly darker shade from palette(button) */
-    background: #252528;
-}
-
-QPushButton:default:hover, QPushButton:checked:hover {
+QPushButton:checked:hover {
     /* Using slightly lighter shade from palette(highlight) */
-    background: #2E582E;
+    background: #409CFF;
+    border-radius: 8px;
 }
 
 QToolTip {
-    color: #BFBFBF;
-    background-color: #2D532D;
+    color: #F2F2F7;
+    background-color: #3A3A3C;
 }
 
 QGroupBox {

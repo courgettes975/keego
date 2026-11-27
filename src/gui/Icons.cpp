@@ -37,7 +37,7 @@
 class AdaptiveIconEngine : public QIconEngine
 {
 public:
-    explicit AdaptiveIconEngine(QIcon baseIcon, QColor overrideColor = {});
+    explicit AdaptiveIconEngine(QIcon baseIcon, QColor overrideColor = {}, QColor accentLight = {}, QColor accentDark = {});
     void paint(QPainter* painter, const QRect& rect, QIcon::Mode mode, QIcon::State state) override;
     QPixmap pixmap(const QSize& size, QIcon::Mode mode, QIcon::State state) override;
     QIconEngine* clone() const override;
@@ -45,7 +45,62 @@ public:
 private:
     QIcon m_baseIcon;
     QColor m_overrideColor;
+    // KEEGO: optional accent color (per theme brightness) used instead of the neutral text color
+    QColor m_accentLight;
+    QColor m_accentDark;
 };
+
+namespace
+{
+    // KEEGO: colorful, system-like accent per action icon (light-theme color, dark-theme color)
+    struct Accent
+    {
+        const char* light;
+        const char* dark;
+    };
+    constexpr Accent Blue{"#007AFF", "#0A84FF"};
+    constexpr Accent Green{"#2FB457", "#30D158"};
+    constexpr Accent Orange{"#F28500", "#FF9F0A"};
+    constexpr Accent Red{"#E5352B", "#FF453A"};
+    constexpr Accent Indigo{"#5856D6", "#7D7AFF"};
+    constexpr Accent Purple{"#AF52DE", "#BF5AF2"};
+    constexpr Accent Teal{"#1BA0B8", "#40C8E0"};
+    constexpr Accent Pink{"#E0457B", "#FF6482"};
+
+    const QHash<QString, Accent>& accentTable()
+    {
+        static const QHash<QString, Accent> table = [] {
+            QHash<QString, Accent> t;
+            const auto add = [&t](std::initializer_list<const char*> names, Accent a) {
+                for (const auto* n : names) {
+                    t.insert(QString::fromLatin1(n), a);
+                }
+            };
+            add({"document-open", "document-open-recent", "document-save", "document-save-as", "document-save-copy",
+                 "document-import", "document-export", "document-properties", "database-settings",
+                 "database-change-key", "database-search", "database-merge", "configure", "system-search",
+                 "view-history", "refresh", "remote-sync", "user-guide", "getting-started", "help-about",
+                 "system-help", "system-software-update", "keyboard-shortcuts", "reports", "statistics", "health",
+                 "hibp", "csv"},
+                Blue);
+            add({"document-new", "entry-new", "group-new", "dialog-ok", "entry-restore"}, Green);
+            add({"entry-edit", "group-edit", "document-edit", "entry-clone", "group-clone", "entry-expire",
+                 "totp-edit"},
+                Orange);
+            add({"entry-delete", "group-delete", "group-empty-trash", "trash", "application-exit"}, Red);
+            add({"database-lock", "database-lock-all", "lock", "object-locked", "lock-open", "object-unlocked",
+                 "fingerprint", "yubikey-refresh"},
+                Indigo);
+            add({"password-generator", "auto-type", "password-copy", "username-copy", "url-copy", "totp",
+                 "totp-copy", "totp-copy-password", "passkey", "attributes-copy", "clipboard-text", "qrcode"},
+                Purple);
+            add({"web", "favicon-download", "paperclip", "tag", "tag-multiple", "tag-search"}, Teal);
+            add({"donate"}, Pink);
+            return t;
+        }();
+        return table;
+    }
+} // namespace
 
 Icons* Icons::m_instance(nullptr);
 
@@ -110,10 +165,12 @@ QIcon Icons::trayIcon(bool unlocked)
     return i;
 }
 
-AdaptiveIconEngine::AdaptiveIconEngine(QIcon baseIcon, QColor overrideColor)
+AdaptiveIconEngine::AdaptiveIconEngine(QIcon baseIcon, QColor overrideColor, QColor accentLight, QColor accentDark)
     : QIconEngine()
     , m_baseIcon(std::move(baseIcon))
     , m_overrideColor(overrideColor)
+    , m_accentLight(accentLight)
+    , m_accentDark(accentDark)
 {
 }
 
@@ -134,12 +191,15 @@ void AdaptiveIconEngine::paint(QPainter* painter, const QRect& rect, QIcon::Mode
         QPalette palette = getMainWindow()->palette();
         p.setCompositionMode(QPainter::CompositionMode_SourceIn);
 
-        if (mode == QIcon::Active) {
+        if (mode == QIcon::Active && !m_accentLight.isValid()) {
             p.fillRect(img.rect(), palette.color(QPalette::Active, QPalette::ButtonText));
         } else if (mode == QIcon::Selected) {
             p.fillRect(img.rect(), palette.color(QPalette::Active, QPalette::HighlightedText));
         } else if (mode == QIcon::Disabled) {
             p.fillRect(img.rect(), palette.color(QPalette::Disabled, QPalette::WindowText));
+        } else if (m_accentLight.isValid()) {
+            const bool darkTheme = palette.color(QPalette::Window).lightness() < 128;
+            p.fillRect(img.rect(), darkTheme ? m_accentDark : m_accentLight);
         } else {
             p.fillRect(img.rect(), palette.color(QPalette::Normal, QPalette::WindowText));
         }
@@ -159,7 +219,7 @@ QPixmap AdaptiveIconEngine::pixmap(const QSize& size, QIcon::Mode mode, QIcon::S
 
 QIconEngine* AdaptiveIconEngine::clone() const
 {
-    return new AdaptiveIconEngine(m_baseIcon);
+    return new AdaptiveIconEngine(m_baseIcon, m_overrideColor, m_accentLight, m_accentDark);
 }
 
 QIcon Icons::icon(const QString& name, bool recolor, const QColor& overrideColor)
@@ -185,8 +245,18 @@ QIcon Icons::icon(const QString& name, bool recolor, const QColor& overrideColor
 
     icon = QIcon::fromTheme(name);
     if (recolor) {
-        icon = QIcon(new AdaptiveIconEngine(icon, overrideColor));
-        icon.setIsMask(true);
+        QColor accentLight;
+        QColor accentDark;
+        if (!overrideColor.isValid()) {
+            const auto it = accentTable().constFind(name);
+            if (it != accentTable().constEnd()) {
+                accentLight = QColor(QLatin1String(it->light));
+                accentDark = QColor(QLatin1String(it->dark));
+            }
+        }
+        icon = QIcon(new AdaptiveIconEngine(icon, overrideColor, accentLight, accentDark));
+        // Colored icons must not be treated as masks (a mask would be re-tinted by Qt with the text color)
+        icon.setIsMask(!accentLight.isValid());
     }
 
     m_iconCache.insert(cacheName, icon);

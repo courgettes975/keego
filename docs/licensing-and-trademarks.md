@@ -20,3 +20,8 @@ Statut : **première analyse, à valider juridiquement**.
 - Mention visible : « Fork non officiel de KeePassXC — non affilié au projet KeePassXC ».
 - À remplacer : icônes et logos KeePassXC (les icônes LGPL peuvent être réutilisées avec attribution, mais ne doivent pas prêter à confusion).
 - À différencier : identifiant d'application, nom d'exécutable (`keego.exe`), répertoire de configuration, canal de mise à jour (désactivé tant qu'aucun canal KEEGO n'existe — jamais celui d'amont).
+
+## Mise à jour phase 3 (interface)
+- Les icônes d'application (`keepassxc*.svg`, `keepassxc.ico`) sont désormais des œuvres originales du fork (GPL-2 ou GPL-3) ; le logo et les icônes de l'application issus de KeePassXC (LGPL, L. Stella) ne sont plus utilisés par KEEGO. Les icônes d'actions (Material Design Icons, etc.) restent celles de l'amont avec leurs licences.
+- Le nom « KeePassXC » n'apparaît plus comme nom de produit dans l'interface ; il reste dans les crédits, les noms « KeePassXC-Browser / -Proxy » et la mention « fork non officiel ».
+- À vérifier toujours : la politique d'usage de la marque KeePassXC pour les mentions descriptives.

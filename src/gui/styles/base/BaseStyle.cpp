@@ -61,26 +61,26 @@ namespace Phantom
         constexpr qint16 SpinBox_ButtonWidth = 15;
 
         // These two are currently not based on font, but could be
-        constexpr qint16 LineEdit_ContentsHPad = 5;
-        constexpr qint16 ComboBox_NonEditable_ContentsHPad = 7;
+        constexpr qint16 LineEdit_ContentsHPad = 9; // KEEGO: more breathing room
+        constexpr qint16 ComboBox_NonEditable_ContentsHPad = 10;
         constexpr qint16 HeaderSortIndicator_HOffset = 6;
         constexpr qint16 HeaderSortIndicator_VOffset = 4;
         constexpr qint16 HeaderSortIndicator_Width = 12;
         constexpr qint16 TabBar_InactiveVShift = 0;
 
-        constexpr qreal TabBarTab_Rounding = 1.0;
-        constexpr qreal SpinBox_Rounding = 1.0;
-        constexpr qreal LineEdit_Rounding = 1.0;
-        constexpr qreal FrameFocusRect_Rounding = 1.0;
-        constexpr qreal PushButton_Rounding = 1.0;
-        constexpr qreal ToolButton_Rounding = 1.0;
-        constexpr qreal ProgressBar_Rounding = 1.0;
-        constexpr qreal GroupBox_Rounding = 1.0;
-        constexpr qreal SliderGroove_Rounding = 1.0;
-        constexpr qreal SliderHandle_Rounding = 1.0;
+        constexpr qreal TabBarTab_Rounding = 6.0; // KEEGO: rounded, Apple-like controls
+        constexpr qreal SpinBox_Rounding = 8.0;
+        constexpr qreal LineEdit_Rounding = 8.0;
+        constexpr qreal FrameFocusRect_Rounding = 8.0;
+        constexpr qreal PushButton_Rounding = 8.0;
+        constexpr qreal ToolButton_Rounding = 8.0;
+        constexpr qreal ProgressBar_Rounding = 4.0;
+        constexpr qreal GroupBox_Rounding = 10.0;
+        constexpr qreal SliderGroove_Rounding = 3.0;
+        constexpr qreal SliderHandle_Rounding = 8.0;
 
         constexpr qreal CheckMark_WidthOfHeightScale = 0.8;
-        constexpr qreal PushButton_HorizontalPaddingFontHeightRatio = 1.0;
+        constexpr qreal PushButton_HorizontalPaddingFontHeightRatio = 1.2;
         constexpr qreal TabBar_HPaddingFontRatio = 1.25;
         constexpr qreal TabBar_VPaddingFontRatio = 1.0 / 1.25;
         constexpr qreal GroupBox_LabelBottomMarginFontRatio = 1.0 / 4.0;
@@ -2026,10 +2026,23 @@ void BaseStyle::drawPrimitive(PrimitiveElement elem,
         if (hasFocus || isDefault) {
             outline = S_highlight_outline;
         }
+        // KEEGO: the default (primary) button is a solid accent-colored pill, like a system primary action
+        if (isDefault && !isDown) {
+            fill = S_highlight;
+            specular = S_none;
+        }
         QRect r = option->rect;
         Ph::PSave save(painter);
         Ph::paintBorderedRoundRect(painter, r, rounding, swatch, outline, fill);
         Ph::paintBorderedRoundRect(painter, r.adjusted(1, 1, -1, -1), rounding, swatch, specular, S_none);
+        // KEEGO: subtle hover feedback (darken on light themes, lighten on dark themes)
+        if ((option->state & State_MouseOver) && (option->state & State_Enabled) && !isDown) {
+            const bool lightTheme = option->palette.color(QPalette::Window).lightness() > 128;
+            painter->setRenderHint(QPainter::Antialiasing);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(lightTheme ? QColor(0, 0, 0, isDefault ? 28 : 16) : QColor(255, 255, 255, 22));
+            painter->drawRoundedRect(QRectF(r).adjusted(0.5, 0.5, -0.5, -0.5), rounding, rounding);
+        }
         break;
     }
     case PE_FrameTabWidget: {
@@ -2902,13 +2915,18 @@ void BaseStyle::drawControl(ControlElement element,
             else
                 textRect = textRect.adjusted(indicatorSize, 0, 0, 0);
         }
-        proxy()->drawItemText(painter,
-                              textRect,
-                              tf,
-                              button->palette,
-                              (button->state & State_Enabled),
-                              button->text,
-                              QPalette::ButtonText);
+        {
+            // KEEGO: white text on the accent-colored default button
+            const bool primary = (button->features & QStyleOptionButton::DefaultButton)
+                                 && (button->state & State_Enabled) && !(button->state & State_Sunken);
+            proxy()->drawItemText(painter,
+                                  textRect,
+                                  tf,
+                                  button->palette,
+                                  (button->state & State_Enabled),
+                                  button->text,
+                                  primary ? QPalette::HighlightedText : QPalette::ButtonText);
+        }
         break;
     }
     case CE_MenuBarEmptyArea: {
@@ -4160,6 +4178,7 @@ QSize BaseStyle::sizeFromContents(ContentsType type,
         auto hpad =
             static_cast<int>(pbopt->fontMetrics.height() * Phantom::PushButton_HorizontalPaddingFontHeightRatio);
         newSize.rwidth() += hpad * 2;
+        newSize.rheight() += Phantom::dpiScaled(6); // KEEGO: taller, easier to hit buttons
         if (widget && qobject_cast<const QDialogButtonBox*>(widget->parent())) {
             int dialogButtonMinWidth = Phantom::dpiScaled(80);
             newSize.rwidth() = qMax(newSize.width(), dialogButtonMinWidth);
@@ -4193,7 +4212,7 @@ QSize BaseStyle::sizeFromContents(ContentsType type,
         break;
     }
     case CT_LineEdit: {
-        newSize += QSize(0, 4);
+        newSize += QSize(0, 8); // KEEGO: taller fields
         int pad = Ph::dpiScaled(Ph::LineEdit_ContentsHPad);
         newSize.rwidth() += pad * 2;
         break;

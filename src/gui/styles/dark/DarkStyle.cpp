@@ -17,6 +17,7 @@
 
 #include "DarkStyle.h"
 
+#include <QAbstractButton>
 #include <QDialog>
 #include <QFile>
 #include <QMainWindow>
@@ -39,63 +40,63 @@ DarkStyle::DarkStyle()
 QPalette DarkStyle::standardPalette() const
 {
     auto palette = BaseStyle::standardPalette();
-    palette.setColor(QPalette::Active, QPalette::Window, QRgb(0x3B3B3D));
-    palette.setColor(QPalette::Inactive, QPalette::Window, QRgb(0x404042));
-    palette.setColor(QPalette::Disabled, QPalette::Window, QRgb(0x424242));
+    palette.setColor(QPalette::Active, QPalette::Window, QRgb(0x262628));
+    palette.setColor(QPalette::Inactive, QPalette::Window, QRgb(0x28282A));
+    palette.setColor(QPalette::Disabled, QPalette::Window, QRgb(0x2C2C2E));
 
-    palette.setColor(QPalette::Active, QPalette::WindowText, QRgb(0xCACBCE));
-    palette.setColor(QPalette::Inactive, QPalette::WindowText, QRgb(0xC8C8C6));
-    palette.setColor(QPalette::Disabled, QPalette::WindowText, QRgb(0x707070));
+    palette.setColor(QPalette::Active, QPalette::WindowText, QRgb(0xF2F2F7));
+    palette.setColor(QPalette::Inactive, QPalette::WindowText, QRgb(0xE5E5EA));
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, QRgb(0x6E6E73));
 
-    palette.setColor(QPalette::Active, QPalette::Text, QRgb(0xCACBCE));
-    palette.setColor(QPalette::Inactive, QPalette::Text, QRgb(0xC8C8C6));
-    palette.setColor(QPalette::Disabled, QPalette::Text, QRgb(0x707070));
+    palette.setColor(QPalette::Active, QPalette::Text, QRgb(0xF2F2F7));
+    palette.setColor(QPalette::Inactive, QPalette::Text, QRgb(0xE5E5EA));
+    palette.setColor(QPalette::Disabled, QPalette::Text, QRgb(0x6E6E73));
 
-    palette.setColor(QPalette::Active, QPalette::PlaceholderText, QRgb(0x7D7D82));
-    palette.setColor(QPalette::Inactive, QPalette::PlaceholderText, QRgb(0x87888C));
-    palette.setColor(QPalette::Disabled, QPalette::PlaceholderText, QRgb(0x737373));
+    palette.setColor(QPalette::Active, QPalette::PlaceholderText, QRgb(0x8E8E93));
+    palette.setColor(QPalette::Inactive, QPalette::PlaceholderText, QRgb(0x8E8E93));
+    palette.setColor(QPalette::Disabled, QPalette::PlaceholderText, QRgb(0x636366));
 
     palette.setColor(QPalette::Active, QPalette::BrightText, QRgb(0x252627));
     palette.setColor(QPalette::Inactive, QPalette::BrightText, QRgb(0x2D2D2F));
     palette.setColor(QPalette::Disabled, QPalette::BrightText, QRgb(0x333333));
 
-    palette.setColor(QPalette::Active, QPalette::Base, QRgb(0x27272A));
-    palette.setColor(QPalette::Inactive, QPalette::Base, QRgb(0x2A2A2D));
-    palette.setColor(QPalette::Disabled, QPalette::Base, QRgb(0x343437));
+    palette.setColor(QPalette::Active, QPalette::Base, QRgb(0x1E1E20));
+    palette.setColor(QPalette::Inactive, QPalette::Base, QRgb(0x202022));
+    palette.setColor(QPalette::Disabled, QPalette::Base, QRgb(0x2A2A2C));
 
-    palette.setColor(QPalette::Active, QPalette::AlternateBase, QRgb(0x2C2C30));
-    palette.setColor(QPalette::Inactive, QPalette::AlternateBase, QRgb(0x2B2B2F));
-    palette.setColor(QPalette::Disabled, QPalette::AlternateBase, QRgb(0x36363A));
+    palette.setColor(QPalette::Active, QPalette::AlternateBase, QRgb(0x232325));
+    palette.setColor(QPalette::Inactive, QPalette::AlternateBase, QRgb(0x242426));
+    palette.setColor(QPalette::Disabled, QPalette::AlternateBase, QRgb(0x2E2E30));
 
-    palette.setColor(QPalette::All, QPalette::ToolTipBase, QRgb(0x2D532D));
-    palette.setColor(QPalette::All, QPalette::ToolTipText, QRgb(0xBFBFBF));
+    palette.setColor(QPalette::All, QPalette::ToolTipBase, QRgb(0x3A3A3C));
+    palette.setColor(QPalette::All, QPalette::ToolTipText, QRgb(0xF2F2F7));
 
-    palette.setColor(QPalette::Active, QPalette::Button, QRgb(0x28282B));
-    palette.setColor(QPalette::Inactive, QPalette::Button, QRgb(0x28282B));
-    palette.setColor(QPalette::Disabled, QPalette::Button, QRgb(0x2B2A2A));
+    palette.setColor(QPalette::Active, QPalette::Button, QRgb(0x3A3A3C));
+    palette.setColor(QPalette::Inactive, QPalette::Button, QRgb(0x363638));
+    palette.setColor(QPalette::Disabled, QPalette::Button, QRgb(0x2E2E30));
 
-    palette.setColor(QPalette::Active, QPalette::ButtonText, QRgb(0xB9B9BE));
-    palette.setColor(QPalette::Inactive, QPalette::ButtonText, QRgb(0x9E9FA5));
-    palette.setColor(QPalette::Disabled, QPalette::ButtonText, QRgb(0x73747E));
+    palette.setColor(QPalette::Active, QPalette::ButtonText, QRgb(0xF2F2F7));
+    palette.setColor(QPalette::Inactive, QPalette::ButtonText, QRgb(0xC7C7CC));
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, QRgb(0x6E6E73));
 
-    palette.setColor(QPalette::Active, QPalette::Highlight, QRgb(0x2D532D));
-    palette.setColor(QPalette::Inactive, QPalette::Highlight, QRgb(0x354637));
-    palette.setColor(QPalette::Disabled, QPalette::Highlight, QRgb(0x293D29));
+    palette.setColor(QPalette::Active, QPalette::Highlight, QRgb(0x0A84FF));
+    palette.setColor(QPalette::Inactive, QPalette::Highlight, QRgb(0x48484A));
+    palette.setColor(QPalette::Disabled, QPalette::Highlight, QRgb(0x1F3F66));
 
-    palette.setColor(QPalette::Active, QPalette::HighlightedText, QRgb(0xCCCCCC));
-    palette.setColor(QPalette::Inactive, QPalette::HighlightedText, QRgb(0xCECECE));
-    palette.setColor(QPalette::Disabled, QPalette::HighlightedText, QRgb(0x707070));
+    palette.setColor(QPalette::Active, QPalette::HighlightedText, QRgb(0xFFFFFF));
+    palette.setColor(QPalette::Inactive, QPalette::HighlightedText, QRgb(0xF2F2F7));
+    palette.setColor(QPalette::Disabled, QPalette::HighlightedText, QRgb(0x8E8E93));
 
-    palette.setColor(QPalette::All, QPalette::Light, QRgb(0x414145));
-    palette.setColor(QPalette::All, QPalette::Midlight, QRgb(0x39393C));
-    palette.setColor(QPalette::All, QPalette::Mid, QRgb(0x2F2F32));
-    palette.setColor(QPalette::All, QPalette::Dark, QRgb(0x202022));
-    palette.setColor(QPalette::All, QPalette::Shadow, QRgb(0x19191A));
+    palette.setColor(QPalette::All, QPalette::Light, QRgb(0x48484A));
+    palette.setColor(QPalette::All, QPalette::Midlight, QRgb(0x3A3A3C));
+    palette.setColor(QPalette::All, QPalette::Mid, QRgb(0x38383A));
+    palette.setColor(QPalette::All, QPalette::Dark, QRgb(0x1A1A1C));
+    palette.setColor(QPalette::All, QPalette::Shadow, QRgb(0x0F0F10));
 
-    palette.setColor(QPalette::All, QPalette::Link, QRgb(0x68B668));
-    palette.setColor(QPalette::Disabled, QPalette::Link, QRgb(0x74A474));
-    palette.setColor(QPalette::All, QPalette::LinkVisited, QRgb(0x75B875));
-    palette.setColor(QPalette::Disabled, QPalette::LinkVisited, QRgb(0x77A677));
+    palette.setColor(QPalette::All, QPalette::Link, QRgb(0x64A8FF));
+    palette.setColor(QPalette::Disabled, QPalette::Link, QRgb(0x5A7FA8));
+    palette.setColor(QPalette::All, QPalette::LinkVisited, QRgb(0xA29BFF));
+    palette.setColor(QPalette::Disabled, QPalette::LinkVisited, QRgb(0x7C79B0));
 
     return palette;
 }
@@ -112,6 +113,10 @@ QString DarkStyle::getAppStyleSheet() const
 
 void DarkStyle::polish(QWidget* widget)
 {
+    // KEEGO: needed for hover feedback on natively painted buttons
+    if (qobject_cast<QAbstractButton*>(widget)) {
+        widget->setAttribute(Qt::WA_Hover, true);
+    }
     if (qobject_cast<QMainWindow*>(widget) || qobject_cast<QDialog*>(widget) || qobject_cast<QMenuBar*>(widget)
         || qobject_cast<QToolBar*>(widget)) {
         auto palette = widget->palette();
@@ -122,9 +127,9 @@ void DarkStyle::polish(QWidget* widget)
             palette.setColor(QPalette::Disabled, QPalette::Window, QRgb(0x2D2D2D));
         }
 #else
-        palette.setColor(QPalette::Active, QPalette::Window, QRgb(0x2F2F30));
-        palette.setColor(QPalette::Inactive, QPalette::Window, QRgb(0x313133));
-        palette.setColor(QPalette::Disabled, QPalette::Window, QRgb(0x3A3A3B));
+        palette.setColor(QPalette::Active, QPalette::Window, QRgb(0x262628));
+        palette.setColor(QPalette::Inactive, QPalette::Window, QRgb(0x28282A));
+        palette.setColor(QPalette::Disabled, QPalette::Window, QRgb(0x2C2C2E));
 #endif
 
         widget->setPalette(palette);

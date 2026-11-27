@@ -47,6 +47,7 @@ set(core_SOURCES
         core/TimeInfo.cpp
         core/Tools.cpp
         core/Totp.cpp
+        core/BrandTranslator.cpp
         core/Translator.cpp
         cli/Utils.cpp
         crypto/Crypto.cpp
@@ -421,8 +422,8 @@ if(WIN32)
     include(GenerateProductVersion)
     generate_product_version(
             WIN32_ResourceFiles
-            NAME "KeePassXC"
-            COMPANY_NAME "KeePassXC Team"
+            NAME "KEEGO"
+            COMPANY_NAME "KEEGO contributors (unofficial fork of KeePassXC)"
             VERSION_MAJOR ${KEEPASSXC_VERSION_MAJOR}
             VERSION_MINOR ${KEEPASSXC_VERSION_MINOR}
             VERSION_PATCH ${KEEPASSXC_VERSION_PATCH}

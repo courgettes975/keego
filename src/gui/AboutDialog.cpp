@@ -329,7 +329,11 @@ AboutDialog::AboutDialog(QWidget* parent)
     setWindowFlags(Qt::Sheet);
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
-    m_ui->nameLabel->setText(m_ui->nameLabel->text().replace("${VERSION}", KEEPASSXC_VERSION));
+    // KEEGO fork: product name and an explicit "unofficial fork" notice; upstream credits stay below
+    m_ui->nameLabel->setText(m_ui->nameLabel->text().replace("KeePassXC", "KEEGO").replace("${VERSION}", KEEPASSXC_VERSION)
+                             + QStringLiteral("<br><span style=\"font-size: 9pt; font-weight: normal\">")
+                             + tr("Unofficial fork of KeePassXC, not affiliated with the KeePassXC project.")
+                             + QStringLiteral("</span>"));
     QFont nameLabelFont = m_ui->nameLabel->font();
     nameLabelFont.setPointSize(nameLabelFont.pointSize() + 4);
     m_ui->nameLabel->setFont(nameLabelFont);
