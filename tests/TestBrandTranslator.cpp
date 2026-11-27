@@ -60,6 +60,7 @@ void TestBrandTranslator::testRebrand_data()
     QTest::newRow("sentence") << "KeePassXC has failed to save the database." << "KEEGO has failed to save the database.";
     QTest::newRow("several") << "Import KeePassXC Settings from KeePassXC" << "Import KEEGO Settings from KEEGO";
     QTest::newRow("html") << "<b>KeePassXC</b> rocks" << "<b>KEEGO</b> rocks";
+    QTest::newRow("alt spelling") << "Launch KeepassXC at system startup" << "Launch KEEGO at system startup";
 }
 
 void TestBrandTranslator::testRebrand()
@@ -81,6 +82,16 @@ void TestBrandTranslator::testCreditsKeepUpstreamName()
     QCOMPARE(viaBrand(t, "KeePassXC-Proxy not found"), QString("KeePassXC-Proxy not found"));
     // ... while a mixed sentence only keeps the protected occurrence
     QCOMPARE(viaBrand(t, "KeePassXC uses KeePassXC-Browser"), QString("KEEGO uses KeePassXC-Browser"));
+}
+
+void TestBrandTranslator::testLowercaseIdentifiersNotRewritten()
+{
+    BrandTranslator t;
+    // URLs, commands and file names use lowercase "keepassxc" and must never be rewritten:
+    // the translator does not even intervene (null result, Qt shows the original text)
+    QVERIFY(viaBrand(t, "See https://keepassxc.org/docs").isNull());
+    QVERIFY(viaBrand(t, "Run keepassxc-cli --help").isNull());
+    QCOMPARE(BrandTranslator::rebrand("See https://keepassxc.org/docs"), QString("See https://keepassxc.org/docs"));
 }
 
 void TestBrandTranslator::testNoBrandReturnsNull()

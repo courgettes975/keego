@@ -10,12 +10,6 @@ EntryPreviewWidget *:disabled[blendIn="true"] {
     background-color: #EBEBED;
 }
 
-QPushButton:checked:hover {
-    /* Using slightly lighter shade from palette(highlight) */
-    background: #3395FF;
-    border-radius: 8px;
-}
-
 QToolTip {
     color: #F5F5F7;
     background-color: #2C2C2E;

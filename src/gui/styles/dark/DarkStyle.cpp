@@ -80,7 +80,7 @@ QPalette DarkStyle::standardPalette() const
     palette.setColor(QPalette::Disabled, QPalette::ButtonText, QRgb(0x6E6E73));
 
     palette.setColor(QPalette::Active, QPalette::Highlight, QRgb(0x0A84FF));
-    palette.setColor(QPalette::Inactive, QPalette::Highlight, QRgb(0x48484A));
+    palette.setColor(QPalette::Inactive, QPalette::Highlight, QRgb(0x34568A));
     palette.setColor(QPalette::Disabled, QPalette::Highlight, QRgb(0x1F3F66));
 
     palette.setColor(QPalette::Active, QPalette::HighlightedText, QRgb(0xFFFFFF));

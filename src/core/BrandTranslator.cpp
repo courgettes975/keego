@@ -22,13 +22,14 @@
 namespace
 {
     const QString UpstreamName = QStringLiteral("KeePassXC");
+    const QString UpstreamNameAlt = QStringLiteral("KeepassXC"); // spelling found in a few upstream strings
     const QString ProductName = QStringLiteral("KEEGO");
 
     // Occurrences that must keep the upstream name: credits to the original team and the
     // names of the official companion components (browser extension, native messaging proxy).
     const QRegularExpression& brandPattern()
     {
-        static const QRegularExpression re(QStringLiteral("KeePassXC(?!-Browser|-Proxy| Team| team)"));
+        static const QRegularExpression re(QStringLiteral("Kee[Pp]assXC(?!-Browser|-Proxy| Team| team)"));
         return re;
     }
 } // namespace
@@ -47,7 +48,7 @@ void BrandTranslator::addDelegate(QTranslator* translator)
 
 QString BrandTranslator::rebrand(const QString& text)
 {
-    if (!text.contains(UpstreamName)) {
+    if (!text.contains(UpstreamName) && !text.contains(UpstreamNameAlt)) {
         return text;
     }
     QString out = text;
@@ -71,7 +72,7 @@ QString BrandTranslator::translate(const char* context, const char* sourceText, 
     if (result.isNull()) {
         // Not translated: the English source is displayed, so rebrand that one
         const auto source = QString::fromUtf8(sourceText);
-        if (!source.contains(UpstreamName)) {
+        if (!source.contains(UpstreamName) && !source.contains(UpstreamNameAlt)) {
             return {}; // nothing to do, let Qt continue its normal lookup
         }
         result = source;

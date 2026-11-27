@@ -20,17 +20,8 @@ QMenu::separator {
     background-color: #3A3A3C;
 }
 
-QPushButton:checked:hover {
-    /* Using slightly lighter shade from palette(highlight) */
-    background: #409CFF;
-    border-radius: 8px;
-}
-
 QToolTip {
     color: #F2F2F7;
     background-color: #3A3A3C;
 }
 
-QGroupBox {
-    background-color: palette(light);
-}

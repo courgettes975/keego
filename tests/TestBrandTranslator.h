@@ -28,6 +28,7 @@ private slots:
     void testRebrand_data();
     void testRebrand();
     void testCreditsKeepUpstreamName();
+    void testLowercaseIdentifiersNotRewritten();
     void testNoBrandReturnsNull();
     void testDelegateTranslationIsRebranded();
     void testPluralPlaceholdersKept();

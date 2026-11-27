@@ -1,11 +1,5 @@
 /* KEEGO: default/primary and hovered buttons are painted natively by BaseStyle (rounded, accent colored) */
 
-QPushButton:checked {
-    background: palette(highlight);
-    color: palette(highlighted-text);
-    border-radius: 8px;
-}
-
 QSpinBox {
     min-width: 90px;
 }

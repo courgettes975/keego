@@ -2019,9 +2019,9 @@ void BaseStyle::drawPrimitive(PrimitiveElement elem,
             fill = S_button_pressed;
             specular = S_button_pressed_specular;
         } else if (isOn) {
-            // kinda repurposing this, hmm
-            fill = S_scrollbarGutter;
-            specular = S_button_pressed_specular;
+            // KEEGO: checked (toggle) buttons use the accent color, like the primary button
+            fill = S_highlight;
+            specular = S_none;
         }
         if (hasFocus || isDefault) {
             outline = S_highlight_outline;
@@ -2917,8 +2917,9 @@ void BaseStyle::drawControl(ControlElement element,
         }
         {
             // KEEGO: white text on the accent-colored default button
-            const bool primary = (button->features & QStyleOptionButton::DefaultButton)
-                                 && (button->state & State_Enabled) && !(button->state & State_Sunken);
+            const bool primary = (button->state & State_Enabled) && !(button->state & State_Sunken)
+                                 && ((button->features & QStyleOptionButton::DefaultButton)
+                                     || (button->state & State_On));
             proxy()->drawItemText(painter,
                                   textRect,
                                   tf,
