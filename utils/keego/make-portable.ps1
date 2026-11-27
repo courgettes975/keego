@@ -45,7 +45,10 @@ Copy-Item (Join-Path $crt.FullName '*.dll') $app
 # Traductions de l'application
 $tr = Join-Path $BuildDir 'share\translations'
 if (Test-Path $tr) { New-Item -ItemType Directory -Force (Join-Path $app 'share\translations') | Out-Null
-    Copy-Item "$tr\keepassxc_*.qm" (Join-Path $app 'share\translations') }
+    Copy-Item "$tr\keepassxc_*.qm" (Join-Path $app 'share\translations')
+    # Boutons et textes standard de Qt (Oui, Non, Fermer, Annuler...) : l'application les charge depuis share\translations
+    $qtFr = Join-Path $QtDir 'translations\qtbase_fr.qm'
+    if (Test-Path $qtFr) { Copy-Item $qtFr (Join-Path $app 'share\translations') } }
 
 # Mode portable : fichier .portable (config dans .\config) -> rien n'est ecrit dans le profil Windows
 New-Item -ItemType File -Force (Join-Path $app '.portable') | Out-Null

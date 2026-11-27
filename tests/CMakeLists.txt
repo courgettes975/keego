@@ -121,6 +121,9 @@ add_unit_test(NAME testcertificatesreport SOURCES TestCertificatesReport.cpp
 add_unit_test(NAME testdevsecretsreport SOURCES TestDevSecretsReport.cpp
         LIBS ${TEST_LIBRARIES})
 
+add_unit_test(NAME testsecuritydevices SOURCES TestSecurityDevices.cpp
+        LIBS ${TEST_LIBRARIES})
+
 add_unit_test(NAME testdevsecrets SOURCES TestDevSecrets.cpp
         LIBS ${TEST_LIBRARIES})
 

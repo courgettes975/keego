@@ -376,6 +376,17 @@
     <addaction name="actionClearSSHAgent"/>
     <addaction name="actionSettings"/>
    </widget>
+   <widget class="QMenu" name="menuKeego">
+    <property name="title">
+     <string>&amp;Special</string>
+    </property>
+    <addaction name="actionFindDuplicates"/>
+    <addaction name="actionKeegoCertificates"/>
+    <addaction name="actionKeegoSshKeys"/>
+    <addaction name="actionKeegoDevSecrets"/>
+    <addaction name="separator"/>
+    <addaction name="actionKeegoDevices"/>
+   </widget>
    <widget class="QMenu" name="menuView">
     <property name="title">
      <string>View</string>
@@ -407,6 +418,7 @@
    <addaction name="menuEntries"/>
    <addaction name="menuGroups"/>
    <addaction name="menuTools"/>
+   <addaction name="menuKeego"/>
    <addaction name="menuView"/>
    <addaction name="menuHelp"/>
   </widget>
@@ -699,6 +711,50 @@
    </property>
    <property name="toolTip">
     <string>Search the database for duplicate entries</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionKeegoCertificates">
+   <property name="text">
+    <string>Certificate &amp;vault…</string>
+   </property>
+   <property name="toolTip">
+    <string>Certificates stored in the database</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionKeegoSshKeys">
+   <property name="text">
+    <string>&amp;SSH keys…</string>
+   </property>
+   <property name="toolTip">
+    <string>SSH key manager</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionKeegoDevSecrets">
+   <property name="text">
+    <string>&amp;Developer secrets…</string>
+   </property>
+   <property name="toolTip">
+    <string>API keys, tokens, connection strings and .env files</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionKeegoDevices">
+   <property name="text">
+    <string>Security &amp;devices…</string>
+   </property>
+   <property name="toolTip">
+    <string>YubiKey, Feitian, TPM and Windows Hello of this computer</string>
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>

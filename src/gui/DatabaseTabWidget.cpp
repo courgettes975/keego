@@ -17,6 +17,7 @@
 
 #include "DatabaseTabWidget.h"
 
+#include <QAction>
 #include <QFileInfo>
 #include <QTabBar>
 
@@ -595,10 +596,12 @@ void DatabaseTabWidget::showDatabaseSecurity()
     currentDatabaseWidget()->switchToDatabaseSecurity();
 }
 
-void DatabaseTabWidget::showDuplicatesSearch()
+void DatabaseTabWidget::showKeegoPage()
 {
-    if (auto* widget = currentDatabaseWidget()) {
-        widget->switchToDuplicatesSearch();
+    // the page number is the data of the action that triggered this slot (KEEGO menu)
+    auto* action = qobject_cast<QAction*>(sender());
+    if (action && currentDatabaseWidget()) {
+        currentDatabaseWidget()->switchToKeegoPage(action->data().toInt());
     }
 }
 

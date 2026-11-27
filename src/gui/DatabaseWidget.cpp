@@ -1719,10 +1719,10 @@ void DatabaseWidget::switchToRemoteSettings()
     m_databaseSettingDialog->showRemoteSettings();
 }
 
-void DatabaseWidget::switchToDuplicatesSearch()
+void DatabaseWidget::switchToKeegoPage(int page)
 {
     switchToDatabaseReports();
-    m_reportsDialog->activateDuplicatesPage();
+    m_reportsDialog->activateKeegoPage(page);
 }
 
 #ifdef KPXC_FEATURE_BROWSER

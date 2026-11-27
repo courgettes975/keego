@@ -21,6 +21,7 @@
 #include "ReportsPageHealthcheck.h"
 #include "ReportsPageCertificates.h"
 #include "ReportsPageDevSecrets.h"
+#include "ReportsPageSecurityDevices.h"
 #ifdef KPXC_FEATURE_SSHAGENT
 #include "ReportsPageSshKeys.h"
 #endif
@@ -78,6 +79,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     , m_duplicatesPage(new ReportsPageDuplicates())
     , m_certificatesPage(new ReportsPageCertificates())
     , m_devSecretsPage(new ReportsPageDevSecrets())
+    , m_securityDevicesPage(new ReportsPageSecurityDevices())
 #ifdef KPXC_FEATURE_SSHAGENT
     , m_sshKeysPage(new ReportsPageSshKeys())
 #endif
@@ -95,6 +97,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     addPage(m_duplicatesPage);
     addPage(m_certificatesPage);
     addPage(m_devSecretsPage);
+    addPage(m_securityDevicesPage);
 #ifdef KPXC_FEATURE_SSHAGENT
     addPage(m_sshKeysPage);
 #endif
@@ -146,14 +149,43 @@ void ReportsDialog::addPage(QSharedPointer<IReportsPage> page)
     m_ui->categoryList->setCurrentCategory(category);
 }
 
-void ReportsDialog::activateDuplicatesPage()
+void ReportsDialog::activateKeegoPage(int page)
 {
+    const IReportsPage* target = nullptr;
+    const char* scanSlot = nullptr; // read-only scan started when the page is opened
+    switch (page) {
+    case KeegoDuplicates:
+        target = m_duplicatesPage.data();
+        scanSlot = "scan()";
+        break;
+    case KeegoCertificates:
+        target = m_certificatesPage.data();
+        break;
+    case KeegoDevSecrets:
+        target = m_devSecretsPage.data();
+        break;
+    case KeegoSecurityDevices:
+        target = m_securityDevicesPage.data();
+        scanSlot = "scan()";
+        break;
+#ifdef KPXC_FEATURE_SSHAGENT
+    case KeegoSshKeys:
+        target = m_sshKeysPage.data();
+        break;
+#endif
+    default:
+        break;
+    }
+    if (!target) {
+        return;
+    }
     for (const auto& extra : m_extraPages) {
-        if (extra.is(m_duplicatesPage.data())) {
+        if (extra.is(target)) {
             m_ui->stackedWidget->setCurrentWidget(extra.pageWidget());
             m_ui->categoryList->setCurrentCategory(m_ui->stackedWidget->currentIndex());
-            // start the (read-only) search right away
-            QMetaObject::invokeMethod(extra.pageWidget(), "scan");
+            if (scanSlot && extra.pageWidget()->metaObject()->indexOfMethod(scanSlot) >= 0) {
+                QMetaObject::invokeMethod(extra.pageWidget(), "scan");
+            }
             return;
         }
     }

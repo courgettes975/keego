@@ -5870,6 +5870,42 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>&amp;Special</source>
+        <translation>&amp;Spécial</translation>
+    </message>
+    <message>
+        <source>Certificate &amp;vault…</source>
+        <translation>Coffre de &amp;certificats…</translation>
+    </message>
+    <message>
+        <source>Certificates stored in the database</source>
+        <translation>Certificats stockés dans la base de données</translation>
+    </message>
+    <message>
+        <source>&amp;SSH keys…</source>
+        <translation>Clés &amp;SSH…</translation>
+    </message>
+    <message>
+        <source>SSH key manager</source>
+        <translation>Gestionnaire de clés SSH</translation>
+    </message>
+    <message>
+        <source>&amp;Developer secrets…</source>
+        <translation>Secrets &amp;développeur…</translation>
+    </message>
+    <message>
+        <source>API keys, tokens, connection strings and .env files</source>
+        <translation>Clés d’API, jetons, chaînes de connexion et fichiers .env</translation>
+    </message>
+    <message>
+        <source>Security &amp;devices…</source>
+        <translation>&amp;Périphériques de sécurité…</translation>
+    </message>
+    <message>
+        <source>YubiKey, Feitian, TPM and Windows Hello of this computer</source>
+        <translation>YubiKey, Feitian, TPM et Windows Hello de cet ordinateur</translation>
+    </message>
+    <message>
         <source>Find &amp;Duplicates…</source>
         <translation>Rechercher les &amp;doublons…</translation>
     </message>
@@ -11689,6 +11725,183 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>Cannot write the file.</source>
         <translation>Impossible d’écrire le fichier.</translation>
+    </message>
+</context>
+<context>
+    <name>SecurityDevices</name>
+    <message>
+        <source>The smart card service is not available.</source>
+        <translation>Le service de cartes à puce n’est pas disponible.</translation>
+    </message>
+    <message>
+        <source>The list of smart card readers cannot be read.</source>
+        <translation>La liste des lecteurs de cartes à puce est illisible.</translation>
+    </message>
+    <message>
+        <source>Not supported on this system.</source>
+        <translation>Non pris en charge sur ce système.</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>oui</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>non</translation>
+    </message>
+    <message>
+        <source>probable (from the name, not verified)</source>
+        <translation>probable (d’après le nom, non vérifié)</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>inconnu</translation>
+    </message>
+    <message>
+        <source>Security key</source>
+        <translation>Clé de sécurité</translation>
+    </message>
+    <message>
+        <source>%1 security key</source>
+        <translation>Clé de sécurité %1</translation>
+    </message>
+    <message>
+        <source>PIV: the PIV application answers (reader %1).</source>
+        <translation>PIV : l’application PIV répond (lecteur %1).</translation>
+    </message>
+    <message>
+        <source>YubiKey (firmware %1)</source>
+        <translation>YubiKey (micrologiciel %1)</translation>
+    </message>
+    <message>
+        <source>YubiKey 5 series (firmware %1)</source>
+        <translation>YubiKey série 5 (micrologiciel %1)</translation>
+    </message>
+    <message>
+        <source>FIDO: HID interface of usage page F1D0 %1.</source>
+        <translation>FIDO : interface HID de la page d’usage F1D0 %1.</translation>
+    </message>
+    <message>
+        <source>present</source>
+        <translation>présente</translation>
+    </message>
+    <message>
+        <source>absent</source>
+        <translation>absente</translation>
+    </message>
+    <message>
+        <source>OTP: keyboard interface or reader name of a Yubico key.</source>
+        <translation>OTP : interface clavier ou nom de lecteur d’une clé Yubico.</translation>
+    </message>
+    <message>
+        <source>Biometrics: Windows lists a biometric device on this USB key (its presence is proven, not that fingerprints are enrolled).</source>
+        <translation>Biométrie : Windows déclare un périphérique biométrique sur cette clé USB (sa présence est prouvée, pas l’enregistrement d’empreintes).</translation>
+    </message>
+    <message>
+        <source>Biometrics are not verified (no administrator access to the key).</source>
+        <translation>La biométrie n’est pas vérifiée (pas d’accès administrateur à la clé).</translation>
+    </message>
+    <message>
+        <source>TPM Base Services: device information.</source>
+        <translation>Services de base du TPM : informations sur le périphérique.</translation>
+    </message>
+    <message>
+        <source>TPM Base Services: no TPM reported (code 0x%1).</source>
+        <translation>Services de base du TPM : aucun TPM signalé (code 0x%1).</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsPageSecurityDevices</name>
+    <message>
+        <source>Security devices</source>
+        <translation>Périphériques de sécurité</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetSecurityDevices</name>
+    <message>
+        <source>Scan again</source>
+        <translation>Relancer l’analyse</translation>
+    </message>
+    <message>
+        <source>Copy the report</source>
+        <translation>Copier le rapport</translation>
+    </message>
+    <message>
+        <source>Security devices of this computer. The scan is local and read-only: it sends nothing to the keys that would need a PIN or a touch, and uses no network.</source>
+        <translation>Périphériques de sécurité de cet ordinateur. L’analyse est locale et en lecture seule : elle n’envoie aux clés rien qui demande un PIN ou un toucher, et n’utilise pas le réseau.</translation>
+    </message>
+    <message>
+        <source>Click "Scan again" to look for security devices.</source>
+        <translation>Cliquez sur « Relancer l’analyse » pour chercher les périphériques de sécurité.</translation>
+    </message>
+    <message>
+        <source>SECURITY DEVICES</source>
+        <translation>PÉRIPHÉRIQUES DE SÉCURITÉ</translation>
+    </message>
+    <message>
+        <source>FIDO</source>
+        <translation>FIDO</translation>
+    </message>
+    <message>
+        <source>PIV</source>
+        <translation>PIV</translation>
+    </message>
+    <message>
+        <source>OTP</source>
+        <translation>OTP</translation>
+    </message>
+    <message>
+        <source>Biometrics</source>
+        <translation>Biométrie</translation>
+    </message>
+    <message>
+        <source>PC/SC reader: %1</source>
+        <translation>Lecteur PC/SC : %1</translation>
+    </message>
+    <message>
+        <source>No USB security key found.</source>
+        <translation>Aucune clé de sécurité USB trouvée.</translation>
+    </message>
+    <message>
+        <source>PC/SC READERS</source>
+        <translation>LECTEURS PC/SC</translation>
+    </message>
+    <message>
+        <source>none</source>
+        <translation>aucun</translation>
+    </message>
+    <message>
+        <source>Available ✓ (version %1)</source>
+        <translation>Disponible ✓ (version %1)</translation>
+    </message>
+    <message>
+        <source>Not available ✗</source>
+        <translation>Non disponible ✗</translation>
+    </message>
+    <message>
+        <source>Available ✓</source>
+        <translation>Disponible ✓</translation>
+    </message>
+    <message>
+        <source>unknown</source>
+        <translation>inconnue</translation>
+    </message>
+    <message>
+        <source>HOW TO READ THIS</source>
+        <translation>COMMENT LIRE CECI</translation>
+    </message>
+    <message>
+        <source>✓ present or answering   ✗ absent   ✓? deduced from the model name only   ? cannot be determined</source>
+        <translation>✓ présent ou répond   ✗ absent   ✓? déduit du nom du modèle seulement   ? impossible à déterminer</translation>
+    </message>
+    <message>
+        <source>FIDO means a FIDO (CTAP) interface is present; whether the key supports FIDO2 or only U2F, and biometrics, cannot be proven without administrator rights.</source>
+        <translation>FIDO signifie qu’une interface FIDO (CTAP) est présente ; savoir si la clé gère FIDO2 ou seulement U2F, et la biométrie, ne peut pas être prouvé sans droits administrateur.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n key(s) found.</source>
+        <translation><numerusform>%n clé trouvée.</numerusform><numerusform>%n clés trouvées.</numerusform><numerusform>%n clés trouvées.</numerusform></translation>
     </message>
 </context>
 </TS>

@@ -38,6 +38,7 @@
 #include "Application.h"
 #include "Clipboard.h"
 #include "autotype/AutoType.h"
+#include "gui/reports/ReportsDialog.h"
 #include "core/InactivityTimer.h"
 #include "core/Resources.h"
 #include "core/Tools.h"
@@ -333,6 +334,16 @@ MainWindow::MainWindow()
     m_ui->actionDatabaseSecurity->setIcon(icons()->icon("database-change-key"));
     m_ui->actionPasskeys->setIcon(icons()->icon("passkey"));
     m_ui->actionFindDuplicates->setIcon(icons()->icon("entry-clone"));
+    m_ui->actionKeegoCertificates->setIcon(icons()->icon("entry-edit"));
+    m_ui->actionKeegoSshKeys->setIcon(icons()->icon("utilities-terminal"));
+    m_ui->actionKeegoDevSecrets->setIcon(icons()->icon("password-generator"));
+    m_ui->actionKeegoDevices->setIcon(icons()->icon("database-lock"));
+    // KEEGO menu: the data of each action is the page opened in the reports dialog (ReportsDialog::KeegoPage)
+    m_ui->actionFindDuplicates->setData(ReportsDialog::KeegoDuplicates);
+    m_ui->actionKeegoCertificates->setData(ReportsDialog::KeegoCertificates);
+    m_ui->actionKeegoSshKeys->setData(ReportsDialog::KeegoSshKeys);
+    m_ui->actionKeegoDevSecrets->setData(ReportsDialog::KeegoDevSecrets);
+    m_ui->actionKeegoDevices->setData(ReportsDialog::KeegoSecurityDevices);
     m_ui->actionImportPasskey->setIcon(icons()->icon("document-import"));
     m_ui->actionLockDatabase->setIcon(icons()->icon("database-lock"));
     m_ui->actionLockDatabaseToolbar->setIcon(icons()->icon("database-lock"));
@@ -456,7 +467,13 @@ MainWindow::MainWindow()
     connect(m_ui->actionDatabaseSettings, SIGNAL(toggled(bool)), m_ui->tabWidget, SLOT(showDatabaseSettings(bool)));
     connect(m_ui->actionDatabaseSecurity, SIGNAL(triggered()), m_ui->tabWidget, SLOT(showDatabaseSecurity()));
     connect(m_ui->actionReports, SIGNAL(toggled(bool)), m_ui->tabWidget, SLOT(showDatabaseReports(bool)));
-    connect(m_ui->actionFindDuplicates, SIGNAL(triggered()), m_ui->tabWidget, SLOT(showDuplicatesSearch()));
+    for (auto* keegoAction : {m_ui->actionFindDuplicates,
+                              m_ui->actionKeegoCertificates,
+                              m_ui->actionKeegoSshKeys,
+                              m_ui->actionKeegoDevSecrets,
+                              m_ui->actionKeegoDevices}) {
+        connect(keegoAction, SIGNAL(triggered()), m_ui->tabWidget, SLOT(showKeegoPage()));
+    }
 #ifdef KPXC_FEATURE_BROWSER
     connect(m_ui->actionPasskeys, SIGNAL(triggered()), m_ui->tabWidget, SLOT(showPasskeys()));
     connect(m_ui->actionImportPasskey, SIGNAL(triggered()), m_ui->tabWidget, SLOT(importPasskey()));
@@ -1000,7 +1017,13 @@ void MainWindow::updateMenuActionState()
     m_ui->actionDatabaseSettings->setEnabled(inDatabase || inDatabaseSettings);
     m_ui->actionDatabaseSecurity->setEnabled(inDatabase || inDatabaseSettings);
     m_ui->actionReports->setEnabled(inDatabase || inReports);
-    m_ui->actionFindDuplicates->setEnabled(inDatabase || inReports);
+    for (auto* keegoAction : {m_ui->actionFindDuplicates,
+                              m_ui->actionKeegoCertificates,
+                              m_ui->actionKeegoSshKeys,
+                              m_ui->actionKeegoDevSecrets,
+                              m_ui->actionKeegoDevices}) {
+        keegoAction->setEnabled(inDatabase || inReports);
+    }
     m_ui->menuRemoteSync->setEnabled(inDatabase || inDatabaseSettings);
     m_ui->menuExport->setEnabled(inDatabase);
     m_ui->actionDatabaseMerge->setEnabled(inDatabase);

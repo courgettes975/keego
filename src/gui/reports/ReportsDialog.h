@@ -32,6 +32,7 @@ class ReportsPageStatistics;
 class ReportsPageDuplicates;
 class ReportsPageCertificates;
 class ReportsPageDevSecrets;
+class ReportsPageSecurityDevices;
 class ReportsPageSshKeys;
 #ifdef KPXC_FEATURE_BROWSER
 class ReportsPageBrowserStatistics;
@@ -65,8 +66,18 @@ public:
 
     void load(const QSharedPointer<Database>& db);
     void addPage(QSharedPointer<IReportsPage> page);
-    /** KEEGO: show the duplicates page and run its (read-only) search. */
-    void activateDuplicatesPage();
+    /** KEEGO pages reachable from the KEEGO menu. */
+    enum KeegoPage
+    {
+        KeegoDuplicates,
+        KeegoCertificates,
+        KeegoSshKeys,
+        KeegoDevSecrets,
+        KeegoSecurityDevices,
+        KeegoPki
+    };
+    /** Show a KEEGO page; pages that scan something (duplicates, devices) start their read-only scan. */
+    void activateKeegoPage(int page);
 
 #ifdef KPXC_FEATURE_BROWSER
     void activatePasskeysPage();
@@ -90,6 +101,7 @@ private:
     const QSharedPointer<ReportsPageDuplicates> m_duplicatesPage;
     const QSharedPointer<ReportsPageCertificates> m_certificatesPage;
     const QSharedPointer<ReportsPageDevSecrets> m_devSecretsPage;
+    const QSharedPointer<ReportsPageSecurityDevices> m_securityDevicesPage;
 #ifdef KPXC_FEATURE_SSHAGENT
     const QSharedPointer<ReportsPageSshKeys> m_sshKeysPage;
 #endif

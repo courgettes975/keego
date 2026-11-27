@@ -27,6 +27,7 @@ set(core_SOURCES
         core/Database.cpp
         core/DatabaseStats.cpp
         core/DevSecrets.cpp
+        core/SecurityDevices.cpp
         core/CertificateInfo.cpp
         core/CertificateVault.cpp
         core/DuplicateFinder.cpp
@@ -208,6 +209,8 @@ set(gui_SOURCES
         gui/reports/ReportsPageCertificates.cpp
         gui/reports/ReportsWidgetDevSecrets.cpp
         gui/reports/ReportsPageDevSecrets.cpp
+        gui/reports/ReportsWidgetSecurityDevices.cpp
+        gui/reports/ReportsPageSecurityDevices.cpp
         gui/osutils/DeviceListener.cpp
         gui/osutils/OSUtilsBase.cpp
         gui/osutils/ScreenLockListener.cpp
@@ -384,7 +387,7 @@ target_link_libraries(keepassxc_core
         ${thirdparty_LIBRARIES})
 if(WIN32)
     # KEEGO: certificate vault reads PKCS#12 through the system crypto API
-    target_link_libraries(keepassxc_core crypt32.lib)
+    target_link_libraries(keepassxc_core crypt32.lib setupapi.lib hid.lib tbs.lib winscard.lib)
 endif()
 
 # GUI Library Definition
