@@ -1,6 +1,6 @@
 # Connexion par clé matérielle : YubiKey (existant) et Feitian (FIDO2, à construire)
 
-Statut : **FIDO2 (Feitian) implémenté, câblé dans l'interface et validé sur une vraie clé : enrôlement, déverrouillage, clé de secours et retrait par l'interface ; YubiKey existante non testée en réel.**
+Statut : **FIDO2 (Feitian) implémenté, câblé dans l'interface et validé sur une vraie clé : enrôlement, déverrouillage, clé de secours, retrait et création par l'assistant « Nouvelle base de données » ; YubiKey existante non testée en réel.**
 
 ## 1. Ce qui existe déjà (amont, vérifié dans le code)
 - **YubiKey / OnlyKey en défi-réponse HMAC-SHA1** (slots 1 et 2), par USB (`src/keys/drivers/YubiKeyInterfaceUSB.cpp`, `ykcore`) et par NFC/lecteur de cartes (`YubiKeyInterfacePCSC.cpp`). Le support est compilé dans KEEGO (la bibliothèque `ykcore.lib` est liée et le bouton « Actualiser les clés matérielles » apparaît à l'écran de déverrouillage).
@@ -70,6 +70,7 @@ N'importe quelle clé enrôlée retrouve le même `K`. `K` n'est jamais stocké 
 **Preuves sur la vraie clé (poste non administrateur, API WebAuthn 9)**
 1. Sonde C autonome : même sel, même secret ; sel différent, secret différent.
 2. Test matériel du noyau : création, enveloppe, base KDBX4 avec `KEEGO_FIDO2` dans l'en-tête public, relecture sans clé, déverrouillage, ouverture : réussi.
+6. **Assistant « Nouvelle base de données »** : même widget à la page « Identifiants » ; création d'une base avec mot de passe + clé FIDO2 (deux sollicitations de la clé au clic sur « Done », enregistrement ensuite), en-tête public avec une clé enrôlée, `keepassxc-cli` refuse le mot de passe seul (« HMAC ne correspond pas »), puis réouverture par l'interface avec message FIDO2 et clé : base déverrouillée. Un mot de passe jugé faible affiche d'abord l'avertissement habituel (« Poursuivre avec un mot de passe faible ») avant l'enrôlement.
 4. **Clé de secours** (interface, 2e credential) : la base passe de 1 à 2 clés enrôlées ; test matériel `testRealKeyEachCredentialAloneOpensDatabase` : chaque credential, pris seul (l'autre retiré en mémoire), déverrouille et ouvre la vraie base (2 sollicitations).
 5. **Retrait** (interface, « Retirer FIDO2 » puis OK, une sollicitation pour déverrouiller) : l'entrée `KEEGO_FIDO2` disparaît de l'en-tête et `keepassxc-cli` ouvre alors la base avec le seul mot de passe, entrée intacte.
 3. **Par l'interface** : enrôlement depuis « Sécurité de la base de données » (la base enregistrée refuse alors le mot de passe seul : « HMAC ne correspond pas », et son en-tête public contient l'entrée `KEEGO_FIDO2`) ; puis réouverture : message FIDO2 affiché, mot de passe saisi, clé demandée par Windows, base déverrouillée.
@@ -83,7 +84,6 @@ N'importe quelle clé enrôlée retrouve le même `K`. `K` n'est jamais stocké 
 **Limites et points ouverts**
 - Une seule clé physique disponible : la « clé de secours » des essais est un 2e credential créé sur la même clé. Le mécanisme (deux enveloppes, un même composant) est validé ; deux clés physiques différentes n'ont jamais été testées ensemble.
 - La ligne de commande (`keepassxc-cli`, option `--pw-stdin` de l'application) ne sait pas ouvrir une base FIDO2 : le mot de passe seul échoue. Pas de prise en charge prévue dans cette phase.
-- Assistant « Nouvelle base de données » : le même widget y apparaît ; non essayé.
 - Une demande Windows par credential essayé (si deux clés sont enrôlées et que la première est absente, la demande pour la première échoue avant d'essayer la seconde).
 - Windows uniquement (API WebAuthn) ; Linux/macOS : aucun backend.
 - YubiKey (défi-réponse HMAC-SHA1 existant) : non testée en réel, aucune YubiKey disponible.
@@ -92,6 +92,6 @@ N'importe quelle clé enrôlée retrouve le même `K`. `K` n'est jamais stocké 
 
 ## 8. Pour continuer
 1. Idéalement une **seconde clé physique** (Feitian ou YubiKey) pour tester deux clés différentes ensemble et la YubiKey existante.
-2. Choisir la suite : assistant « Nouvelle base de données », exposition d'un backend Linux/macOS, ou relecture de sécurité du schéma.
+2. Choisir la suite : audit de sécurité du schéma, backend Linux/macOS, ou prise en charge de la ligne de commande.
 
 Sources consultées : notes de version libfido2 (https://developers.yubico.com/libfido2/Release_Notes.html), description technique de CTAP2 hmac-secret (https://developers.yubico.com/WebAuthn/Concepts/PRF_Extension/CTAP2_HMAC_Secret_Deep_Dive.html).
