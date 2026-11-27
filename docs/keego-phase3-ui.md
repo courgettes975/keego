@@ -45,7 +45,11 @@ Inspiration, pas copie : aucune ressource ni police Apple.
 - Captures de la fenêtre seule via `--allow-screencapture` (option amont ; la capture d'écran est bloquée par défaut, ce qui est une protection voulue).
 
 ## Limites et points ouverts
-- **Écrans non revus visuellement** : générateur de mots de passe, rapports, assistants de création/import, Auto-Type, historique, boîtes de dialogue secondaires, menu contextuel, ainsi que les thèmes « classique » et « auto » sous Windows en mode contraste élevé. Les paramètres de base de données et l'éditeur d'entrée ont été vus (clair/sombre).
+- **Écrans revus visuellement** (clair, et sombre pour la plupart) : accueil, déverrouillage, liste d'entrées, édition d'entrée, paramètres de la base, paramètres de l'application, rapports, générateur de mots de passe, À propos, réglages de clé (dont la clé FIDO2).
+- **Écrans non revus visuellement** : assistant « Nouvelle base de données » (les captures de cette fenêtre n'ont pas été exploitables et l'une d'elles montrait le bureau : supprimée), assistants d'import et d'export, Auto-Type, historique, menus contextuels, boîtes de dialogue de confirmation, thèmes « classique » et « auto » en contraste élevé.
+- **Défauts trouvés à la revue finale et corrigés** : (1) boutons à bascule écrasés dans le générateur ; (2) accent gris en fenêtre inactive ; (3) graphie « KeepassXC » non remplacée ; (4) dans « À propos », la mention de fork et le remerciement à l'équipe d'origine étaient réécrits en « KEEGO » par le traducteur de marque : ils sont désormais protégés d'après le texte anglais source (test ajouté).
+- **Liens de l'À propos** : « Website » et « Signaler les bogues » pointent encore vers le projet amont. À remplacer par ceux de KEEGO dès qu'ils existent (un fork ne doit pas envoyer ses bogues à l'amont).
+- Le bouton « Close » de l'À propos reste en anglais (texte Qt standard sans traduction française, présent aussi dans l'amont).
 - **Accessibilité non mesurée** : aucun ratio de contraste calculé ; les couleurs d'accent orange et turquoise sur fond clair peuvent être juste sous 4,5:1 (les icônes sont décoratives, les libellés restent en gris foncé). Navigation clavier et lecteur d'écran non testés.
 - **Polices** : police système (Segoe UI sous Windows) ; pas de police « SF ».
 - **Icône 16 px** (barre de titre) : la clé est peu lisible à cette taille ; elle ressemble à une loupe.

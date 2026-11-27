@@ -27,6 +27,14 @@ namespace
 
     // Occurrences that must keep the upstream name: credits to the original team and the
     // names of the official companion components (browser extension, native messaging proxy).
+    // Source (English) texts that credit the original team or announce the fork: they must keep the upstream
+    // name whatever the translation says ("L'equipe de KeePassXC", "Fork non officiel de KeePassXC"...).
+    const QRegularExpression& protectedSourcePattern()
+    {
+        static const QRegularExpression re(QStringLiteral("KeePassXC [Tt]eam|Unofficial fork"));
+        return re;
+    }
+
     const QRegularExpression& brandPattern()
     {
         static const QRegularExpression re(QStringLiteral("Kee[Pp]assXC(?!-Browser|-Proxy| Team| team)"));
@@ -78,6 +86,10 @@ QString BrandTranslator::translate(const char* context, const char* sourceText, 
         result = source;
     }
 
+    // Credits and the fork notice keep the upstream name (decided on the English source text)
+    if (protectedSourcePattern().match(QString::fromUtf8(sourceText)).hasMatch()) {
+        return result;
+    }
     return rebrand(result);
 }
 

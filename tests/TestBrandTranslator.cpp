@@ -94,6 +94,38 @@ void TestBrandTranslator::testLowercaseIdentifiersNotRewritten()
     QCOMPARE(BrandTranslator::rebrand("See https://keepassxc.org/docs"), QString("See https://keepassxc.org/docs"));
 }
 
+void TestBrandTranslator::testCreditsAndForkNoticeAreProtectedInTranslations()
+{
+    // A translation may phrase the credit differently ("L'équipe de KeePassXC"): the English source decides
+    class Fr : public QTranslator
+    {
+    public:
+        QString translate(const char*, const char* source, const char*, int) const override
+        {
+            const QByteArray s(source);
+            if (s.startsWith("Special thanks")) {
+                return QStringLiteral("L'équipe de KeePassXC remercie debfx.");
+            }
+            if (s.startsWith("Unofficial fork")) {
+                return QStringLiteral("Fork non officiel de KeePassXC, sans affiliation avec le projet KeePassXC.");
+            }
+            return {};
+        }
+        bool isEmpty() const override
+        {
+            return false;
+        }
+    } fr;
+    BrandTranslator t;
+    t.addDelegate(&fr);
+    QCOMPARE(viaBrand(t, "Special thanks from the KeePassXC team go to debfx for creating the original KeePassX."),
+             QStringLiteral("L'équipe de KeePassXC remercie debfx."));
+    QCOMPARE(viaBrand(t, "Unofficial fork of KeePassXC, not affiliated with the KeePassXC project."),
+             QStringLiteral("Fork non officiel de KeePassXC, sans affiliation avec le projet KeePassXC."));
+    // an ordinary sentence is still rebranded
+    QCOMPARE(viaBrand(t, "About KeePassXC"), QStringLiteral("About KEEGO"));
+}
+
 void TestBrandTranslator::testNoBrandReturnsNull()
 {
     BrandTranslator t;
