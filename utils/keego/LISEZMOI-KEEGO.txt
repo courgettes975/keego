@@ -20,6 +20,12 @@ SECURITE
 - Le proxy de messagerie native du navigateur (keepassxc-proxy.exe) n'est pas inclus dans ce paquet.
   L'integration navigateur reste desactivee par defaut ; ne l'activez pas avant sa revue par le projet.
 - Verifiez les empreintes SHA-256 dans SHA256SUMS.txt.
+- Les binaires KEEGO sont signes (Authenticode) avec un certificat AUTO-SIGNE de developpement, et tous
+  les fichiers du paquet sont couverts par le catalogue signe KEEGO.cat. Windows (SmartScreen, Proprietes
+  du fichier) signalera l'editeur comme non approuve : c'est normal, ce n'est pas une autorite publique.
+  Verification : powershell -File verify-package.ps1 -Package . -ExpectedThumbprint <empreinte de VERSION.txt>
+  Comparez l'empreinte a celle publiee par le projet, par un autre canal que la cle USB elle-meme.
+  Le certificat n'est installe nulle part par KEEGO (aucun changement du magasin de certificats).
 
 CLE DE SECURITE FIDO2 (Feitian, YubiKey...) - Windows
 - Base de donnees > Securite de la base de donnees > Ajouter une protection supplementaire > Cle de securite FIDO2.

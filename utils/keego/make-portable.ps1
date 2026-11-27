@@ -10,7 +10,11 @@ param(
     [Parameter(Mandatory)] [string] $QtDir,
     [Parameter(Mandatory)] [string] $VcpkgBin,
     [Parameter(Mandatory)] [string] $OutDir,
-    [string] $Version = '2.8.0-keego0.1'
+    [string] $Version = '2.8.0-keego0.1',
+    # Empreinte (SHA-1) du certificat de signature de code du magasin CurrentUser\My ; vide = paquet non signe
+    [string] $SignThumbprint = '',
+    # Serveur d'horodatage RFC 3161 (ne recoit que l'empreinte de la signature) ; vide = pas d'horodatage
+    [string] $TimestampUrl = 'http://timestamp.digicert.com'
 )
 $ErrorActionPreference = 'Stop'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..')
@@ -45,10 +49,49 @@ New-Item -ItemType File -Force (Join-Path $pkg '.portable') | Out-Null
 foreach ($f in 'COPYING','LICENSE.GPL-2','LICENSE.GPL-3','LICENSE.LGPL-2.1','LICENSE.LGPL-3','LICENSE.BSD','LICENSE.MIT','LICENSE.CC0','LICENSE.OFL','LICENSE.NOKIA-LGPL-EXCEPTION') {
     Copy-Item (Join-Path $repo $f) $pkg }
 Copy-Item (Join-Path $PSScriptRoot 'LISEZMOI-KEEGO.txt') $pkg
-Set-Content (Join-Path $pkg 'VERSION.txt') "KEEGO $Version (base KeePassXC 2.8.0)`r`nCommit: $(git -C $repo rev-parse --short HEAD)"
+$versionText = "KEEGO $Version (base KeePassXC 2.8.0)`r`nCommit: $(git -C $repo rev-parse --short HEAD)"
+
+# Signature Authenticode des binaires qui ne sont pas deja signes (KEEGO.exe, keego-cli.exe, DLL vcpkg).
+# Les DLL de Qt (The Qt Company) et le runtime MSVC (Microsoft) gardent leur signature d'origine.
+if ($SignThumbprint) {
+    $cert = Get-Item "Cert:\CurrentUser\My\$SignThumbprint" -ErrorAction Stop
+    $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+    if (-not $signtool) { throw 'signtool.exe introuvable (SDK Windows).' }
+    $toSign = Get-ChildItem $pkg -Recurse -Include *.exe, *.dll -File |
+        Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -eq 'NotSigned' }
+    foreach ($f in $toSign) {
+        $common = @('sign', '/sha1', $SignThumbprint, '/fd', 'SHA256', '/d', 'KEEGO')
+        $ok = $false
+        if ($TimestampUrl) {
+            & $signtool.FullName @common '/tr' $TimestampUrl '/td' 'SHA256' $f.FullName *> $null
+            $ok = ($LASTEXITCODE -eq 0)
+            if (-not $ok) { Write-Warning "Horodatage impossible pour $($f.Name) : signature sans horodatage." }
+        }
+        if (-not $ok) {
+            & $signtool.FullName @common $f.FullName *> $null
+            if ($LASTEXITCODE -ne 0) { throw "Echec de signature : $($f.Name)" }
+        }
+    }
+    Export-Certificate -Cert $cert -FilePath (Join-Path $pkg 'KEEGO-signing.cer') -Type CERT | Out-Null
+    $versionText += "`r`nSignature : $($cert.Subject)`r`nEmpreinte du certificat (SHA-1) : $($cert.Thumbprint)`r`nFichiers signes par KEEGO : $($toSign.Count)"
+    Write-Host "Signes : $($toSign.Count) fichiers (certificat $($cert.Thumbprint))"
+}
+Set-Content (Join-Path $pkg 'VERSION.txt') $versionText
 
 # Empreintes SHA-256 de tous les fichiers
 Get-ChildItem $pkg -Recurse -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object {
     '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.FullName.Substring($pkg.Length + 1) } |
     Set-Content (Join-Path $pkg 'SHA256SUMS.txt')
+
+# Catalogue signe : couvre TOUS les fichiers du paquet (y compris DLL tierces, plugins Qt, traductions).
+# Un fichier ajoute, retire ou modifie fait echouer la verification (verify-package.ps1), meme si SHA256SUMS.txt
+# est recalcule par un attaquant, car le catalogue porte la signature de KEEGO.
+if ($SignThumbprint) {
+    $cat = Join-Path $pkg 'KEEGO.cat'
+    New-FileCatalog -Path $pkg -CatalogFilePath $cat -CatalogVersion 2.0 | Out-Null
+    & $signtool.FullName sign /sha1 $SignThumbprint /fd SHA256 /d 'KEEGO catalogue' $cat *> $null
+    if ($LASTEXITCODE -ne 0) { throw 'Echec de signature du catalogue.' }
+    if ($TimestampUrl) { & $signtool.FullName timestamp /tr $TimestampUrl /td SHA256 $cat *> $null }
+    Write-Host 'Catalogue signe : KEEGO.cat'
+}
 Write-Host "Paquet : $pkg"

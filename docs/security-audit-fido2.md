@@ -44,7 +44,7 @@ Gravité : Élevée / Moyenne / Faible / Info. « Corrigé » = correctif et tes
 
 ## 5. Chaîne de livraison (portable)
 - Binaire `KEEGO.exe` : ASLR (base dynamique, haute entropie), DEP, Control Flow Guard activés (vérifié avec `dumpbin /headers`).
-- **Exposition inhérente au portable** : les DLL de Qt et de Botan se trouvent dans le dossier de l'application et sont chargées depuis celui-ci. Quiconque peut écrire sur la clé USB peut les remplacer, comme `KEEGO.exe` lui-même. Seule `webauthn.dll` (DLL système) est durcie. Recommandation : ne pas laisser la clé sans surveillance, vérifier `SHA256SUMS.txt`, signer les binaires (non fait).
+- **Exposition inhérente au portable** : les DLL de Qt et de Botan se trouvent dans le dossier de l'application et sont chargées depuis celui-ci. Quiconque peut écrire sur la clé USB peut les remplacer, comme `KEEGO.exe` lui-même. Seule `webauthn.dll` (DLL système) est durcie. Recommandation : ne pas laisser la clé sans surveillance, vérifier `SHA256SUMS.txt`, signer les binaires (fait ensuite, auto-signé : voir `keego-code-signing.md`).
 - Pas de vérification de mise à jour ni de code réseau dans le code FIDO2 ; aucun journal, aucune trace de debug (vérifié par recherche).
 
 ## 6. Vérifications effectuées (preuves)
