@@ -20,6 +20,7 @@
 
 #include "ReportsPageHealthcheck.h"
 #include "ReportsPageCertificates.h"
+#include "ReportsPageDevSecrets.h"
 #ifdef KPXC_FEATURE_SSHAGENT
 #include "ReportsPageSshKeys.h"
 #endif
@@ -68,6 +69,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     , m_statPage(new ReportsPageStatistics())
     , m_duplicatesPage(new ReportsPageDuplicates())
     , m_certificatesPage(new ReportsPageCertificates())
+    , m_devSecretsPage(new ReportsPageDevSecrets())
 #ifdef KPXC_FEATURE_SSHAGENT
     , m_sshKeysPage(new ReportsPageSshKeys())
 #endif
@@ -84,6 +86,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     addPage(m_healthPage);
     addPage(m_duplicatesPage);
     addPage(m_certificatesPage);
+    addPage(m_devSecretsPage);
 #ifdef KPXC_FEATURE_SSHAGENT
     addPage(m_sshKeysPage);
 #endif

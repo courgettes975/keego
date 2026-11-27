@@ -26,6 +26,7 @@ set(core_SOURCES
         core/CustomData.cpp
         core/Database.cpp
         core/DatabaseStats.cpp
+        core/DevSecrets.cpp
         core/CertificateInfo.cpp
         core/CertificateVault.cpp
         core/DuplicateFinder.cpp
@@ -205,6 +206,8 @@ set(gui_SOURCES
         gui/reports/ReportsPageDuplicates.cpp
         gui/reports/ReportsWidgetCertificates.cpp
         gui/reports/ReportsPageCertificates.cpp
+        gui/reports/ReportsWidgetDevSecrets.cpp
+        gui/reports/ReportsPageDevSecrets.cpp
         gui/osutils/DeviceListener.cpp
         gui/osutils/OSUtilsBase.cpp
         gui/osutils/ScreenLockListener.cpp

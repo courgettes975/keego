@@ -7648,6 +7648,42 @@ Voulez-vous la remplacer ?</translation>
 <context>
     <name>QObject</name>
     <message>
+        <source>New developer secret</source>
+        <translation>Nouveau secret développeur</translation>
+    </message>
+    <message>
+        <source>Show the secret</source>
+        <translation>Afficher le secret</translation>
+    </message>
+    <message>
+        <source>Secret</source>
+        <translation>Secret</translation>
+    </message>
+    <message>
+        <source>Recognised: %1</source>
+        <translation>Reconnu : %1</translation>
+    </message>
+    <message>
+        <source>Service or host</source>
+        <translation>Service ou hôte</translation>
+    </message>
+    <message>
+        <source>User name or client ID</source>
+        <translation>Nom d’utilisateur ou identifiant client</translation>
+    </message>
+    <message>
+        <source>Scopes, environment or notes</source>
+        <translation>Portées, environnement ou notes</translation>
+    </message>
+    <message>
+        <source>Expires after</source>
+        <translation>Expire après</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> jours</translation>
+    </message>
+    <message>
         <source>Generate an SSH key</source>
         <translation>Générer une clé SSH</translation>
     </message>
@@ -11448,6 +11484,203 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>The private key will be written to a file WITHOUT encryption. Anyone who can read that file can use the key. Continue?</source>
         <translation>La clé privée sera écrite dans un fichier SANS chiffrement. Toute personne pouvant lire ce fichier pourra utiliser la clé. Continuer ?</translation>
+    </message>
+</context>
+<context>
+    <name>DevSecrets</name>
+    <message>
+        <source>API key</source>
+        <translation>Clé d’API</translation>
+    </message>
+    <message>
+        <source>Git token (GitHub, GitLab, PAT)</source>
+        <translation>Jeton Git (GitHub, GitLab, PAT)</translation>
+    </message>
+    <message>
+        <source>OAuth client secret</source>
+        <translation>Secret client OAuth</translation>
+    </message>
+    <message>
+        <source>Connection string</source>
+        <translation>Chaîne de connexion</translation>
+    </message>
+    <message>
+        <source>.env file</source>
+        <translation>Fichier .env</translation>
+    </message>
+    <message>
+        <source>GitHub personal access token (classic)</source>
+        <translation>Jeton d’accès personnel GitHub (classique)</translation>
+    </message>
+    <message>
+        <source>GitHub fine-grained personal access token</source>
+        <translation>Jeton d’accès personnel GitHub à granularité fine</translation>
+    </message>
+    <message>
+        <source>GitHub OAuth, user, server or refresh token</source>
+        <translation>Jeton GitHub OAuth, utilisateur, serveur ou de rafraîchissement</translation>
+    </message>
+    <message>
+        <source>GitLab personal access token</source>
+        <translation>Jeton d’accès personnel GitLab</translation>
+    </message>
+    <message>
+        <source>AWS access key ID (the secret key is separate)</source>
+        <translation>Identifiant de clé d’accès AWS (la clé secrète est distincte)</translation>
+    </message>
+    <message>
+        <source>Slack token</source>
+        <translation>Jeton Slack</translation>
+    </message>
+    <message>
+        <source>Google API key</source>
+        <translation>Clé d’API Google</translation>
+    </message>
+    <message>
+        <source>Stripe API key</source>
+        <translation>Clé d’API Stripe</translation>
+    </message>
+    <message>
+        <source>npm access token</source>
+        <translation>Jeton d’accès npm</translation>
+    </message>
+    <message>
+        <source>API key with an sk- prefix</source>
+        <translation>Clé d’API avec le préfixe sk-</translation>
+    </message>
+    <message>
+        <source>line %1: not a NAME=value line</source>
+        <translation>ligne %1 : ce n’est pas une ligne NOM=valeur</translation>
+    </message>
+    <message>
+        <source>line %1: unterminated quote</source>
+        <translation>ligne %1 : guillemet non fermé</translation>
+    </message>
+    <message>
+        <source>Developer secrets</source>
+        <translation>Secrets développeur</translation>
+    </message>
+    <message>
+        <source>No database.</source>
+        <translation>Aucune base de données.</translation>
+    </message>
+    <message>
+        <source>The secret is empty.</source>
+        <translation>Le secret est vide.</translation>
+    </message>
+    <message>
+        <source>The secret is too large.</source>
+        <translation>Le secret est trop volumineux.</translation>
+    </message>
+    <message>
+        <source>No NAME=value line found.</source>
+        <translation>Aucune ligne NOM=valeur trouvée.</translation>
+    </message>
+    <message>
+        <source>This is not a recognised connection string.</source>
+        <translation>Ce n’est pas une chaîne de connexion reconnue.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n variable(s)</source>
+        <translation><numerusform>%n variable</numerusform><numerusform>%n variables</numerusform><numerusform>%n variables</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>ReportsPageDevSecrets</name>
+    <message>
+        <source>Developer secrets</source>
+        <translation>Secrets développeur</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetDevSecrets</name>
+    <message>
+        <source>New…</source>
+        <translation>Nouveau…</translation>
+    </message>
+    <message>
+        <source>Import a .env file…</source>
+        <translation>Importer un fichier .env…</translation>
+    </message>
+    <message>
+        <source>Copy value</source>
+        <translation>Copier la valeur</translation>
+    </message>
+    <message>
+        <source>Copy as NAME=value</source>
+        <translation>Copier au format NOM=valeur</translation>
+    </message>
+    <message>
+        <source>Export as .env…</source>
+        <translation>Exporter en .env…</translation>
+    </message>
+    <message>
+        <source>API keys, Git tokens, OAuth secrets, connection strings and .env files are stored as entries of this database. Secrets are never shown in full here.</source>
+        <translation>Les clés d’API, jetons Git, secrets OAuth, chaînes de connexion et fichiers .env sont stockés comme des entrées de cette base. Les secrets n’y sont jamais affichés en entier.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Service</source>
+        <translation>Service</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Compte</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valeur</translation>
+    </message>
+    <message>
+        <source>Expires</source>
+        <translation>Expire le</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Jamais</translation>
+    </message>
+    <message>
+        <source>No developer secret in this database.</source>
+        <translation>Aucun secret développeur dans cette base de données.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n secret(s).</source>
+        <translation><numerusform>%n secret.</numerusform><numerusform>%n secrets.</numerusform><numerusform>%n secrets.</numerusform></translation>
+    </message>
+    <message>
+        <source>%1 expired.</source>
+        <translation>%1 expiré(s).</translation>
+    </message>
+    <message>
+        <source>New developer secret</source>
+        <translation>Nouveau secret développeur</translation>
+    </message>
+    <message>
+        <source>Import a .env file</source>
+        <translation>Importer un fichier .env</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n line(s) were not understood and kept as they are in the stored text.</source>
+        <translation><numerusform>%n ligne n’a pas été comprise et reste telle quelle dans le texte conservé.</numerusform><numerusform>%n lignes n’ont pas été comprises et restent telles quelles dans le texte conservé.</numerusform><numerusform>%n lignes n’ont pas été comprises et restent telles quelles dans le texte conservé.</numerusform></translation>
+    </message>
+    <message>
+        <source>Export as .env</source>
+        <translation>Exporter en .env</translation>
+    </message>
+    <message>
+        <source>The variables will be written to a file WITHOUT encryption. Anyone who can read that file can use the secrets. Continue?</source>
+        <translation>Les variables seront écrites dans un fichier SANS chiffrement. Toute personne pouvant lire ce fichier pourra utiliser les secrets. Continuer ?</translation>
+    </message>
+    <message>
+        <source>Cannot write the file.</source>
+        <translation>Impossible d’écrire le fichier.</translation>
     </message>
 </context>
 </TS>

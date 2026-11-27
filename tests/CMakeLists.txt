@@ -118,6 +118,12 @@ add_unit_test(NAME testduplicatefinder SOURCES TestDuplicateFinder.cpp
 add_unit_test(NAME testcertificatesreport SOURCES TestCertificatesReport.cpp
         LIBS ${TEST_LIBRARIES})
 
+add_unit_test(NAME testdevsecretsreport SOURCES TestDevSecretsReport.cpp
+        LIBS ${TEST_LIBRARIES})
+
+add_unit_test(NAME testdevsecrets SOURCES TestDevSecrets.cpp
+        LIBS ${TEST_LIBRARIES})
+
 add_unit_test(NAME testcertificatevault SOURCES TestCertificateVault.cpp
         LIBS ${TEST_LIBRARIES})
 
