@@ -28,6 +28,7 @@ set(core_SOURCES
         core/DatabaseStats.cpp
         core/DevSecrets.cpp
         core/SecurityDevices.cpp
+        core/HardwarePki.cpp
         core/CertificateInfo.cpp
         core/CertificateVault.cpp
         core/DuplicateFinder.cpp
@@ -387,7 +388,7 @@ target_link_libraries(keepassxc_core
         ${thirdparty_LIBRARIES})
 if(WIN32)
     # KEEGO: certificate vault reads PKCS#12 through the system crypto API
-    target_link_libraries(keepassxc_core crypt32.lib setupapi.lib hid.lib tbs.lib winscard.lib)
+    target_link_libraries(keepassxc_core crypt32.lib setupapi.lib hid.lib tbs.lib winscard.lib wintrust.lib)
 endif()
 
 # GUI Library Definition

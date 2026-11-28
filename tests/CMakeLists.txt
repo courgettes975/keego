@@ -124,6 +124,13 @@ add_unit_test(NAME testdevsecretsreport SOURCES TestDevSecretsReport.cpp
 add_unit_test(NAME testsecuritydevices SOURCES TestSecurityDevices.cpp
         LIBS ${TEST_LIBRARIES})
 
+# Minimal PKCS#11 module (no key, no PIN) used to test the module loader of the hardware PKI inventory
+add_library(keego_pkcs11_mock SHARED pkcs11mock/MockPkcs11.cpp)
+add_unit_test(NAME testhardwarepki SOURCES TestHardwarePki.cpp
+        LIBS ${TEST_LIBRARIES})
+add_dependencies(testhardwarepki keego_pkcs11_mock)
+target_compile_definitions(testhardwarepki PRIVATE KEEGO_MOCK_P11_PATH="$<TARGET_FILE:keego_pkcs11_mock>")
+
 add_unit_test(NAME testdevsecrets SOURCES TestDevSecrets.cpp
         LIBS ${TEST_LIBRARIES})
 
