@@ -44,6 +44,7 @@ private:
     bool createNativeMessageFile(BrowserShared::SupportedBrowsers browser);
 
     Q_DISABLE_COPY(NativeMessageInstaller);
+    friend class TestBrowser;
 };
 
 #endif // NATIVEMESSAGEINSTALLER_H

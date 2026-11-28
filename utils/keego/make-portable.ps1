@@ -26,10 +26,18 @@ $app  = Join-Path $pkg 'KEEGO-fichiers'
 if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
 New-Item -ItemType Directory -Force $app | Out-Null
 
-# Executables (le proxy navigateur n'est volontairement PAS inclus : integration navigateur desactivee)
+# Executables (le proxy de messagerie native du navigateur est inclus ; l'integration reste desactivee par defaut dans les reglages)
 Copy-Item (Join-Path $BuildDir 'src\KEEGO-launcher.exe') (Join-Path $pkg 'KEEGO.exe')   # lanceur : seul fichier a la racine avec le dossier
 Copy-Item (Join-Path $BuildDir 'src\KEEGO.exe') (Join-Path $app 'KEEGO-app.exe')
 Copy-Item (Join-Path $BuildDir 'src\cli\keepassxc-cli.exe') (Join-Path $app 'keego-cli.exe')
+Copy-Item (Join-Path $BuildDir 'src\proxy\keego-proxy.exe') (Join-Path $app 'keego-proxy.exe')   # proxy messagerie native (extension navigateur)
+
+# Extension navigateur KEEGO Browser (fork de KeePassXC-Browser, GPL-3) : a charger en mode developpeur dans Chrome/Edge/Brave
+$extSrc = Join-Path $repo 'browser-extension'
+$extDst = Join-Path $app 'extension-navigateur'
+Copy-Item (Join-Path $extSrc 'extension') $extDst -Recurse
+Copy-Item (Join-Path $extSrc 'LICENSE') (Join-Path $extDst 'LICENSE-GPL-3.txt')
+Copy-Item (Join-Path $extSrc 'UPSTREAM.md') (Join-Path $extDst 'ORIGINE.md')
 
 # Bibliotheques tierces (vcpkg) puis Qt
 foreach ($d in 'botan-3','minizip','qrencode','readline','z') { Copy-Item (Join-Path $VcpkgBin "$d.dll") $app }

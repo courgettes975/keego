@@ -23,6 +23,7 @@ Tout est optionnel et documenté ; le format de base reste du KDBX standard (les
 | Coffre développeur (clés d'API, jetons, chaînes de connexion, fichiers `.env`) | menu Spécial | `docs/keego-dev-vault.md` |
 | Centre de sécurité matériel (YubiKey, Feitian, TPM, Windows Hello) | menu Spécial | |
 | Gestion PKI : inventaire des certificats de cartes PIV et de jetons PKCS#11 (sans PIN), détails X.509, diagnostic, association à une entrée | menu Spécial | `docs/keego-hardware-pki.md` |
+| Extension navigateur Chrome/Edge/Brave (enregistrement des comptes sur confirmation, remplissage identifiant, mot de passe, TOTP, identité et adresse) | Outils > Paramètres > Intégration navigateur (désactivée par défaut) | `docs/keego-browser-extension.md` |
 | Signature Authenticode du paquet, catalogue signé, script de vérification | `utils/keego/` | `docs/keego-code-signing.md` |
 
 **Pas fait** : génération de clés et de demandes de certificat sur un jeton, utilisation d'un PIN, signature (la gestion PKI est un inventaire en lecture seule des certificats publics).

@@ -21,6 +21,7 @@ La boîte de fichier est celle de Windows : pour l'automatiser, le chemin se col
 - **Agent SSH réel** : le service `ssh-agent` de Windows est désactivé sur la machine de test et l'activer demande les droits administrateur et change un réglage système ; ni Pageant ni autre agent n'était disponible. La création, l'import et l'export des clés sont testés ; leur chargement dans un agent ne l'est pas.
 - **Boîtes d'export** (enregistrer la clé publique ou privée, exporter un `.env`, enregistrer un `.cer`) : le code est celui de l'import mais l'enregistrement par la boîte native n'a pas été essayé.
 - **Import PKCS#12 avec mot de passe, clé SSH avec phrase secrète, `.env` volumineux** par l'interface (couverts par les tests unitaires, pas par un essai d'interface).
+- **Extension navigateur** : chargement dans un vrai Chrome/Edge/Brave, association, remplissage et enregistrement sur de vrais sites (voir `docs/keego-browser-extension.md`) ; seul le protocole a été essayé de bout en bout par le proxy.
 - Chemins très longs (plus de 260 caractères) et clés USB formatées en autre chose que NTFS/exFAT.
 
 ## Remarque sur les essais d'interface

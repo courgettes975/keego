@@ -25,6 +25,8 @@ if(KPXC_FEATURE_BROWSER)
 
     add_executable(keepassxc-proxy ${proxy_SOURCES})
     target_link_libraries(keepassxc-proxy proxy_alloc Qt6::Core Qt6::Network)
+    # KEEGO : binaire distinct de celui de KeePassXC
+    set_target_properties(keepassxc-proxy PROPERTIES OUTPUT_NAME keego-proxy)
     install(TARGETS keepassxc-proxy
             BUNDLE DESTINATION . COMPONENT Runtime
             RUNTIME DESTINATION ${PROXY_INSTALL_DIR} COMPONENT Runtime)

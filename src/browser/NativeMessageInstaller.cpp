@@ -36,11 +36,10 @@ using namespace BrowserShared;
 
 namespace
 {
-    const QString HOST_NAME = QStringLiteral("org.keepassxc.keepassxc_browser");
-    const QStringList ALLOWED_EXTENSIONS = QStringList() << QStringLiteral("keepassxc-browser@keepassxc.org");
+    const QString HOST_NAME = QStringLiteral("org.keego.browser");
+    const QStringList ALLOWED_EXTENSIONS = QStringList() << QStringLiteral("keego-browser@keego.invalid");
     const QStringList ALLOWED_ORIGINS = QStringList()
-                                        << QStringLiteral("chrome-extension://pdffhmdngciaglkoonimfcmckehcpafo/")
-                                        << QStringLiteral("chrome-extension://oboonakemofpalcgghocfoadofidjkkk/");
+                                        << QStringLiteral("chrome-extension://lgehcbjlmhcnihgjjlpoidbjdnodcicb/");
 #if defined(Q_OS_MACOS)
     const QString TARGET_DIR_CHROME = QStringLiteral("/Library/Application Support/Google/Chrome/NativeMessagingHosts");
     const QString TARGET_DIR_CHROMIUM = QStringLiteral("/Library/Application Support/Chromium/NativeMessagingHosts");
@@ -53,16 +52,16 @@ namespace
     const QString TARGET_DIR_EDGE = QStringLiteral("/Library/Application Support/Microsoft Edge/NativeMessagingHosts");
 #elif defined(Q_OS_WIN)
     const QString TARGET_DIR_CHROME = QStringLiteral(
-        "HKEY_CURRENT_USER\\Software\\Google\\Chrome\\NativeMessagingHosts\\org.keepassxc.keepassxc_browser");
+        "HKEY_CURRENT_USER\\Software\\Google\\Chrome\\NativeMessagingHosts\\org.keego.browser");
     const QString TARGET_DIR_CHROMIUM =
-        QStringLiteral("HKEY_CURRENT_USER\\Software\\Chromium\\NativeMessagingHosts\\org.keepassxc.keepassxc_browser");
+        QStringLiteral("HKEY_CURRENT_USER\\Software\\Chromium\\NativeMessagingHosts\\org.keego.browser");
     const QString TARGET_DIR_FIREFOX =
-        QStringLiteral("HKEY_CURRENT_USER\\Software\\Mozilla\\NativeMessagingHosts\\org.keepassxc.keepassxc_browser");
+        QStringLiteral("HKEY_CURRENT_USER\\Software\\Mozilla\\NativeMessagingHosts\\org.keego.browser");
     const QString TARGET_DIR_VIVALDI = TARGET_DIR_CHROME;
     const QString TARGET_DIR_TOR_BROWSER = TARGET_DIR_FIREFOX;
     const QString TARGET_DIR_BRAVE = TARGET_DIR_CHROME;
     const QString TARGET_DIR_EDGE = QStringLiteral(
-        "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge\\NativeMessagingHosts\\org.keepassxc.keepassxc_browser");
+        "HKEY_CURRENT_USER\\Software\\Microsoft\\Edge\\NativeMessagingHosts\\org.keego.browser");
 #else
     const QString TARGET_DIR_CHROME = QStringLiteral("/google-chrome/NativeMessagingHosts");
     const QString TARGET_DIR_CHROMIUM = QStringLiteral("/chromium/NativeMessagingHosts");
@@ -308,7 +307,7 @@ QString NativeMessageInstaller::getInstalledProxyPath() const
 #elif defined(KEEPASSXC_DIST_SNAP)
     path = "/snap/bin/keepassxc.proxy";
 #else
-    path = QCoreApplication::applicationDirPath() + QStringLiteral("/keepassxc-proxy");
+    path = QCoreApplication::applicationDirPath() + QStringLiteral("/keego-proxy");
 #ifdef Q_OS_WIN
     path.append(QStringLiteral(".exe"));
 #endif // #ifdef Q_OS_WIN
@@ -328,7 +327,7 @@ QJsonObject NativeMessageInstaller::constructFile(SupportedBrowsers browser)
 {
     QJsonObject script;
     script["name"] = HOST_NAME;
-    script["description"] = QStringLiteral("KeePassXC integration with native messaging support");
+    script["description"] = QStringLiteral("KEEGO browser integration with native messaging support");
     script["path"] = getProxyPath();
     script["type"] = QStringLiteral("stdio");
 

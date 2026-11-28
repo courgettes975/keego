@@ -20,11 +20,14 @@
 #include "browser/BrowserHost.h"
 #include "browser/BrowserMessageBuilder.h"
 #include "browser/BrowserSettings.h"
+#include "browser/NativeMessageInstaller.h"
 #include "core/Group.h"
+#include "core/Totp.h"
 #include "core/Tools.h"
 #include "crypto/Crypto.h"
 #include "gui/UrlTools.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QTest>
 
@@ -1377,4 +1380,59 @@ void TestBrowser::testBrowserHostCoalescedMessaging()
     result = browserHost.parseSocketData(fragmented7, 0);
     QVERIFY(result.length() == 1);
     QCOMPARE(result.first(), secondOriginalMessage);
+}
+
+// KEEGO : ce que l'extension recoit pour une entree (identifiant, mot de passe, TOTP, champs d'adresse)
+void TestBrowser::testKeegoEntryPayload()
+{
+    const auto db = QSharedPointer<Database>::create();
+    auto* entry = new Entry();
+    entry->setGroup(db->rootGroup());
+    entry->setUuid(QUuid::createUuid());
+    entry->setTitle("Site de test");
+    entry->setUrl("https://compte.example.test/login");
+    entry->setUsername("alice@example.test");
+    entry->setPassword("Mot-de-passe-de-test");
+    entry->setTotp(Totp::createSettings("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 6, 30));
+    entry->attributes()->set("KPH: addr.given-name", "Alice");
+    entry->attributes()->set("KPH: addr.family-name", "Martin");
+    entry->attributes()->set("KPH: addr.postal-code", "75001");
+    entry->attributes()->set("Autre", "non transmis");
+
+    const auto json = m_browserService->prepareEntry(entry);
+    QCOMPARE(json["login"].toString(), QString("alice@example.test"));
+    QCOMPARE(json["password"].toString(), QString("Mot-de-passe-de-test"));
+    QVERIFY(json.contains("totp"));
+    QCOMPARE(json["totp"].toString().length(), 6);
+
+    // Seuls les attributs "KPH: " sont transmis
+    QJsonObject fields;
+    for (const auto& v : json["stringFields"].toArray()) {
+        const auto o = v.toObject();
+        for (const auto& k : o.keys()) {
+            fields[k] = o[k];
+        }
+    }
+    QCOMPARE(fields.size(), 3);
+    QCOMPARE(fields["KPH: addr.given-name"].toString(), QString("Alice"));
+    QCOMPARE(fields["KPH: addr.family-name"].toString(), QString("Martin"));
+    QCOMPARE(fields["KPH: addr.postal-code"].toString(), QString("75001"));
+    QVERIFY(!fields.contains("Autre"));
+}
+
+// KEEGO : le script de messagerie native n'autorise que l'extension KEEGO et son propre nom d'hote
+void TestBrowser::testKeegoNativeMessagingScript()
+{
+    NativeMessageInstaller installer;
+    const auto script = installer.constructFile(BrowserShared::SupportedBrowsers::CHROME);
+    QCOMPARE(script["name"].toString(), QString("org.keego.browser"));
+    QVERIFY(script["path"].toString().endsWith("keego-proxy.exe") || script["path"].toString().endsWith("keego-proxy"));
+
+    const auto origins = script["allowed_origins"].toArray();
+    QCOMPARE(origins.size(), 1);
+    QCOMPARE(origins[0].toString(), QString("chrome-extension://lgehcbjlmhcnihgjjlpoidbjdnodcicb/"));
+    QVERIFY(!script.contains("allowed_extensions"));
+
+    // Le tube de communication n'est plus celui de KeePassXC
+    QVERIFY(!BrowserShared::localServerPath().contains("keepassxc", Qt::CaseInsensitive));
 }

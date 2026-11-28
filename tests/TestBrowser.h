@@ -59,6 +59,8 @@ private slots:
     void testBrowserHostMessaging();
     void testBrowserHostFragmentedMessaging();
     void testBrowserHostCoalescedMessaging();
+    void testKeegoEntryPayload();
+    void testKeegoNativeMessagingScript();
 
 private:
     QList<Entry*> createEntries(QStringList& urls, Group* root, bool additionalUrl = false) const;

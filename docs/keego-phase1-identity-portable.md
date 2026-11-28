@@ -17,7 +17,7 @@ Statut : **compilé, testé automatiquement (avec réserve `testcli`), testé ma
 Script : `utils/keego/make-portable.ps1` (génère `D:\Claude\KEEGO\dist\KEEGO-Portable`, ~75 Mo, 90+ fichiers).
 Contenu : `KEEGO.exe`, `keego-cli.exe` (copie renommée de `keepassxc-cli.exe`), DLL Qt et vcpkg, runtime MSVC en déploiement local,
 `.portable`, licences (`COPYING`, `LICENSE.*`), `LISEZMOI-KEEGO.txt` (mention « fork non officiel »), `VERSION.txt`, `SHA256SUMS.txt`.
-Volontairement absent : `keepassxc-proxy.exe` (messagerie native du navigateur).
+`keego-proxy.exe` (messagerie native du navigateur) et le dossier `extension-navigateur\` sont inclus depuis l'ajout de l'extension KEEGO Browser (voir `docs/keego-browser-extension.md`) ; l'intégration reste désactivée par défaut.
 
 ## Vérifications effectuées
 - Build : `BUILD_OK` ; `KPXC_FEATURE_UPDATES:BOOL=OFF` confirmé dans le cache CMake.
@@ -31,7 +31,7 @@ Volontairement absent : `keepassxc-proxy.exe` (messagerie native du navigateur).
 - **Interface** : de nombreux textes affichent encore « KeePassXC » (menus, À propos, écran d'accueil, messages, traductions). Rebranding complet à planifier, avec conservation des crédits d'origine.
 - **Avertissement « version de développement »** affiché au démarrage (la base est un snapshot de `develop`, pas la 2.8.0 publiée). Envisager de repartir du tag `2.8.0` pour une version stable.
 - **Fichiers de config** nommés `keepassxc*.ini` (inchangé volontairement pour limiter les écarts avec l'amont).
-- **Navigateur** : l'intégration navigateur utilise des identifiants amont (ex. `org.keepassxc.KeePassXC.MainWindow`, extension officielle). Non adaptée ; proxy non fourni.
+- **Navigateur** : nom d'hôte natif, tube local et extension autorisée sont propres à KEEGO (voir `docs/keego-browser-extension.md`). L'extension officielle KeePassXC-Browser n'est plus acceptée.
 - Champs KDBX « Generator » (`KeePassXC`), User-Agent HIBP et libellé TOTP par défaut portent encore le nom amont.
 - Aucun test avec une vraie clé USB amovible ; les chemins de bases récentes sont probablement absolus (lettre de lecteur variable).
 - Non signé (Authenticode), pas d'installateur, pas d'icône KEEGO, Windows x64 seulement.
