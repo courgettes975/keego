@@ -43,7 +43,6 @@ L'intégration est **désactivée par défaut**. Aucun accès réseau : tout pas
 - **Chargement dans un vrai Chrome / Edge / Brave** : l'extension n'a pas été chargée dans un navigateur, ni l'association (boîte de nom côté KEEGO), ni un remplissage ou un enregistrement sur un vrai site. Le code d'interface de l'extension est celui de KeePassXC-Browser 1.10.4.1 (non modifié hors la liste de `UPSTREAM.md`).
 - Le remplissage d'adresse (`address.js`) n'est testé que sur des champs simulés, pas sur de vrais formulaires (frameworks, champs en iframe, listes déroulantes de pays).
 - Edge, Brave, Vivaldi : le même script de messagerie native est écrit pour eux, non essayé. Firefox : non pris en charge (pas d'identifiant d'extension Firefox).
-- Les icônes de l'extension sont encore celles de l'amont.
 
 ## Limites et risques
 
