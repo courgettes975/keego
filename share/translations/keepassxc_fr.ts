@@ -5870,6 +5870,14 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Hardware &amp;PKI…</source>
+        <translation>Gestion &amp;PKI…</translation>
+    </message>
+    <message>
+        <source>Certificates of smart cards and security keys (PIV, PKCS#11)</source>
+        <translation>Certificats des cartes à puce et clés de sécurité (PIV, PKCS#11)</translation>
+    </message>
+    <message>
         <source>License…</source>
         <translation>Licence…</translation>
     </message>
@@ -11930,6 +11938,509 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message numerus="yes">
         <source>%n key(s) found.</source>
         <translation><numerusform>%n clé trouvée.</numerusform><numerusform>%n clés trouvées.</numerusform><numerusform>%n clés trouvées.</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>HardwarePki</name>
+    <message>
+        <source>Hardware certificates</source>
+        <translation>Certificats matériels</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Certificat</translation>
+    </message>
+    <message>
+        <source>No database.</source>
+        <translation>Aucune base de données.</translation>
+    </message>
+    <message>
+        <source>No certificate to associate.</source>
+        <translation>Aucun certificat à associer.</translation>
+    </message>
+    <message>
+        <source>This entry is already associated with another certificate.</source>
+        <translation>Cette entrée est déjà associée à un autre certificat.</translation>
+    </message>
+    <message>
+        <source>This certificate is already associated with an entry.</source>
+        <translation>Ce certificat est déjà associé à une entrée.</translation>
+    </message>
+    <message>
+        <source>PIV authentication</source>
+        <translation>Authentification PIV</translation>
+    </message>
+    <message>
+        <source>Digital signature</source>
+        <translation>Signature numérique</translation>
+    </message>
+    <message>
+        <source>Key management</source>
+        <translation>Gestion de clés</translation>
+    </message>
+    <message>
+        <source>Card authentication</source>
+        <translation>Authentification de la carte</translation>
+    </message>
+    <message>
+        <source>Retired key management</source>
+        <translation>Gestion de clés (retirée)</translation>
+    </message>
+    <message>
+        <source>Not a PIV certificate object.</source>
+        <translation>Ce n’est pas un objet certificat PIV.</translation>
+    </message>
+    <message>
+        <source>The PIV certificate object is malformed.</source>
+        <translation>L’objet certificat PIV est mal formé.</translation>
+    </message>
+    <message>
+        <source>The PIV certificate object holds no certificate.</source>
+        <translation>L’objet certificat PIV ne contient aucun certificat.</translation>
+    </message>
+    <message>
+        <source>The compressed PIV certificate cannot be decompressed.</source>
+        <translation>Le certificat PIV compressé ne peut pas être décompressé.</translation>
+    </message>
+    <message>
+        <source>The data is not a single X.509 certificate.</source>
+        <translation>Les données ne sont pas un certificat X.509 unique.</translation>
+    </message>
+    <message>
+        <source>signed (Authenticode, valid on this computer)</source>
+        <translation>signé (Authenticode, valide sur cet ordinateur)</translation>
+    </message>
+    <message>
+        <source>no embedded signature</source>
+        <translation>aucune signature intégrée</translation>
+    </message>
+    <message>
+        <source>signature present but not trusted or damaged</source>
+        <translation>signature présente mais non approuvée ou endommagée</translation>
+    </message>
+    <message>
+        <source>not checked</source>
+        <translation>non vérifié</translation>
+    </message>
+    <message>
+        <source>No smart card reader found.</source>
+        <translation>Aucun lecteur de cartes à puce trouvé.</translation>
+    </message>
+    <message>
+        <source>The smart card service is not available.</source>
+        <translation>Le service de cartes à puce n’est pas disponible.</translation>
+    </message>
+    <message>
+        <source>The card is in exclusive use by another application.</source>
+        <translation>La carte est utilisée en exclusivité par une autre application.</translation>
+    </message>
+    <message>
+        <source>No card in this reader, or the card is not recognised.</source>
+        <translation>Aucune carte dans ce lecteur, ou carte non reconnue.</translation>
+    </message>
+    <message>
+        <source>The card cannot be opened (code 0x%1).</source>
+        <translation>La carte ne peut pas être ouverte (code 0x%1).</translation>
+    </message>
+    <message>
+        <source>No PIV application on this card.</source>
+        <translation>Aucune application PIV sur cette carte.</translation>
+    </message>
+    <message>
+        <source>%1: SELECT PIV answered %2.</source>
+        <translation>%1 : SELECT PIV a répondu %2.</translation>
+    </message>
+    <message>
+        <source>%1: slot %2: transmission failed.</source>
+        <translation>%1 : emplacement %2 : échec de la transmission.</translation>
+    </message>
+    <message>
+        <source>%1: slot %2 asks for a PIN: not read (KEEGO never sends a PIN).</source>
+        <translation>%1 : l’emplacement %2 demande un PIN : non lu (KEEGO n’envoie jamais de PIN).</translation>
+    </message>
+    <message>
+        <source>%1: slot %2 answered %3.</source>
+        <translation>%1 : l’emplacement %2 a répondu %3.</translation>
+    </message>
+    <message>
+        <source>%1: slot %2: %3</source>
+        <translation>%1 : emplacement %2 : %3</translation>
+    </message>
+    <message>
+        <source>PIV application present, but no readable certificate in the standard slots.</source>
+        <translation>Application PIV présente, mais aucun certificat lisible dans les emplacements standard.</translation>
+    </message>
+    <message>
+        <source>token initialised</source>
+        <translation>jeton initialisé</translation>
+    </message>
+    <message>
+        <source>token not initialised</source>
+        <translation>jeton non initialisé</translation>
+    </message>
+    <message>
+        <source>user PIN set</source>
+        <translation>PIN utilisateur défini</translation>
+    </message>
+    <message>
+        <source>user PIN not set</source>
+        <translation>PIN utilisateur non défini</translation>
+    </message>
+    <message>
+        <source>login required for private objects</source>
+        <translation>connexion requise pour les objets privés</translation>
+    </message>
+    <message>
+        <source>PIN entered on the device or reader</source>
+        <translation>PIN saisi sur l’appareil ou le lecteur</translation>
+    </message>
+    <message>
+        <source>PIN: few tries left</source>
+        <translation>PIN : peu d’essais restants</translation>
+    </message>
+    <message>
+        <source>PIN: LAST TRY</source>
+        <translation>PIN : DERNIER ESSAI</translation>
+    </message>
+    <message>
+        <source>PIN: LOCKED</source>
+        <translation>PIN : VERROUILLÉ</translation>
+    </message>
+    <message>
+        <source>write protected</source>
+        <translation>protégé en écriture</translation>
+    </message>
+    <message>
+        <source>The module file does not exist.</source>
+        <translation>Le fichier du module n’existe pas.</translation>
+    </message>
+    <message>
+        <source>The module cannot be loaded: %1</source>
+        <translation>Le module ne peut pas être chargé : %1</translation>
+    </message>
+    <message>
+        <source>This file is not a PKCS#11 module (no C_GetFunctionList).</source>
+        <translation>Ce fichier n’est pas un module PKCS#11 (pas de C_GetFunctionList).</translation>
+    </message>
+    <message>
+        <source>The module did not provide its function list.</source>
+        <translation>Le module n’a pas fourni sa liste de fonctions.</translation>
+    </message>
+    <message>
+        <source>The module does not implement the functions needed to read certificates.</source>
+        <translation>Le module n’implémente pas les fonctions nécessaires à la lecture des certificats.</translation>
+    </message>
+    <message>
+        <source>The module refused to initialise (error 0x%1).</source>
+        <translation>Le module a refusé de s’initialiser (erreur 0x%1).</translation>
+    </message>
+    <message>
+        <source>The list of slots cannot be read (error 0x%1).</source>
+        <translation>La liste des emplacements ne peut pas être lue (erreur 0x%1).</translation>
+    </message>
+    <message>
+        <source>slot %1</source>
+        <translation>emplacement %1</translation>
+    </message>
+    <message>
+        <source>The token information cannot be read (error 0x%1).</source>
+        <translation>Les informations du jeton ne peuvent pas être lues (erreur 0x%1).</translation>
+    </message>
+    <message>
+        <source>A session cannot be opened on this token (error 0x%1).</source>
+        <translation>Une session ne peut pas être ouverte sur ce jeton (erreur 0x%1).</translation>
+    </message>
+    <message>
+        <source>%1: a certificate object cannot be read (private or unavailable).</source>
+        <translation>%1 : un objet certificat ne peut pas être lu (privé ou indisponible).</translation>
+    </message>
+    <message>
+        <source>%1: a certificate object was ignored: %2</source>
+        <translation>%1 : un objet certificat a été ignoré : %2</translation>
+    </message>
+    <message>
+        <source>The search for certificates failed (error 0x%1).</source>
+        <translation>La recherche de certificats a échoué (erreur 0x%1).</translation>
+    </message>
+    <message>
+        <source>No public certificate. Objects protected by the PIN are not shown: KEEGO never asks for or sends a PIN.</source>
+        <translation>Aucun certificat public. Les objets protégés par le PIN ne sont pas affichés : KEEGO ne demande ni n’envoie jamais de PIN.</translation>
+    </message>
+    <message>
+        <source>Not supported on this system.</source>
+        <translation>Non pris en charge sur ce système.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n slot(s) with a token.</source>
+        <translation><numerusform>%n emplacement avec un jeton.</numerusform><numerusform>%n emplacements avec un jeton.</numerusform><numerusform>%n emplacements avec un jeton.</numerusform></translation>
+    </message>
+</context>
+<context>
+    <name>ReportsPagePki</name>
+    <message>
+        <source>Hardware PKI</source>
+        <translation>Gestion PKI</translation>
+    </message>
+</context>
+<context>
+    <name>ReportsWidgetPki</name>
+    <message>
+        <source>Expired</source>
+        <translation>Expiré</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Parcourir…</translation>
+    </message>
+    <message>
+        <source>Read PIV cards</source>
+        <translation>Lire les cartes PIV</translation>
+    </message>
+    <message>
+        <source>Read the PKCS#11 module</source>
+        <translation>Lire le module PKCS#11</translation>
+    </message>
+    <message>
+        <source>Associate with an entry…</source>
+        <translation>Associer à une entrée…</translation>
+    </message>
+    <message>
+        <source>Save the certificate (.cer)…</source>
+        <translation>Enregistrer le certificat (.cer)…</translation>
+    </message>
+    <message>
+        <source>Copy the diagnostic</source>
+        <translation>Copier le diagnostic</translation>
+    </message>
+    <message>
+        <source>Public certificates of your smart cards and security keys. KEEGO never asks for or sends a PIN, never uses a private key and never signs anything: only public data is read. Objects protected by the PIN are therefore not listed.</source>
+        <translation>Certificats publics de vos cartes à puce et clés de sécurité. KEEGO ne demande ni n’envoie jamais de PIN, n’utilise jamais de clé privée et ne signe rien : seules des données publiques sont lues. Les objets protégés par le PIN ne sont donc pas listés.</translation>
+    </message>
+    <message>
+        <source>PKCS#11 module:</source>
+        <translation>Module PKCS#11 :</translation>
+    </message>
+    <message>
+        <source>Path of a PKCS#11 module (.dll) of your token</source>
+        <translation>Chemin d’un module PKCS#11 (.dll) de votre jeton</translation>
+    </message>
+    <message>
+        <source>Token / certificate</source>
+        <translation>Jeton / certificat</translation>
+    </message>
+    <message>
+        <source>Issuer</source>
+        <translation>Émetteur</translation>
+    </message>
+    <message>
+        <source>Expires</source>
+        <translation>Expire</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>État</translation>
+    </message>
+    <message>
+        <source>Certificates already associated with entries of this database</source>
+        <translation>Certificats déjà associés à des entrées de cette base</translation>
+    </message>
+    <message>
+        <source>Entry</source>
+        <translation>Entrée</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>Jeton</translation>
+    </message>
+    <message>
+        <source>Click "Read PIV cards", or choose the PKCS#11 module of your token and click "Read the PKCS#11 module".</source>
+        <translation>Cliquez sur « Lire les cartes PIV », ou choisissez le module PKCS#11 de votre jeton et cliquez sur « Lire le module PKCS#11 ».</translation>
+    </message>
+    <message>
+        <source>PKCS#11 module</source>
+        <translation>Module PKCS#11</translation>
+    </message>
+    <message>
+        <source>Libraries (*.dll);;All files (*)</source>
+        <translation>Bibliothèques (*.dll);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>Choose a PKCS#11 module first.</source>
+        <translation>Choisissez d’abord un module PKCS#11.</translation>
+    </message>
+    <message>
+        <source>Load a PKCS#11 module</source>
+        <translation>Charger un module PKCS#11</translation>
+    </message>
+    <message>
+        <source>Reading a PKCS#11 module runs the code of this file inside KEEGO.
+
+Only load a module that comes from the maker of your token or from a project you trust (for example OpenSC).
+
+File: %1
+Signature: %2
+
+KEEGO only reads public certificates: it never asks for a PIN and never uses a private key. Load this module?</source>
+        <translation>La lecture d’un module PKCS#11 exécute le code de ce fichier dans KEEGO.
+
+Ne chargez qu’un module fourni par le fabricant de votre jeton ou par un projet de confiance (par exemple OpenSC).
+
+Fichier : %1
+Signature : %2
+
+KEEGO ne lit que des certificats publics : il ne demande jamais de PIN et n’utilise jamais de clé privée. Charger ce module ?</translation>
+    </message>
+    <message>
+        <source>PIV: %1</source>
+        <translation>PIV : %1</translation>
+    </message>
+    <message>
+        <source>PKCS#11: %1</source>
+        <translation>PKCS#11 : %1</translation>
+    </message>
+    <message>
+        <source>Subject</source>
+        <translation>Sujet</translation>
+    </message>
+    <message>
+        <source>Self-signed certificate.</source>
+        <translation>Certificat auto-signé.</translation>
+    </message>
+    <message>
+        <source>Serial number</source>
+        <translation>Numéro de série</translation>
+    </message>
+    <message>
+        <source>Validity</source>
+        <translation>Validité</translation>
+    </message>
+    <message>
+        <source>Where it is</source>
+        <translation>Où il se trouve</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Location</source>
+        <translation>Emplacement</translation>
+    </message>
+    <message>
+        <source>Maker / model</source>
+        <translation>Fabricant / modèle</translation>
+    </message>
+    <message>
+        <source>Token serial number</source>
+        <translation>Numéro de série du jeton</translation>
+    </message>
+    <message>
+        <source>PIV slot</source>
+        <translation>Emplacement PIV</translation>
+    </message>
+    <message>
+        <source>Object identifier</source>
+        <translation>Identifiant de l’objet</translation>
+    </message>
+    <message>
+        <source>Label</source>
+        <translation>Étiquette</translation>
+    </message>
+    <message>
+        <source>Token state</source>
+        <translation>État du jeton</translation>
+    </message>
+    <message>
+        <source>Certificate</source>
+        <translation>Certificat</translation>
+    </message>
+    <message>
+        <source>HARDWARE PKI</source>
+        <translation>PKI MATÉRIELLE</translation>
+    </message>
+    <message>
+        <source>PIV (smart cards through PC/SC)</source>
+        <translation>PIV (cartes à puce via PC/SC)</translation>
+    </message>
+    <message>
+        <source>PKCS#11 MODULE</source>
+        <translation>MODULE PKCS#11</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fichier</translation>
+    </message>
+    <message>
+        <source>Signature</source>
+        <translation>Signature</translation>
+    </message>
+    <message>
+        <source>Module</source>
+        <translation>Module</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Erreur</translation>
+    </message>
+    <message>
+        <source>LIMITS</source>
+        <translation>LIMITES</translation>
+    </message>
+    <message>
+        <source>Only public objects are read. A certificate protected by the PIN is not shown, and no private key is ever read or used. A signature state is a local, informative check, not a trust decision.</source>
+        <translation>Seuls les objets publics sont lus. Un certificat protégé par le PIN n’est pas affiché, et aucune clé privée n’est jamais lue ni utilisée. L’état de signature est une vérification locale, indicative, pas une décision de confiance.</translation>
+    </message>
+    <message>
+        <source>(new entry)</source>
+        <translation>(nouvelle entrée)</translation>
+    </message>
+    <message>
+        <source>Associate with an entry</source>
+        <translation>Associer à une entrée</translation>
+    </message>
+    <message>
+        <source>Entry to associate with this certificate. Only public data is stored (no PIN, no key):</source>
+        <translation>Entrée à associer à ce certificat. Seules des données publiques sont enregistrées (ni PIN, ni clé) :</translation>
+    </message>
+    <message>
+        <source>This entry is already associated with another certificate. Replace the association? The previous state stays in the history of the entry.</source>
+        <translation>Cette entrée est déjà associée à un autre certificat. Remplacer l’association ? L’état précédent reste dans l’historique de l’entrée.</translation>
+    </message>
+    <message>
+        <source>Certificate associated with the entry "%1".</source>
+        <translation>Certificat associé à l’entrée « %1 ».</translation>
+    </message>
+    <message>
+        <source>Save the certificate</source>
+        <translation>Enregistrer le certificat</translation>
+    </message>
+    <message>
+        <source>Certificate (*.cer);;All files (*)</source>
+        <translation>Certificat (*.cer);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>The file cannot be written.</source>
+        <translation>Le fichier ne peut pas être écrit.</translation>
+    </message>
+    <message>
+        <source>Public certificate saved: %1</source>
+        <translation>Certificat public enregistré : %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) left</source>
+        <translation><numerusform>%n jour restant</numerusform><numerusform>%n jours restants</numerusform><numerusform>%n jours restants</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>PIV: %n token(s) read.</source>
+        <translation><numerusform>PIV : %n jeton lu.</numerusform><numerusform>PIV : %n jetons lus.</numerusform><numerusform>PIV : %n jetons lus.</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>PKCS#11: %n token(s) read.</source>
+        <translation><numerusform>PKCS#11 : %n jeton lu.</numerusform><numerusform>PKCS#11 : %n jetons lus.</numerusform><numerusform>PKCS#11 : %n jetons lus.</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) found.</source>
+        <translation><numerusform>%n certificat trouvé.</numerusform><numerusform>%n certificats trouvés.</numerusform><numerusform>%n certificats trouvés.</numerusform></translation>
     </message>
 </context>
 </TS>

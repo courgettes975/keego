@@ -378,6 +378,7 @@
     <addaction name="actionKeegoDevSecrets"/>
     <addaction name="separator"/>
     <addaction name="actionKeegoDevices"/>
+    <addaction name="actionKeegoPki"/>
    </widget>
    <widget class="QMenu" name="menuView">
     <property name="title">
@@ -747,6 +748,17 @@
    </property>
    <property name="toolTip">
     <string>YubiKey, Feitian, TPM and Windows Hello of this computer</string>
+   </property>
+   <property name="menuRole">
+    <enum>QAction::NoRole</enum>
+   </property>
+  </action>
+  <action name="actionKeegoPki">
+   <property name="text">
+    <string>Hardware &amp;PKI…</string>
+   </property>
+   <property name="toolTip">
+    <string>Certificates of smart cards and security keys (PIV, PKCS#11)</string>
    </property>
    <property name="menuRole">
     <enum>QAction::NoRole</enum>

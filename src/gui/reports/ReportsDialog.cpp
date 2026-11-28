@@ -21,6 +21,7 @@
 #include "ReportsPageHealthcheck.h"
 #include "ReportsPageCertificates.h"
 #include "ReportsPageDevSecrets.h"
+#include "ReportsPagePki.h"
 #include "ReportsPageSecurityDevices.h"
 #ifdef KPXC_FEATURE_SSHAGENT
 #include "ReportsPageSshKeys.h"
@@ -80,6 +81,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     , m_certificatesPage(new ReportsPageCertificates())
     , m_devSecretsPage(new ReportsPageDevSecrets())
     , m_securityDevicesPage(new ReportsPageSecurityDevices())
+    , m_pkiPage(new ReportsPagePki())
 #ifdef KPXC_FEATURE_SSHAGENT
     , m_sshKeysPage(new ReportsPageSshKeys())
 #endif
@@ -98,6 +100,7 @@ ReportsDialog::ReportsDialog(QWidget* parent)
     addPage(m_certificatesPage);
     addPage(m_devSecretsPage);
     addPage(m_securityDevicesPage);
+    addPage(m_pkiPage);
 #ifdef KPXC_FEATURE_SSHAGENT
     addPage(m_sshKeysPage);
 #endif
@@ -167,6 +170,10 @@ void ReportsDialog::activateKeegoPage(int page)
     case KeegoSecurityDevices:
         target = m_securityDevicesPage.data();
         scanSlot = "scan()";
+        break;
+    case KeegoPki:
+        target = m_pkiPage.data();
+        scanSlot = "scan()"; // reads the PIV cards only; a PKCS#11 module is loaded only after the user's consent
         break;
 #ifdef KPXC_FEATURE_SSHAGENT
     case KeegoSshKeys:

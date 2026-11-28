@@ -344,12 +344,14 @@ MainWindow::MainWindow()
     m_ui->actionKeegoSshKeys->setIcon(icons()->icon("utilities-terminal"));
     m_ui->actionKeegoDevSecrets->setIcon(icons()->icon("password-generator"));
     m_ui->actionKeegoDevices->setIcon(icons()->icon("database-lock"));
+    m_ui->actionKeegoPki->setIcon(icons()->icon("database-change-key"));
     // KEEGO menu: the data of each action is the page opened in the reports dialog (ReportsDialog::KeegoPage)
     m_ui->actionFindDuplicates->setData(ReportsDialog::KeegoDuplicates);
     m_ui->actionKeegoCertificates->setData(ReportsDialog::KeegoCertificates);
     m_ui->actionKeegoSshKeys->setData(ReportsDialog::KeegoSshKeys);
     m_ui->actionKeegoDevSecrets->setData(ReportsDialog::KeegoDevSecrets);
     m_ui->actionKeegoDevices->setData(ReportsDialog::KeegoSecurityDevices);
+    m_ui->actionKeegoPki->setData(ReportsDialog::KeegoPki);
     m_ui->actionImportPasskey->setIcon(icons()->icon("document-import"));
     m_ui->actionLockDatabase->setIcon(icons()->icon("database-lock"));
     m_ui->actionLockDatabaseToolbar->setIcon(icons()->icon("database-lock"));
@@ -479,7 +481,8 @@ MainWindow::MainWindow()
                               m_ui->actionKeegoCertificates,
                               m_ui->actionKeegoSshKeys,
                               m_ui->actionKeegoDevSecrets,
-                              m_ui->actionKeegoDevices}) {
+                              m_ui->actionKeegoDevices,
+                              m_ui->actionKeegoPki}) {
         connect(keegoAction, SIGNAL(triggered()), m_ui->tabWidget, SLOT(showKeegoPage()));
     }
 #ifdef KPXC_FEATURE_BROWSER
@@ -1031,7 +1034,8 @@ void MainWindow::updateMenuActionState()
                               m_ui->actionKeegoCertificates,
                               m_ui->actionKeegoSshKeys,
                               m_ui->actionKeegoDevSecrets,
-                              m_ui->actionKeegoDevices}) {
+                              m_ui->actionKeegoDevices,
+                              m_ui->actionKeegoPki}) {
         keegoAction->setEnabled(inDatabase || inReports);
     }
     m_ui->menuRemoteSync->setEnabled(inDatabase || inDatabaseSettings);

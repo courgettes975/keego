@@ -212,6 +212,8 @@ set(gui_SOURCES
         gui/reports/ReportsPageDevSecrets.cpp
         gui/reports/ReportsWidgetSecurityDevices.cpp
         gui/reports/ReportsPageSecurityDevices.cpp
+        gui/reports/ReportsWidgetPki.cpp
+        gui/reports/ReportsPagePki.cpp
         gui/osutils/DeviceListener.cpp
         gui/osutils/OSUtilsBase.cpp
         gui/osutils/ScreenLockListener.cpp

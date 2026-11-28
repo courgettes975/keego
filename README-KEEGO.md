@@ -22,9 +22,10 @@ Tout est optionnel et documenté ; le format de base reste du KDBX standard (les
 | Gestionnaire de clés SSH (génération, import, export de la clé publique, expiration) | menu Spécial | `docs/keego-ssh-key-manager.md` |
 | Coffre développeur (clés d'API, jetons, chaînes de connexion, fichiers `.env`) | menu Spécial | `docs/keego-dev-vault.md` |
 | Centre de sécurité matériel (YubiKey, Feitian, TPM, Windows Hello) | menu Spécial | |
+| Gestion PKI : inventaire des certificats de cartes PIV et de jetons PKCS#11 (sans PIN), détails X.509, diagnostic, association à une entrée | menu Spécial | `docs/keego-hardware-pki.md` |
 | Signature Authenticode du paquet, catalogue signé, script de vérification | `utils/keego/` | `docs/keego-code-signing.md` |
 
-**Pas encore fait** : gestion PKI / PKCS#11 (inventaire des certificats d'un token, association à une entrée).
+**Pas fait** : génération de clés et de demandes de certificat sur un jeton, utilisation d'un PIN, signature (la gestion PKI est un inventaire en lecture seule des certificats publics).
 
 ## Principes
 
