@@ -31,6 +31,7 @@
 #include "keys/fido2/Fido2Keyring.h"
 #include "quickunlock/QuickUnlockInterface.h"
 
+#include <QApplication>
 #include <QLayout>
 #include <QPushButton>
 
@@ -174,9 +175,30 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
         }
     }
 
+    // KEEGO: "key alone" mode. The FIDO2 key replaces the password in the database key; the password only
+    // stays as a recovery way (it wraps the FIDO2 component, see Fido2PasswordWrap).
+    const auto fido2Page = m_fido2EditWidget->visiblePage();
+    const bool wantKeyOnly = (fido2Page == KeyComponentWidget::Page::Edit && m_fido2EditWidget->keyOnlyRequested())
+                             || (fido2Page != KeyComponentWidget::Page::AddNew && m_fido2EditWidget->existingKeyOnly());
+    const bool passwordEmpty = m_passwordEditWidget->visiblePage() == KeyComponentWidget::Page::AddNew
+                               || (m_passwordEditWidget->visiblePage() == KeyComponentWidget::Page::Edit
+                                   && m_passwordEditWidget->isEmpty());
+    // an existing "key alone" database keeps its recovery password unless a new one is typed
+    const bool keepRecoveryPassword = wantKeyOnly && passwordEmpty && m_fido2EditWidget->existingKeyOnly();
+    if (wantKeyOnly && passwordEmpty && !keepRecoveryPassword) {
+        MessageBox::critical(this,
+                             tr("Recovery password needed"),
+                             tr("To open the database with the key alone, first set a password above: it serves as "
+                                "recovery password if the key is lost or broken."),
+                             MessageBox::Ok,
+                             MessageBox::Ok);
+        return false;
+    }
+
     // Show warning if database password has not been set
-    if (m_passwordEditWidget->visiblePage() == KeyComponentWidget::Page::AddNew
-        || (m_passwordEditWidget->visiblePage() == KeyComponentWidget::Page::Edit && m_passwordEditWidget->isEmpty())) {
+    if (keepRecoveryPassword) {
+        // nothing to do: the recovery password stays as it is
+    } else if (passwordEmpty) {
 
         QScopedPointer<QMessageBox> msgBox(new QMessageBox(this));
         msgBox->setIcon(QMessageBox::Warning);
@@ -237,6 +259,61 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
         return false;
     }
 
+    // KEEGO: finish the "key alone" mode: the database key becomes the FIDO2 component only, and the password
+    // (new, or kept from the record) is stored as recovery wrap in the public record.
+    Fido2KeyData keyOnlyRecord;
+    if (wantKeyOnly) {
+        QSharedPointer<Key> fido2Key;
+        QSharedPointer<Key> recoveryPasswordKey;
+        bool incompatible = !newKey->challengeResponseKeys().isEmpty();
+        for (const auto& key : newKey->keys()) {
+            if (key->uuid() == Fido2ComponentKey::UUID) {
+                fido2Key = key;
+            } else if (key->uuid() == PasswordKey::UUID) {
+                recoveryPasswordKey = key;
+            } else {
+                incompatible = true;
+            }
+        }
+        if (incompatible) {
+            MessageBox::critical(this,
+                                 tr("Key alone mode not possible"),
+                                 tr("Opening the database with the FIDO2 key alone cannot be combined with a key "
+                                    "file or a YubiKey. Remove them first."),
+                                 MessageBox::Ok,
+                                 MessageBox::Ok);
+            return false;
+        }
+        if (!fido2Key) {
+            MessageBox::critical(this, tr("Failed to change database credentials"), tr("Unknown error"), MessageBox::Ok);
+            return false;
+        }
+
+        keyOnlyRecord = (fido2Page == KeyComponentWidget::Page::Edit) ? m_fido2EditWidget->pendingData()
+                                                                      : m_fido2EditWidget->existingData();
+        if (recoveryPasswordKey) {
+            // Argon2id stretch of the recovery password: takes a moment
+            Fido2PasswordWrap wrap;
+            QString wrapError;
+            QApplication::setOverrideCursor(Qt::WaitCursor);
+            const bool wrapped = Fido2Keyring::wrapForPassword(recoveryPasswordKey->rawKey(), fido2Key->rawKey(), wrap, &wrapError);
+            QApplication::restoreOverrideCursor();
+            if (!wrapped) {
+                MessageBox::critical(this, tr("Failed to change database credentials"), wrapError, MessageBox::Ok);
+                return false;
+            }
+            keyOnlyRecord.passwordWrap = wrap;
+            keyOnlyRecord.keyOnly = true;
+        } else if (!keyOnlyRecord.keyOnly) {
+            MessageBox::critical(this, tr("Failed to change database credentials"), tr("Unknown error"), MessageBox::Ok);
+            return false;
+        }
+
+        // the recovery password is not part of the database key any more
+        newKey = QSharedPointer<CompositeKey>::create();
+        newKey->addKey(fido2Key);
+    }
+
     if (newKey->keys().isEmpty() && newKey->challengeResponseKeys().isEmpty()) {
         MessageBox::critical(this,
                              tr("No encryption key added"),
@@ -249,7 +326,9 @@ bool DatabaseSettingsWidgetDatabaseKey::saveSettings()
     m_db->setKey(newKey, true, false, false);
 
     // KEEGO: keep the public FIDO2 record (credential ids and wrapped key component) in sync with the key
-    if (m_fido2EditWidget->visiblePage() == KeyComponentWidget::Page::Edit) {
+    if (wantKeyOnly) {
+        keyOnlyRecord.write(m_db->publicCustomData());
+    } else if (m_fido2EditWidget->visiblePage() == KeyComponentWidget::Page::Edit) {
         m_fido2EditWidget->pendingData().write(m_db->publicCustomData());
     } else if (m_fido2EditWidget->visiblePage() == KeyComponentWidget::Page::AddNew) {
         Fido2KeyData::remove(m_db->publicCustomData());

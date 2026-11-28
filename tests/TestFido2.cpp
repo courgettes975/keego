@@ -489,6 +489,247 @@ void TestFido2::testDatabaseRoundTripWithFido2Component()
     }
 }
 
+namespace
+{
+    // light Argon2 parameters so the tests stay fast (the minimum the format accepts)
+    bool quickWrap(const QByteArray& pw, const QByteArray& component, Fido2PasswordWrap& wrap, QString* error = nullptr)
+    {
+        return Fido2Keyring::wrapForPassword(pw, component, wrap, error, Fido2PasswordWrap::MinMemoryKiB, 1, 1);
+    }
+} // namespace
+
+void TestFido2::testPasswordWrapRoundTrip()
+{
+    const auto component = randomGen()->randomArray(32);
+    const auto pw = PasswordKey("recovery").rawKey();
+
+    Fido2PasswordWrap wrap;
+    QString error;
+    QVERIFY2(quickWrap(pw, component, wrap, &error), qPrintable(error));
+    QVERIFY(wrap.isValid());
+    QCOMPARE(wrap.salt.size(), 32);
+    QCOMPARE(wrap.wrapped.size(), 60);
+    QVERIFY(!wrap.wrapped.contains(component)); // not stored in clear
+
+    QByteArray out;
+    QVERIFY(Fido2Keyring::unlockWithPassword(pw, wrap, out));
+    QCOMPARE(out, component);
+
+    // two wraps of the same component are independent (fresh salt and nonce)
+    Fido2PasswordWrap other;
+    QVERIFY(quickWrap(pw, component, other));
+    QVERIFY(other.salt != wrap.salt);
+    QVERIFY(other.wrapped != wrap.wrapped);
+
+    // refuses a component that is not 32 bytes and a hash that is not 32 bytes
+    QVERIFY(!quickWrap(pw, QByteArray(16, 'x'), wrap));
+    QVERIFY(!quickWrap(QByteArray(5, 'x'), component, wrap));
+}
+
+void TestFido2::testPasswordWrapRejectsWrongPasswordAndTampering()
+{
+    const auto component = randomGen()->randomArray(32);
+    const auto pw = PasswordKey("recovery").rawKey();
+    Fido2PasswordWrap wrap;
+    QVERIFY(quickWrap(pw, component, wrap));
+
+    QByteArray out;
+    // wrong password
+    QVERIFY(!Fido2Keyring::unlockWithPassword(PasswordKey("Recovery").rawKey(), wrap, out));
+    QVERIFY(out.isEmpty());
+    QVERIFY(!Fido2Keyring::unlockWithPassword(PasswordKey("").rawKey(), wrap, out));
+
+    // any change of the stored bytes or of the stretch parameters is detected
+    auto tamper = wrap;
+    tamper.wrapped[20] = static_cast<char>(tamper.wrapped[20] ^ 1);
+    QVERIFY(!Fido2Keyring::unlockWithPassword(pw, tamper, out));
+    tamper = wrap;
+    tamper.salt[0] = static_cast<char>(tamper.salt[0] ^ 1);
+    QVERIFY(!Fido2Keyring::unlockWithPassword(pw, tamper, out));
+    tamper = wrap;
+    tamper.iterations = 2;
+    QVERIFY(!Fido2Keyring::unlockWithPassword(pw, tamper, out));
+    tamper = wrap;
+    tamper.parallelism = 2;
+    QVERIFY(!Fido2Keyring::unlockWithPassword(pw, tamper, out));
+    // invalid parameters never reach Argon2
+    tamper = wrap;
+    tamper.memoryKiB = Fido2PasswordWrap::MaxMemoryKiB + 1;
+    QVERIFY(!Fido2Keyring::unlockWithPassword(pw, tamper, out));
+
+    // the right password still works
+    QVERIFY(Fido2Keyring::unlockWithPassword(pw, wrap, out));
+    QCOMPARE(out, component);
+}
+
+void TestFido2::testPasswordWrapJson()
+{
+    FakeKey key;
+    Fido2KeyData data;
+    QByteArray component;
+    QVERIFY(Fido2Keyring::enrollFirst(key, QStringLiteral("a"), data, component, nullptr));
+    QVERIFY(!data.keyOnly);
+    QVERIFY(!data.toJson().contains("passwordWrap")); // password + key records are unchanged
+
+    const auto pw = PasswordKey("recovery").rawKey();
+    QVERIFY(quickWrap(pw, component, data.passwordWrap));
+    data.keyOnly = true;
+
+    const auto json = data.toJson();
+    QVERIFY(!json.contains(component.toBase64()));
+
+    Fido2KeyData parsed;
+    QString error;
+    QVERIFY2(Fido2KeyData::fromJson(json, parsed, &error), qPrintable(error));
+    QVERIFY(parsed.keyOnly);
+    QCOMPARE(parsed.passwordWrap.salt, data.passwordWrap.salt);
+    QCOMPARE(parsed.passwordWrap.wrapped, data.passwordWrap.wrapped);
+    QCOMPARE(parsed.passwordWrap.memoryKiB, data.passwordWrap.memoryKiB);
+    QCOMPARE(parsed.passwordWrap.iterations, data.passwordWrap.iterations);
+    QCOMPARE(parsed.passwordWrap.parallelism, data.passwordWrap.parallelism);
+
+    // both ways give the same component
+    QByteArray viaKey;
+    QByteArray viaPassword;
+    QVERIFY(Fido2Keyring::unlock(key, parsed, viaKey, nullptr));
+    QVERIFY(Fido2Keyring::unlockWithPassword(pw, parsed.passwordWrap, viaPassword));
+    QCOMPARE(viaKey, component);
+    QCOMPARE(viaPassword, component);
+
+    // a record written by an older reader (no field) is read as "password and key"
+    QVERIFY(!data.credentials.isEmpty());
+    Fido2KeyData legacy = data;
+    legacy.keyOnly = false;
+    QVERIFY(Fido2KeyData::fromJson(legacy.toJson(), parsed, &error));
+    QVERIFY(!parsed.keyOnly);
+}
+
+void TestFido2::testPasswordWrapJsonRejectsHostileParameters_data()
+{
+    QTest::addColumn<QString>("passwordWrap");
+
+    const auto salt = QString::fromLatin1(QByteArray(32, 's').toBase64());
+    const auto wrapped = QString::fromLatin1(QByteArray(60, 'w').toBase64());
+    const auto make = [&](const QString& memory, const QString& iterations, const QString& parallelism) {
+        return QStringLiteral(R"({"salt":"%1","memoryKiB":%2,"iterations":%3,"parallelism":%4,"wrapped":"%5"})")
+            .arg(salt, memory, iterations, parallelism, wrapped);
+    };
+
+    QTest::newRow("memory too large (denial of service)") << make("4000000", "4", "2");
+    QTest::newRow("memory huge") << make("4294967295", "4", "2");
+    QTest::newRow("memory too small") << make("1024", "4", "2");
+    QTest::newRow("memory negative") << make("-1", "4", "2");
+    QTest::newRow("iterations too many") << make("131072", "100000", "2");
+    QTest::newRow("iterations zero") << make("131072", "0", "2");
+    QTest::newRow("parallelism too many") << make("131072", "4", "999");
+    QTest::newRow("parallelism zero") << make("131072", "4", "0");
+    QTest::newRow("not an object") << QStringLiteral("7");
+    QTest::newRow("empty object") << QStringLiteral("{}");
+    QTest::newRow("memory not a number") << make("\"big\"", "4", "2");
+    QTest::newRow("short salt")
+        << QStringLiteral(R"({"salt":"AAAA","memoryKiB":131072,"iterations":4,"parallelism":2,"wrapped":"%1"})").arg(wrapped);
+    QTest::newRow("short wrapped")
+        << QStringLiteral(R"({"salt":"%1","memoryKiB":131072,"iterations":4,"parallelism":2,"wrapped":"AAAA"})").arg(salt);
+}
+
+void TestFido2::testPasswordWrapJsonRejectsHostileParameters()
+{
+    // A bad recovery wrap makes the whole record unusable rather than half trusted: the record is public and
+    // read before unlocking, so the Argon2 parameters it announces must stay bounded.
+    QFETCH(QString, passwordWrap);
+    const auto id = QString::fromLatin1(QByteArray(64, 'i').toBase64());
+    const auto salt = QString::fromLatin1(QByteArray(32, 's').toBase64());
+    const auto wrapped = QString::fromLatin1(QByteArray(60, 'w').toBase64());
+    const auto json = QStringLiteral(R"({"version":1,"rpId":"keego.local","credentials":[{"id":"%1","label":"x","salt":"%2","wrapped":"%3"}],"passwordWrap":%4})")
+                          .arg(id, salt, wrapped, passwordWrap)
+                          .toUtf8();
+    Fido2KeyData out;
+    QString error;
+    QVERIFY(!Fido2KeyData::fromJson(json, out, &error));
+    QVERIFY(!error.isEmpty());
+    QVERIFY(!out.keyOnly);
+    QVERIFY(!out.isEnrolled());
+}
+
+void TestFido2::testKeyOnlyDatabaseOpensWithKeyOrPassword()
+{
+    FakeKey key;
+    Fido2KeyData data;
+    QByteArray component;
+    QString error;
+    QVERIFY(Fido2Keyring::enrollFirst(key, QStringLiteral("a"), data, component, &error));
+    const auto pwKey = PasswordKey("recovery").rawKey();
+    QVERIFY(quickWrap(pwKey, component, data.passwordWrap, &error));
+    data.keyOnly = true;
+
+    TemporaryFile file;
+    const auto path = file.fileName();
+    {
+        // the database key is the FIDO2 component alone: no password component
+        Database db;
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+        QVERIFY(db.setKey(composite));
+        db.metadata()->setName("key alone db");
+        data.write(db.publicCustomData());
+        QVERIFY2(db.saveAs(path, Database::Atomic, QString(), &error), qPrintable(error));
+    }
+
+    // the record is readable before unlocking and says "key alone"
+    Fido2KeyData peeked;
+    {
+        Database peek;
+        peek.open(path, nullptr, &error);
+        QVERIFY2(Fido2KeyData::read(peek.publicCustomData(), peeked, &error), qPrintable(error));
+        QVERIFY(peeked.keyOnly);
+    }
+
+    // 1) with the key alone (no password at all)
+    {
+        QByteArray viaKey;
+        QVERIFY2(Fido2Keyring::unlock(key, peeked, viaKey, &error), qPrintable(error));
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<Fido2ComponentKey>::create(viaKey));
+        Database db;
+        QVERIFY2(db.open(path, composite, &error), qPrintable(error));
+        QCOMPARE(db.metadata()->name(), QStringLiteral("key alone db"));
+    }
+
+    // 2) with the recovery password alone (the key is not needed, it may be lost)
+    {
+        const int callsBefore = key.m_calls;
+        QByteArray viaPassword;
+        QVERIFY(Fido2Keyring::unlockWithPassword(PasswordKey("recovery").rawKey(), peeked.passwordWrap, viaPassword));
+        QCOMPARE(key.m_calls, callsBefore); // the hardware is not asked
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<Fido2ComponentKey>::create(viaPassword));
+        Database db;
+        QVERIFY2(db.open(path, composite, &error), qPrintable(error));
+        QCOMPARE(db.metadata()->name(), QStringLiteral("key alone db"));
+    }
+
+    // 3) the password alone as a composite password component does NOT open it (it is not part of the key)
+    {
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<PasswordKey>::create("recovery"));
+        Database db;
+        QVERIFY(!db.open(path, composite, &error));
+    }
+
+    // 4) a wrong recovery password gives nothing
+    {
+        QByteArray out;
+        QVERIFY(!Fido2Keyring::unlockWithPassword(PasswordKey("wrong").rawKey(), peeked.passwordWrap, out));
+    }
+
+    // 5) a different key (not enrolled) cannot open it either
+    {
+        FakeKey stranger;
+        QByteArray out;
+        QVERIFY(!Fido2Keyring::unlock(stranger, peeked, out, nullptr));
+    }
+}
+
 void TestFido2::testJsonLimits()
 {
     const auto id = QByteArray(64, 'i').toBase64();

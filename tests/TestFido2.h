@@ -47,6 +47,14 @@ private slots:
 
     void testDatabaseRoundTripWithFido2Component();
 
+    // key alone mode (password only as recovery)
+    void testPasswordWrapRoundTrip();
+    void testPasswordWrapRejectsWrongPasswordAndTampering();
+    void testPasswordWrapJson();
+    void testPasswordWrapJsonRejectsHostileParameters_data();
+    void testPasswordWrapJsonRejectsHostileParameters();
+    void testKeyOnlyDatabaseOpensWithKeyOrPassword();
+
     // security audit regressions
     void testJsonLimits();
     void testKdbx3ConversionKeepsFido2Openable();

@@ -1928,6 +1928,14 @@ Confirmez-vous ?</translation>
         <source>FIDO2 security keys are only supported on Windows in this version.</source>
         <translation>Les clés de sécurité FIDO2 ne sont prises en charge que sous Windows dans cette version.</translation>
     </message>
+    <message>
+        <source>This database opens with your FIDO2 security key instead of the password: leave the password empty, plug the key in and unlock; Windows will ask you to touch it or use its PIN or fingerprint. To use the recovery password instead, type it in the password field.</source>
+        <translation>Cette base s'ouvre avec votre clé de sécurité FIDO2 à la place du mot de passe : laissez le mot de passe vide, branchez la clé et déverrouillez ; Windows vous demandera de la toucher ou d'utiliser son code PIN ou son empreinte. Pour utiliser le mot de passe de secours, saisissez-le dans le champ du mot de passe.</translation>
+    </message>
+    <message>
+        <source>Incorrect recovery password.</source>
+        <translation>Mot de passe de secours incorrect.</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseSettingWidgetMetaData</name>
@@ -2156,6 +2164,22 @@ Voulez-vous poursuivre sans mot de passe ?</translation>
     <message>
         <source>The provided password does not meet the minimum quality requirement.</source>
         <translation>Le mot de passe indiqué ne répond pas aux exigences minimales.</translation>
+    </message>
+    <message>
+        <source>Recovery password needed</source>
+        <translation>Mot de passe de secours nécessaire</translation>
+    </message>
+    <message>
+        <source>To open the database with the key alone, first set a password above: it serves as recovery password if the key is lost or broken.</source>
+        <translation>Pour ouvrir la base avec la clé seule, définissez d'abord un mot de passe ci-dessus : il sert de mot de passe de secours si la clé est perdue ou en panne.</translation>
+    </message>
+    <message>
+        <source>Key alone mode not possible</source>
+        <translation>Mode clé seule impossible</translation>
+    </message>
+    <message>
+        <source>Opening the database with the FIDO2 key alone cannot be combined with a key file or a YubiKey. Remove them first.</source>
+        <translation>L'ouverture de la base avec la clé FIDO2 seule ne peut pas être combinée avec un fichier-clé ou une YubiKey. Retirez-les d'abord.</translation>
     </message>
 </context>
 <context>
@@ -11076,6 +11100,14 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <source>&lt;p&gt;Use a FIDO2 security key (Feitian, YubiKey…) as an additional factor.&lt;/p&gt;&lt;p&gt;KEEGO extension: only KEEGO can open the database.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Utilisez une clé de sécurité FIDO2 (Feitian, YubiKey…) comme facteur supplémentaire.&lt;/p&gt;&lt;p&gt;Extension KEEGO : seul KEEGO peut ouvrir la base.&lt;/p&gt;</translation>
     </message>
+    <message>
+        <source>Open with the key alone: the password set above becomes a recovery password</source>
+        <translation>Ouvrir avec la clé seule : le mot de passe défini ci-dessus devient un mot de passe de secours</translation>
+    </message>
+    <message>
+        <source>The database is then protected by the key and its PIN. The password only serves if the key is lost or broken. Not compatible with a key file or a YubiKey.</source>
+        <translation>La base est alors protégée par la clé et son code PIN. Le mot de passe ne sert que si la clé est perdue ou en panne. Incompatible avec un fichier-clé ou une YubiKey.</translation>
+    </message>
 </context>
 <context>
     <name>Fido2Keyring</name>
@@ -11138,6 +11170,18 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>No FIDO2 key matched this database.</source>
         <translation>Aucune clé FIDO2 ne correspond à cette base.</translation>
+    </message>
+    <message>
+        <source>The recovery password information of this database is damaged.</source>
+        <translation>Les informations du mot de passe de secours de cette base sont endommagées.</translation>
+    </message>
+    <message>
+        <source>The recovery password information of this database is not valid.</source>
+        <translation>Les informations du mot de passe de secours de cette base ne sont pas valides.</translation>
+    </message>
+    <message>
+        <source>The recovery password could not be processed.</source>
+        <translation>Le mot de passe de secours n'a pas pu être traité.</translation>
     </message>
 </context>
 <context>

@@ -24,6 +24,7 @@
 #include "KeyComponentWidget.h"
 #include "keys/fido2/Fido2Keyring.h"
 
+class QCheckBox;
 class QLabel;
 class QLineEdit;
 
@@ -55,6 +56,12 @@ public:
     /** Record to store in the database public custom data after a successful validate(). */
     Fido2KeyData pendingData() const;
 
+    /** The database as loaded (record, possibly in "key alone" mode). */
+    Fido2KeyData existingData() const;
+    bool existingKeyOnly() const;
+    /** First enrolment only: the user asked to open the database with the key alone (password = recovery). */
+    bool keyOnlyRequested() const;
+
     /** Overwrite the secret key material this widget keeps while the settings page is open. */
     void clearSecrets();
 
@@ -69,6 +76,7 @@ private:
     QPointer<QWidget> m_editWidget;
     QPointer<QLineEdit> m_labelEdit;
     QPointer<QLabel> m_infoLabel;
+    QPointer<QCheckBox> m_keyOnlyCheck;
 
     Fido2KeyData m_existing;
     QByteArray m_existingComponent;

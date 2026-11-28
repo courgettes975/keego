@@ -25,6 +25,7 @@
 
 #include <botan/cipher_mode.h>
 #include <botan/mem_ops.h>
+#include <botan/pwdhash.h>
 
 #include "config-keepassx.h"
 #include "crypto/Random.h"
@@ -88,7 +89,41 @@ namespace
         return encrypt ? Botan::Cipher_Dir::ENCRYPTION : Botan::Cipher_Dir::DECRYPTION;
 #endif
     }
+
+    // Key derived from the password hash for the "key alone" recovery wrap (see Fido2PasswordWrap)
+    bool passwordWrapKey(const QByteArray& passwordKey, const Fido2PasswordWrap& p, QByteArray& out)
+    {
+        out.clear();
+        if (passwordKey.size() != 32 || !p.isValid()) {
+            return false;
+        }
+        try {
+            QByteArray stretched(32, '\0');
+            // from_params for Argon2: i1 == memory in KiB, i2 == iterations, i3 == parallelism
+            auto hash = Botan::PasswordHashFamily::create_or_throw("Argon2id")
+                            ->from_params(p.memoryKiB, p.iterations, p.parallelism);
+            hash->derive_key(reinterpret_cast<uint8_t*>(stretched.data()),
+                             stretched.size(),
+                             passwordKey.constData(),
+                             passwordKey.size(),
+                             reinterpret_cast<const uint8_t*>(p.salt.constData()),
+                             p.salt.size());
+            out = Fido2Keyring::hkdfSha256(stretched, p.salt, QByteArray("KEEGO-FIDO2-v1 password wrap"));
+            wipe(stretched);
+            return true;
+        } catch (const std::exception&) {
+            out.clear();
+            return false;
+        }
+    }
 } // namespace
+
+bool Fido2PasswordWrap::isValid() const
+{
+    return salt.size() == Fido2KeyData::SaltSize && wrapped.size() == Fido2KeyData::WrappedSize
+           && memoryKiB >= MinMemoryKiB && memoryKiB <= MaxMemoryKiB && iterations >= 1
+           && iterations <= MaxIterations && parallelism >= 1 && parallelism <= MaxParallelism;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Fido2KeyData
@@ -133,6 +168,15 @@ QByteArray Fido2KeyData::toJson() const
     root.insert(QStringLiteral("version"), version);
     root.insert(QStringLiteral("rpId"), rpId);
     root.insert(QStringLiteral("credentials"), list);
+    if (keyOnly) {
+        QJsonObject pw;
+        pw.insert(QStringLiteral("salt"), QString::fromLatin1(passwordWrap.salt.toBase64()));
+        pw.insert(QStringLiteral("memoryKiB"), static_cast<double>(passwordWrap.memoryKiB));
+        pw.insert(QStringLiteral("iterations"), static_cast<double>(passwordWrap.iterations));
+        pw.insert(QStringLiteral("parallelism"), static_cast<double>(passwordWrap.parallelism));
+        pw.insert(QStringLiteral("wrapped"), QString::fromLatin1(passwordWrap.wrapped.toBase64()));
+        root.insert(QStringLiteral("passwordWrap"), pw);
+    }
     return QJsonDocument(root).toJson(QJsonDocument::Compact);
 }
 
@@ -202,6 +246,33 @@ bool Fido2KeyData::fromJson(const QByteArray& json, Fido2KeyData& out, QString* 
         }
         c.label = o.value(QStringLiteral("label")).toString().left(MaxLabelSize);
         parsed.credentials.append(c);
+    }
+
+    // optional "key alone" recovery wrap: when present it must be fully valid (never half trusted)
+    const auto pwValue = root.value(QStringLiteral("passwordWrap"));
+    if (!pwValue.isUndefined()) {
+        const auto pw = pwValue.toObject();
+        Fido2PasswordWrap wrap;
+        const auto memory = pw.value(QStringLiteral("memoryKiB"));
+        const auto iterations = pw.value(QStringLiteral("iterations"));
+        const auto parallelism = pw.value(QStringLiteral("parallelism"));
+        if (!pwValue.isObject() || !decodeBase64(pw.value(QStringLiteral("salt")), wrap.salt)
+            || !decodeBase64(pw.value(QStringLiteral("wrapped")), wrap.wrapped) || !memory.isDouble()
+            || !iterations.isDouble() || !parallelism.isDouble() || memory.toDouble() < 0
+            || memory.toDouble() > 4294967295.0 || iterations.toDouble() < 0 || iterations.toDouble() > 4294967295.0
+            || parallelism.toDouble() < 0 || parallelism.toDouble() > 4294967295.0) {
+            setError(error, tr("The recovery password information of this database is damaged."));
+            return false;
+        }
+        wrap.memoryKiB = static_cast<quint32>(memory.toDouble());
+        wrap.iterations = static_cast<quint32>(iterations.toDouble());
+        wrap.parallelism = static_cast<quint32>(parallelism.toDouble());
+        if (!wrap.isValid()) {
+            setError(error, tr("The recovery password information of this database is not valid."));
+            return false;
+        }
+        parsed.passwordWrap = wrap;
+        parsed.keyOnly = true;
     }
 
     out = parsed;
@@ -317,6 +388,94 @@ bool Fido2Keyring::unwrap(const QByteArray& secret,
 
         Botan::secure_vector<uint8_t> buffer(body.begin(), body.end());
         cipher->finish(buffer); // throws when the authentication tag does not match
+        if (buffer.size() != ComponentSize) {
+            return false;
+        }
+        component = QByteArray(reinterpret_cast<const char*>(buffer.data()), static_cast<int>(buffer.size()));
+        return true;
+    } catch (const std::exception&) {
+        component.clear();
+        return false;
+    }
+}
+
+bool Fido2Keyring::wrapForPassword(const QByteArray& passwordKey,
+                                   const QByteArray& component,
+                                   Fido2PasswordWrap& out,
+                                   QString* error,
+                                   quint32 memoryKiB,
+                                   quint32 iterations,
+                                   quint32 parallelism)
+{
+    Fido2PasswordWrap p;
+    p.salt = randomGen()->randomArray(Fido2KeyData::SaltSize);
+    p.wrapped = QByteArray(Fido2KeyData::WrappedSize, '\0'); // placeholder so isValid() checks the parameters
+    p.memoryKiB = memoryKiB;
+    p.iterations = iterations;
+    p.parallelism = parallelism;
+    if (component.size() != ComponentSize || !p.isValid()) {
+        setError(error, tr("Invalid FIDO2 key material."));
+        return false;
+    }
+
+    QByteArray key;
+    if (!passwordWrapKey(passwordKey, p, key)) {
+        setError(error, tr("The recovery password could not be processed."));
+        return false;
+    }
+    struct Scrub
+    {
+        QByteArray& b;
+        ~Scrub()
+        {
+            wipe(b);
+        }
+    } scrub{key};
+
+    try {
+        const auto nonce = randomGen()->randomArray(NonceSize);
+        auto cipher = Botan::Cipher_Mode::create_or_throw("AES-256/GCM", direction(true));
+        cipher->set_key(reinterpret_cast<const uint8_t*>(key.constData()), key.size());
+        cipher->start(reinterpret_cast<const uint8_t*>(nonce.constData()), nonce.size());
+        Botan::secure_vector<uint8_t> buffer(component.begin(), component.end());
+        cipher->finish(buffer);
+        p.wrapped = nonce + QByteArray(reinterpret_cast<const char*>(buffer.data()), static_cast<int>(buffer.size()));
+    } catch (const std::exception& e) {
+        setError(error, QString::fromUtf8(e.what()));
+        return false;
+    }
+    if (!p.isValid()) {
+        setError(error, tr("Invalid FIDO2 key material."));
+        return false;
+    }
+    out = p;
+    return true;
+}
+
+bool Fido2Keyring::unlockWithPassword(const QByteArray& passwordKey, const Fido2PasswordWrap& wrap, QByteArray& component)
+{
+    component.clear();
+    QByteArray key;
+    if (!passwordWrapKey(passwordKey, wrap, key)) {
+        return false;
+    }
+    struct Scrub
+    {
+        QByteArray& b;
+        ~Scrub()
+        {
+            wipe(b);
+        }
+    } scrub{key};
+
+    try {
+        const auto nonce = wrap.wrapped.left(NonceSize);
+        const auto body = wrap.wrapped.mid(NonceSize);
+        auto cipher = Botan::Cipher_Mode::create_or_throw("AES-256/GCM", direction(false));
+        cipher->set_key(reinterpret_cast<const uint8_t*>(key.constData()), key.size());
+        cipher->start(reinterpret_cast<const uint8_t*>(nonce.constData()), nonce.size());
+        Botan::secure_vector<uint8_t> buffer(body.begin(), body.end());
+        cipher->finish(buffer); // throws when the password is wrong (authentication tag mismatch)
         if (buffer.size() != ComponentSize) {
             return false;
         }

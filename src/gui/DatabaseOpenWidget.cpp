@@ -292,7 +292,13 @@ void DatabaseOpenWidget::load(const QString& filename)
 
     toggleQuickUnlockScreen();
 
-    if (m_fido2Required) {
+    if (m_fido2Required && m_fido2Data.keyOnly) {
+        m_ui->messageWidget->showMessage(tr("This database opens with your FIDO2 security key instead of the "
+                                            "password: leave the password empty, plug the key in and unlock; "
+                                            "Windows will ask you to touch it or use its PIN or fingerprint. "
+                                            "To use the recovery password instead, type it in the password field."),
+                                         MessageWidget::Information);
+    } else if (m_fido2Required) {
         m_ui->messageWidget->showMessage(tr("This database also requires your FIDO2 security key. "
                                             "Plug it in; Windows will ask you to touch it or use its PIN or fingerprint "
                                             "when you unlock."),
@@ -513,20 +519,42 @@ QSharedPointer<CompositeKey> DatabaseOpenWidget::buildDatabaseKey()
         QByteArray component;
         QString fidoError;
         bool fidoOk = false;
-#ifdef Q_OS_WIN
-        Fido2WindowsBackend backend(window() ? static_cast<quintptr>(window()->winId()) : 0);
-        if (backend.isAvailable(&fidoError)) {
-            const auto fidoData = m_fido2Data;
-            // blocking hardware interaction: run it off the UI thread
+
+        // "Key alone" mode: the database key is the FIDO2 component only. Either the key opens it (password
+        // field empty), or the database password opens it as a recovery way (password field filled).
+        const bool keyOnly = m_fido2Data.keyOnly;
+        const bool recoveryPassword = keyOnly && !m_ui->editPassword->text().isEmpty();
+        if (recoveryPassword) {
+            const auto passwordKey = PasswordKey(m_ui->editPassword->text()).rawKey();
+            const auto wrap = m_fido2Data.passwordWrap;
+            // Argon2 takes a moment: keep the interface responsive
             fidoOk = AsyncTask::runAndWaitForFuture(
-                [&]() { return Fido2Keyring::unlock(backend, fidoData, component, &fidoError); });
-        }
+                [&]() { return Fido2Keyring::unlockWithPassword(passwordKey, wrap, component); });
+            if (!fidoOk) {
+                m_ui->messageWidget->showMessage(tr("Incorrect recovery password."), MessageWidget::Error);
+                return {};
+            }
+        } else {
+#ifdef Q_OS_WIN
+            Fido2WindowsBackend backend(window() ? static_cast<quintptr>(window()->winId()) : 0);
+            if (backend.isAvailable(&fidoError)) {
+                const auto fidoData = m_fido2Data;
+                // blocking hardware interaction: run it off the UI thread
+                fidoOk = AsyncTask::runAndWaitForFuture(
+                    [&]() { return Fido2Keyring::unlock(backend, fidoData, component, &fidoError); });
+            }
 #else
-        fidoError = tr("FIDO2 security keys are only supported on Windows in this version.");
+            fidoError = tr("FIDO2 security keys are only supported on Windows in this version.");
 #endif
-        if (!fidoOk) {
-            m_ui->messageWidget->showMessage(tr("FIDO2 key: %1").arg(fidoError), MessageWidget::Error);
-            return {};
+            if (!fidoOk) {
+                m_ui->messageWidget->showMessage(tr("FIDO2 key: %1").arg(fidoError), MessageWidget::Error);
+                return {};
+            }
+        }
+
+        if (keyOnly) {
+            // nothing but K: drop any password, key file or challenge-response that was entered
+            databaseKey = QSharedPointer<CompositeKey>::create();
         }
         databaseKey->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
         component.fill('\0');

@@ -19,6 +19,7 @@
 
 #include "ui_KeyComponentWidget.h"
 
+#include <QCheckBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QVBoxLayout>
@@ -50,6 +51,21 @@ void Fido2EditWidget::setExisting(const Fido2KeyData& data, const QByteArray& co
 Fido2KeyData Fido2EditWidget::pendingData() const
 {
     return m_pending;
+}
+
+Fido2KeyData Fido2EditWidget::existingData() const
+{
+    return m_existing;
+}
+
+bool Fido2EditWidget::existingKeyOnly() const
+{
+    return m_existing.isEnrolled() && m_existing.keyOnly;
+}
+
+bool Fido2EditWidget::keyOnlyRequested() const
+{
+    return m_keyOnlyCheck && m_keyOnlyCheck->isChecked() && !m_existing.isEnrolled();
 }
 
 void Fido2EditWidget::clearSecrets()
@@ -167,6 +183,13 @@ QWidget* Fido2EditWidget::componentEditWidget()
     m_labelEdit->setMaxLength(64);
     m_labelEdit->setPlaceholderText(tr("e.g. Feitian, office"));
     layout->addWidget(m_labelEdit);
+
+    // Key alone mode (first enrolment only): the key replaces the password, which becomes a recovery way
+    m_keyOnlyCheck = new QCheckBox(tr("Open with the key alone: the password set above becomes a recovery password"),
+                                   m_editWidget);
+    m_keyOnlyCheck->setToolTip(tr("The database is then protected by the key and its PIN. The password only serves "
+                                  "if the key is lost or broken. Not compatible with a key file or a YubiKey."));
+    layout->addWidget(m_keyOnlyCheck);
     return m_editWidget;
 }
 
@@ -188,6 +211,8 @@ void Fido2EditWidget::initComponentEditWidget(QWidget* widget)
                   "the database can no longer be opened. A database protected this way cannot be opened with standard KeePass clients.</p>");
     }
     m_infoLabel->setText(text);
+    m_keyOnlyCheck->setVisible(!m_existing.isEnrolled());
+    m_keyOnlyCheck->setChecked(false);
     m_labelEdit->setFocus();
 }
 

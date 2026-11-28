@@ -54,6 +54,38 @@ struct Fido2Credential
     QByteArray wrapped; // 60 bytes: nonce || ciphertext || tag
 };
 
+/**
+ * "Key alone" mode (optional field "passwordWrap" of the record, KEEGO extension).
+ *
+ * The composite key of the database is then the FIDO2 component K only (no password component). So that the
+ * database password stays usable as a recovery way, K is also wrapped under the password:
+ *
+ *   pw       = SHA-256(password)                                  (what PasswordKey::rawKey() returns)
+ *   stretched = Argon2id(pw, salt, memoryKiB, iterations, parallelism)  (32 bytes)
+ *   wrapKey  = HKDF-SHA256(stretched, salt, "KEEGO-FIDO2-v1 password wrap")
+ *   wrapped  = nonce(12) || AES-256-GCM(wrapKey, nonce, K) || tag(16)
+ *
+ * The record is public (read before unlocking), so the Argon2 parameters are bounded when read.
+ */
+struct Fido2PasswordWrap
+{
+    static constexpr quint32 MinMemoryKiB = 8 * 1024;
+    static constexpr quint32 MaxMemoryKiB = 1024 * 1024; // 1 GiB: a hostile file cannot exhaust memory
+    static constexpr quint32 MaxIterations = 100;
+    static constexpr quint32 MaxParallelism = 16;
+    static constexpr quint32 DefaultMemoryKiB = 128 * 1024;
+    static constexpr quint32 DefaultIterations = 4;
+    static constexpr quint32 DefaultParallelism = 2;
+
+    QByteArray salt; // 32 bytes, random
+    quint32 memoryKiB = DefaultMemoryKiB;
+    quint32 iterations = DefaultIterations;
+    quint32 parallelism = DefaultParallelism;
+    QByteArray wrapped; // 60 bytes: nonce || ciphertext || tag
+
+    bool isValid() const;
+};
+
 struct Fido2KeyData
 {
     static constexpr int FormatVersion = 1;
@@ -68,6 +100,8 @@ struct Fido2KeyData
     int version = FormatVersion;
     QString rpId = defaultRpId();
     QList<Fido2Credential> credentials;
+    bool keyOnly = false; // true when passwordWrap is present: the database opens with the key alone
+    Fido2PasswordWrap passwordWrap;
 
     bool isEnrolled() const;
     bool removeCredential(int index);
@@ -96,6 +130,17 @@ namespace Fido2Keyring
                 const QByteArray& credentialId,
                 const QByteArray& wrapped,
                 QByteArray& component);
+
+    // Key alone mode: wrap / unwrap the component under the database password (see Fido2PasswordWrap).
+    // `passwordKey` is PasswordKey::rawKey() (32 bytes). Parameters are bounded (see Fido2PasswordWrap).
+    bool wrapForPassword(const QByteArray& passwordKey,
+                         const QByteArray& component,
+                         Fido2PasswordWrap& out,
+                         QString* error,
+                         quint32 memoryKiB = Fido2PasswordWrap::DefaultMemoryKiB,
+                         quint32 iterations = Fido2PasswordWrap::DefaultIterations,
+                         quint32 parallelism = Fido2PasswordWrap::DefaultParallelism);
+    bool unlockWithPassword(const QByteArray& passwordKey, const Fido2PasswordWrap& wrap, QByteArray& component);
 
     // Enrol the first authenticator of a database: creates a fresh random component.
     bool enrollFirst(Fido2Backend& backend, const QString& label, Fido2KeyData& data, QByteArray& component, QString* error);

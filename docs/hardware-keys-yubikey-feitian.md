@@ -90,6 +90,30 @@ N'importe quelle clé enrôlée retrouve le même `K`. `K` n'est jamais stocké 
 - Aucun audit de sécurité indépendant. Les signatures d'attestation/assertion ne sont pas vérifiées (seul `hmac-secret` est utilisé).
 - Si la clé est perdue sans clé de secours, la base est irrécupérable (par conception, aucune porte dérobée).
 
+## 7 bis. Mode « clé seule » (la clé remplace le mot de passe, le mot de passe sert de secours)
+
+**Statut : code écrit, compilé, testé par des tests unitaires (clé simulée). Pas encore essayé avec la vraie clé Feitian ni par l'interface.**
+
+Usage : Sécurité de la base de données > « Ajouter une clé FIDO2 » > cocher « Ouvrir avec la clé seule : le mot de passe défini ci-dessus devient un mot de passe de secours ». Un mot de passe doit être défini dans la même page (il devient le secours). La case n'existe qu'au premier enrôlement.
+
+À l'ouverture : champ du mot de passe **vide** + « Déverrouiller » = la clé (Windows demande le PIN ou le toucher). Mot de passe de secours saisi = ouverture sans la clé.
+
+Conception (extension facultative, KDBX4) :
+- La clé composite de la base devient **le seul composant FIDO2 K** (plus de composant mot de passe). La clé et son PIN protègent donc seuls la base.
+- Pour que le mot de passe serve de secours, K est aussi enveloppé sous le mot de passe : `SHA-256(mot de passe)` → Argon2id (128 Mio, 4 itérations, 2 voies, sel aléatoire de 32 octets) → HKDF-SHA256 (`"KEEGO-FIDO2-v1 password wrap"`) → AES-256-GCM. Le résultat est stocké dans le champ facultatif `passwordWrap` du JSON `KEEGO_FIDO2` (même version de format 1 : un lecteur plus ancien ignore le champ et ouvre alors avec la clé seule).
+- Le champ est lu **avant** le déverrouillage, depuis un en-tête non authentifié : ses paramètres sont bornés (mémoire 8 Mio à 1 Gio, 1 à 100 itérations, 1 à 16 voies, tailles exactes). Un champ invalide rend tout l'enregistrement inutilisable plutôt que partiellement cru.
+- Une clé de secours (« Clé de secours… ») s'ajoute comme avant ; changer le mot de passe de secours : ajouter un mot de passe dans la même page puis OK (il remplace l'enveloppe).
+- Refusé avec un fichier-clé ou une YubiKey (la clé composite doit être K seul).
+
+Sécurité à connaître :
+- La base n'est plus qu'aussi forte que **le PIN de la clé** (la vérification d'utilisateur est exigée) ou, par la voie de secours, que **le mot de passe de secours** : la voie de secours devient la porte la plus faible. Choisissez un mot de passe long. Le coût Argon2 limite le test massif hors ligne d'un fichier volé, il ne remplace pas un bon mot de passe.
+- Une clé sans PIN défini refusera la vérification d'utilisateur exigée : définissez d'abord un PIN sur la clé.
+- Perte de la clé : ouvrir par le mot de passe de secours, puis enrôler une autre clé. Perte de la clé **et** oubli du mot de passe : base irrécupérable (aucune porte dérobée).
+
+Vérifié (tests unitaires `testfido2`, 50 cas dont 18 nouveaux) : aller-retour de l'enveloppe, mauvais mot de passe, modification de chaque octet et de chaque paramètre, JSON (aller-retour, compatibilité avec un enregistrement sans le champ, 13 jeux de paramètres hostiles refusés), base enregistrée avec K seul ouvrable par la clé simulée **et** par le mot de passe de secours (sans solliciter la clé), non ouvrable par le seul mot de passe comme composant, ni par une autre clé.
+
+Non vérifié : essai avec la vraie clé Feitian ; écrans (case à cocher, messages) en réel ; ouverture en pratique avec PIN ; retour du mode « clé seule » au mode « mot de passe + clé » (non prévu : retirer FIDO2 puis le rajouter) ; durée réelle d'Argon2 sur d'autres machines.
+
 ## 8. Pour continuer
 1. Idéalement une **seconde clé physique** (Feitian ou YubiKey) pour tester deux clés différentes ensemble et la YubiKey existante.
 2. Choisir la suite : audit de sécurité du schéma, backend Linux/macOS, ou prise en charge de la ligne de commande.
