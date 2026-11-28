@@ -54,6 +54,7 @@ private slots:
     void testPasswordWrapJsonRejectsHostileParameters_data();
     void testPasswordWrapJsonRejectsHostileParameters();
     void testKeyOnlyDatabaseOpensWithKeyOrPassword();
+    void testKeyOnlyWithoutRecoveryPassword();
 
     // security audit regressions
     void testJsonLimits();

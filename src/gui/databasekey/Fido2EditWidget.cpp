@@ -63,11 +63,6 @@ bool Fido2EditWidget::existingKeyOnly() const
     return m_existing.isEnrolled() && m_existing.keyOnly;
 }
 
-bool Fido2EditWidget::keyOnlyRequested() const
-{
-    return m_keyOnlyCheck && m_keyOnlyCheck->isChecked() && !m_existing.isEnrolled();
-}
-
 void Fido2EditWidget::clearSecrets()
 {
     for (auto* secret : {&m_existingComponent, &m_pendingComponent}) {
@@ -183,13 +178,6 @@ QWidget* Fido2EditWidget::componentEditWidget()
     m_labelEdit->setMaxLength(64);
     m_labelEdit->setPlaceholderText(tr("e.g. Feitian, office"));
     layout->addWidget(m_labelEdit);
-
-    // Key alone mode (first enrolment only): the key replaces the password, which becomes a recovery way
-    m_keyOnlyCheck = new QCheckBox(tr("Open with the key alone: the password set above becomes a recovery password"),
-                                   m_editWidget);
-    m_keyOnlyCheck->setToolTip(tr("The database is then protected by the key and its PIN. The password only serves "
-                                  "if the key is lost or broken. Not compatible with a key file or a YubiKey."));
-    layout->addWidget(m_keyOnlyCheck);
     return m_editWidget;
 }
 
@@ -211,8 +199,6 @@ void Fido2EditWidget::initComponentEditWidget(QWidget* widget)
                   "the database can no longer be opened. A database protected this way cannot be opened with standard KeePass clients.</p>");
     }
     m_infoLabel->setText(text);
-    m_keyOnlyCheck->setVisible(!m_existing.isEnrolled());
-    m_keyOnlyCheck->setChecked(false);
     m_labelEdit->setFocus();
 }
 
@@ -220,14 +206,14 @@ void Fido2EditWidget::initComponent()
 {
     // These need to be set in total for each credential type for translation purposes
     m_ui->groupBox->setTitle(tr("FIDO2 security key"));
-    m_ui->addButton->setText(tr("Add FIDO2 key"));
+    m_ui->addButton->setText(tr("Use a security key"));
     // short texts on purpose: the page is as wide as its widest state (keep it narrow for small windows)
     m_ui->changeButton->setText(tr("Backup key…"));
-    m_ui->removeButton->setText(tr("Remove FIDO2"));
+    m_ui->removeButton->setText(tr("Disable security key"));
     m_ui->changeOrRemoveLabel->setText(tr("FIDO2 key set"));
 
     // keep this text short: a long description widens the whole settings page (it scrolls sideways)
     m_ui->componentDescription->setText(
-        tr("<p>Use a FIDO2 security key (Feitian, YubiKey…) as an additional factor.</p>"
+        tr("<p>Open the database with a FIDO2 security key (Feitian K49, YubiKey…).</p>"
            "<p>KEEGO extension: only KEEGO can open the database.</p>"));
 }

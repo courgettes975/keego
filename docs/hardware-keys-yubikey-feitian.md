@@ -92,15 +92,17 @@ N'importe quelle clé enrôlée retrouve le même `K`. `K` n'est jamais stocké 
 
 ## 7 bis. Mode « clé seule » (la clé remplace le mot de passe, le mot de passe sert de secours)
 
-**Statut : code écrit, compilé, testé par des tests unitaires (clé simulée). Pas encore essayé avec la vraie clé Feitian ni par l'interface.**
+**Statut : code écrit, compilé, testé par des tests unitaires (clé simulée). Pas encore essayé avec la vraie clé Feitian ni par l'interface (l'essai d'interface automatisé a été bloqué par le défaut connu du déverrouillage, voir `docs/keego-manual-checks.md`).**
 
-Usage : Sécurité de la base de données > « Ajouter une clé FIDO2 » > cocher « Ouvrir avec la clé seule : le mot de passe défini ci-dessus devient un mot de passe de secours ». Un mot de passe doit être défini dans la même page (il devient le secours). La case n'existe qu'au premier enrôlement.
-
-À l'ouverture : champ du mot de passe **vide** + « Déverrouiller » = la clé (Windows demande le PIN ou le toucher). Mot de passe de secours saisi = ouverture sans la clé.
+Usage : Base de données > Sécurité de la base de données. La section « Clé de sécurité FIDO2 » est visible directement (plus cachée sous « Ajouter une protection supplémentaire »), avec :
+- **« Utiliser une clé de sécurité »** : enrôle la clé (Feitian K49, YubiKey 5 : toute clé FIDO2 avec l'extension hmac-secret ; la YubiKey n'a pas été essayée) ; **« Clé de secours… »** en ajoute une autre ; **« Désactiver la clé de sécurité »** retire la protection et ré-chiffre la base.
+- **Case « Ouvrir la base avec la clé de sécurité seule (sans mot de passe à saisir) »**, cochable à l'enrôlement et réversible plus tard (la décocher ramène au mode mot de passe + clé, un mot de passe est alors demandé). Si un mot de passe est défini dans la même page, il devient le mot de passe de secours. Si aucun n'est défini, KEEGO demande une confirmation explicite : la clé est alors la seule porte (prévoir une clé de secours).
 
 Conception (extension facultative, KDBX4) :
 - La clé composite de la base devient **le seul composant FIDO2 K** (plus de composant mot de passe). La clé et son PIN protègent donc seuls la base.
 - Pour que le mot de passe serve de secours, K est aussi enveloppé sous le mot de passe : `SHA-256(mot de passe)` → Argon2id (128 Mio, 4 itérations, 2 voies, sel aléatoire de 32 octets) → HKDF-SHA256 (`"KEEGO-FIDO2-v1 password wrap"`) → AES-256-GCM. Le résultat est stocké dans le champ facultatif `passwordWrap` du JSON `KEEGO_FIDO2` (même version de format 1 : un lecteur plus ancien ignore le champ et ouvre alors avec la clé seule).
+- Le JSON porte aussi `"keyOnly": true` (clé seule), avec ou sans `passwordWrap` : sans lui, la base n'a **aucun** mot de passe de secours.
+- Le JSON porte aussi `"keyOnly": true` (clé seule), avec ou sans `passwordWrap` : sans lui, la base n'a **aucun** mot de passe de secours.
 - Le champ est lu **avant** le déverrouillage, depuis un en-tête non authentifié : ses paramètres sont bornés (mémoire 8 Mio à 1 Gio, 1 à 100 itérations, 1 à 16 voies, tailles exactes). Un champ invalide rend tout l'enregistrement inutilisable plutôt que partiellement cru.
 - Une clé de secours (« Clé de secours… ») s'ajoute comme avant ; changer le mot de passe de secours : ajouter un mot de passe dans la même page puis OK (il remplace l'enveloppe).
 - Refusé avec un fichier-clé ou une YubiKey (la clé composite doit être K seul).

@@ -31,6 +31,7 @@ class PasswordEditWidget;
 class KeyFileEditWidget;
 class YubiKeyEditWidget;
 class Fido2EditWidget;
+class QCheckBox;
 class QPushButton;
 
 class DatabaseSettingsWidgetDatabaseKey : public DatabaseSettingsWidget
@@ -74,6 +75,7 @@ private:
     const QPointer<KeyFileEditWidget> m_keyFileEditWidget;
     const QPointer<YubiKeyEditWidget> m_yubiKeyEditWidget;
     const QPointer<Fido2EditWidget> m_fido2EditWidget; // KEEGO: FIDO2 security key (Feitian, YubiKey...)
+    const QPointer<QCheckBox> m_keyOnlyCheck; // KEEGO: the key alone opens the database
 };
 
 #endif // KEEPASSXC_DATABASESETTINGSWIDGETDATABASEKEY_H

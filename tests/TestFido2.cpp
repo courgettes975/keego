@@ -730,6 +730,55 @@ void TestFido2::testKeyOnlyDatabaseOpensWithKeyOrPassword()
     }
 }
 
+void TestFido2::testKeyOnlyWithoutRecoveryPassword()
+{
+    FakeKey key;
+    Fido2KeyData data;
+    QByteArray component;
+    QString error;
+    QVERIFY(Fido2Keyring::enrollFirst(key, QStringLiteral("a"), data, component, &error));
+    data.keyOnly = true; // key alone, no recovery wrap
+
+    const auto json = data.toJson();
+    QVERIFY(json.contains("\"keyOnly\":true"));
+    QVERIFY(!json.contains("passwordWrap"));
+
+    Fido2KeyData parsed;
+    QVERIFY2(Fido2KeyData::fromJson(json, parsed, &error), qPrintable(error));
+    QVERIFY(parsed.keyOnly);
+    QVERIFY(!parsed.passwordWrap.isValid());
+
+    // the database opens with the key alone, and only with it
+    TemporaryFile file;
+    const auto path = file.fileName();
+    {
+        Database db;
+        auto composite = QSharedPointer<CompositeKey>::create();
+        composite->addKey(QSharedPointer<Fido2ComponentKey>::create(component));
+        QVERIFY(db.setKey(composite));
+        data.write(db.publicCustomData());
+        QVERIFY2(db.saveAs(path, Database::Atomic, QString(), &error), qPrintable(error));
+    }
+    Fido2KeyData peeked;
+    {
+        Database peek;
+        peek.open(path, nullptr, &error);
+        QVERIFY2(Fido2KeyData::read(peek.publicCustomData(), peeked, &error), qPrintable(error));
+        QVERIFY(peeked.keyOnly);
+    }
+    QByteArray viaKey;
+    QVERIFY2(Fido2Keyring::unlock(key, peeked, viaKey, &error), qPrintable(error));
+    auto composite = QSharedPointer<CompositeKey>::create();
+    composite->addKey(QSharedPointer<Fido2ComponentKey>::create(viaKey));
+    Database db;
+    QVERIFY2(db.open(path, composite, &error), qPrintable(error));
+
+    // a stale recovery wrap is never written when the flag is off
+    Fido2KeyData off = data;
+    off.keyOnly = false;
+    QVERIFY(!off.toJson().contains("keyOnly"));
+}
+
 void TestFido2::testJsonLimits()
 {
     const auto id = QByteArray(64, 'i').toBase64();

@@ -292,7 +292,12 @@ void DatabaseOpenWidget::load(const QString& filename)
 
     toggleQuickUnlockScreen();
 
-    if (m_fido2Required && m_fido2Data.keyOnly) {
+    if (m_fido2Required && m_fido2Data.keyOnly && !m_fido2Data.passwordWrap.isValid()) {
+        m_ui->messageWidget->showMessage(tr("This database opens with your FIDO2 security key only: leave the "
+                                            "password empty, plug the key in and unlock; Windows will ask you to "
+                                            "touch it or use its PIN or fingerprint."),
+                                         MessageWidget::Information);
+    } else if (m_fido2Required && m_fido2Data.keyOnly) {
         m_ui->messageWidget->showMessage(tr("This database opens with your FIDO2 security key instead of the "
                                             "password: leave the password empty, plug the key in and unlock; "
                                             "Windows will ask you to touch it or use its PIN or fingerprint. "
@@ -523,7 +528,14 @@ QSharedPointer<CompositeKey> DatabaseOpenWidget::buildDatabaseKey()
         // "Key alone" mode: the database key is the FIDO2 component only. Either the key opens it (password
         // field empty), or the database password opens it as a recovery way (password field filled).
         const bool keyOnly = m_fido2Data.keyOnly;
-        const bool recoveryPassword = keyOnly && !m_ui->editPassword->text().isEmpty();
+        const bool hasRecovery = m_fido2Data.passwordWrap.isValid();
+        if (keyOnly && !hasRecovery && !m_ui->editPassword->text().isEmpty()) {
+            m_ui->messageWidget->showMessage(tr("This database has no recovery password: leave the password empty "
+                                                "and use the security key."),
+                                             MessageWidget::Error);
+            return {};
+        }
+        const bool recoveryPassword = keyOnly && hasRecovery && !m_ui->editPassword->text().isEmpty();
         if (recoveryPassword) {
             const auto passwordKey = PasswordKey(m_ui->editPassword->text()).rawKey();
             const auto wrap = m_fido2Data.passwordWrap;

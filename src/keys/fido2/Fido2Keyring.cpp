@@ -169,6 +169,9 @@ QByteArray Fido2KeyData::toJson() const
     root.insert(QStringLiteral("rpId"), rpId);
     root.insert(QStringLiteral("credentials"), list);
     if (keyOnly) {
+        root.insert(QStringLiteral("keyOnly"), true); // composite key = the FIDO2 component alone
+    }
+    if (keyOnly && passwordWrap.isValid()) {
         QJsonObject pw;
         pw.insert(QStringLiteral("salt"), QString::fromLatin1(passwordWrap.salt.toBase64()));
         pw.insert(QStringLiteral("memoryKiB"), static_cast<double>(passwordWrap.memoryKiB));
@@ -247,6 +250,9 @@ bool Fido2KeyData::fromJson(const QByteArray& json, Fido2KeyData& out, QString* 
         c.label = o.value(QStringLiteral("label")).toString().left(MaxLabelSize);
         parsed.credentials.append(c);
     }
+
+    // "key alone" without recovery password: the flag alone (a recovery wrap implies it as well)
+    parsed.keyOnly = root.value(QStringLiteral("keyOnly")).toBool(false);
 
     // optional "key alone" recovery wrap: when present it must be fully valid (never half trusted)
     const auto pwValue = root.value(QStringLiteral("passwordWrap"));

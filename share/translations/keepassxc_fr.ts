@@ -1936,6 +1936,14 @@ Confirmez-vous ?</translation>
         <source>Incorrect recovery password.</source>
         <translation>Mot de passe de secours incorrect.</translation>
     </message>
+    <message>
+        <source>This database has no recovery password: leave the password empty and use the security key.</source>
+        <translation>Cette base n'a pas de mot de passe de secours : laissez le mot de passe vide et utilisez la clé de sécurité.</translation>
+    </message>
+    <message>
+        <source>This database opens with your FIDO2 security key only: leave the password empty, plug the key in and unlock; Windows will ask you to touch it or use its PIN or fingerprint.</source>
+        <translation>Cette base s'ouvre avec votre clé de sécurité FIDO2 seule : laissez le mot de passe vide, branchez la clé et déverrouillez ; Windows vous demandera de la toucher ou d'utiliser son code PIN ou son empreinte.</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseSettingWidgetMetaData</name>
@@ -2180,6 +2188,30 @@ Voulez-vous poursuivre sans mot de passe ?</translation>
     <message>
         <source>Opening the database with the FIDO2 key alone cannot be combined with a key file or a YubiKey. Remove them first.</source>
         <translation>L'ouverture de la base avec la clé FIDO2 seule ne peut pas être combinée avec un fichier-clé ou une YubiKey. Retirez-les d'abord.</translation>
+    </message>
+    <message>
+        <source>Open the database with the security key alone (no password to type)</source>
+        <translation>Ouvrir la base avec la clé de sécurité seule (sans mot de passe à saisir)</translation>
+    </message>
+    <message>
+        <source>The key and its PIN open the database; the password above, if any, only serves as recovery if the key is lost or broken. Without a password the database cannot be recovered without the key. Not compatible with a key file or a YubiKey challenge-response.</source>
+        <translation>La clé et son code PIN ouvrent la base ; le mot de passe ci-dessus, s'il existe, ne sert que de secours si la clé est perdue ou en panne. Sans mot de passe, la base ne peut pas être récupérée sans la clé. Incompatible avec un fichier-clé ou un défi-réponse YubiKey.</translation>
+    </message>
+    <message>
+        <source>No recovery password</source>
+        <translation>Pas de mot de passe de secours</translation>
+    </message>
+    <message>
+        <source>You are about to open this database with the security key alone, without any password. If the key is lost or broken and you have no backup key, the database can never be opened again.
+
+Set a password above to keep a recovery way, or continue without.</source>
+        <translation>Vous allez ouvrir cette base avec la clé de sécurité seule, sans aucun mot de passe. Si la clé est perdue ou en panne et que vous n'avez pas de clé de secours, la base ne pourra plus jamais être ouverte.
+
+Définissez un mot de passe ci-dessus pour garder un moyen de secours, ou continuez sans.</translation>
+    </message>
+    <message>
+        <source>Continue without recovery password</source>
+        <translation>Continuer sans mot de passe de secours</translation>
     </message>
 </context>
 <context>
@@ -11107,6 +11139,18 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>The database is then protected by the key and its PIN. The password only serves if the key is lost or broken. Not compatible with a key file or a YubiKey.</source>
         <translation>La base est alors protégée par la clé et son code PIN. Le mot de passe ne sert que si la clé est perdue ou en panne. Incompatible avec un fichier-clé ou une YubiKey.</translation>
+    </message>
+    <message>
+        <source>Use a security key</source>
+        <translation>Utiliser une clé de sécurité</translation>
+    </message>
+    <message>
+        <source>Disable security key</source>
+        <translation>Désactiver la clé de sécurité</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Open the database with a FIDO2 security key (Feitian K49, YubiKey…).&lt;/p&gt;&lt;p&gt;KEEGO extension: only KEEGO can open the database.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Ouvrez la base avec une clé de sécurité FIDO2 (Feitian K49, YubiKey…).&lt;/p&gt;&lt;p&gt;Extension KEEGO : seul KEEGO peut ouvrir la base.&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
