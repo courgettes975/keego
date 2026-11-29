@@ -1,6 +1,6 @@
 {
     "extensionDescription": {
-        "message": "KeePassXC-Integration für moderne Webbrowser",
+        "message": "KEEGO-Integration für moderne Webbrowser",
         "description": "Name of the extension."
     },
     "addSitePreferenceButtonTitle": {
@@ -16,7 +16,7 @@
         "description": "Allow Cross-Origin iframes button title text."
     },
     "connectButtonTitle": {
-        "message": "Aktuell aktive Datenbank mit KeePassXC-Browser verbinden.",
+        "message": "Aktuell aktive Datenbank mit KEEGO Browser verbinden.",
         "description": "Connect button title text."
     },
     "copyDebugInfoButtonTitle": {
@@ -28,7 +28,7 @@
         "description": "Dismiss HTTP Auth button title text."
     },
     "reconnectButtonTitle": {
-        "message": "Aktuell aktive Datenbank erneut mit KeePassXC-Browser verbinden.",
+        "message": "Aktuell aktive Datenbank erneut mit KEEGO Browser verbinden.",
         "description": "Reconnect button title text."
     },
     "redetectButtonTitle": {
@@ -36,11 +36,11 @@
         "description": "Redetect login fields button title text."
     },
     "reloadButtonTitle": {
-        "message": "Lädt die Erweiterung neu und stellt die Verbindung zu KeePassXC wieder her.",
+        "message": "Lädt die Erweiterung neu und stellt die Verbindung zu KEEGO wieder her.",
         "description": "Reload button title text."
     },
     "removeConnectedDatabaseButtonTitle": {
-        "message": "Verbundene Datenbank aus KeePassXC-Browser entfernen.",
+        "message": "Verbundene Datenbank aus KEEGO Browser entfernen.",
         "description": "Remove button title on Connected Databases tab."
     },
     "removeCustomLoginFieldsButtonTitle": {
@@ -116,20 +116,20 @@
         "description": "Cannot decrypt message."
     },
     "errorMessageTimeout": {
-        "message": "Die Verbindung zu KeePassXC ist nicht möglich. Überprüfen Sie, ob die Browser-Integration in den KeePassXC-Einstellungen aktiviert ist.",
-        "description": "Cannot connect to KeePassXC. Check that browser integration is enabled in KeePassXC settings."
+        "message": "Die Verbindung zu KEEGO ist nicht möglich. Überprüfen Sie, ob die Browser-Integration in den KEEGO-Einstellungen aktiviert ist.",
+        "description": "Cannot connect to KEEGO. Check that browser integration is enabled in KEEGO settings."
     },
     "errorMessageCanceled": {
         "message": "Aktion abgebrochen oder abgelehnt.",
         "description": "Action canceled or denied."
     },
     "errorMessageEncrypt": {
-        "message": "Die Nachrichtenverschlüsselung ist fehlgeschlagen. Läuft KeePassXC?",
-        "description": "Message encryption failed. Is KeePassXC running?"
+        "message": "Die Nachrichtenverschlüsselung ist fehlgeschlagen. Läuft KEEGO?",
+        "description": "Message encryption failed. Is KEEGO running?"
     },
     "errorMessageAssociate": {
-        "message": "KeePassXC-Verbindung ist fehlgeschlagen, versuchen Sie es erneut.",
-        "description": "KeePassXC association failed, try again."
+        "message": "KEEGO-Verbindung ist fehlgeschlagen, versuchen Sie es erneut.",
+        "description": "KEEGO association failed, try again."
     },
     "errorMessageKeyExchange": {
         "message": "Schlüsselaustausch war nicht erfolgreich.",
@@ -256,8 +256,8 @@
         "description": "Username or password cannot contain references."
     },
     "errorNotConnected": {
-        "message": "Nicht mit KeePassXC verbunden.",
-        "description": "Error notification shown when not connected to KeePassXC."
+        "message": "Nicht mit KEEGO verbunden.",
+        "description": "Error notification shown when not connected to KEEGO."
     },
     "errorCurrentDatabaseNotConnected": {
         "message": "Aktuelle Datenbank ist nicht verbunden.",
@@ -280,10 +280,10 @@
         "description": "Password icon title text."
     },
     "passwordGeneratorNotSupported": {
-        "message": "Das Starten des Passwortgenerators wird in dieser KeePassXC-Version nicht unterstützt. Bitte aktualisieren Sie KeePassXC auf eine neuere Version."
+        "message": "Das Starten des Passwortgenerators wird in dieser KEEGO-Version nicht unterstützt. Bitte aktualisieren Sie KEEGO auf eine neuere Version."
     },
     "usernameFieldText": {
-        "message": "Anmeldedaten aus KeePassXC ausfüllen.",
+        "message": "Anmeldedaten aus KEEGO ausfüllen.",
         "description": "Username field icon hover text."
     },
     "usernameFieldTextNoCredentials": {
@@ -295,15 +295,15 @@
         "description": "Username field icon hover text when database is locked."
     },
     "usernameDisconnectedFieldText": {
-        "message": "KeePassXC ist getrennt.",
-        "description": "Username field icon hover text when KeePassXC is disconnected."
+        "message": "KEEGO ist getrennt.",
+        "description": "Username field icon hover text when KEEGO is disconnected."
     },
     "totp": {
         "message": "TOTP",
         "description": "TOTP text."
     },
     "totpFieldText": {
-        "message": "TOTP aus KeePassXC ausfüllen",
+        "message": "TOTP aus KEEGO ausfüllen",
         "description": "OTP field icon hover text."
     },
     "defineClose": {
@@ -403,11 +403,11 @@
         "description": "Alert message when filling credentials is blocked due to iframe restrictions."
     },
     "credentialsMultipleFound": {
-        "message": "In KeePassXC wurde mehr als eine Anmeldung gefunden!",
+        "message": "In KEEGO wurde mehr als eine Anmeldung gefunden!",
         "description": "Alert message when trying to fill username and/or password when multiple credentials are found."
     },
     "credentialsMultipleFoundSecondLine": {
-        "message": "Klicken Sie auf das KeePassXC-Browser-Symbol für weitere Optionen.",
+        "message": "Klicken Sie auf das KEEGO Browser-Symbol für weitere Optionen.",
         "description": "Alert message when trying to fill username and/or password when multiple credentials are found."
     },
     "credentialsNoUsernameFound": {
@@ -443,7 +443,7 @@
         "description": "Message shown when trying to save credentials that haven't changed."
     },
     "popupTitle": {
-        "message": "KeePassXC - Popup",
+        "message": "KEEGO - Popup",
         "description": "Popup window title."
     },
     "popupSettingsText": {
@@ -483,16 +483,16 @@
         "description": "Button text for allowing Cross-Origin iframes option."
     },
     "popupErrorEncountered": {
-        "message": "KeePassXC-Browser hat einen Fehler festgestellt:",
+        "message": "KEEGO Browser hat einen Fehler festgestellt:",
         "description": "A text shown above error message in the popup."
     },
     "popupUpdateAvailable": {
-        "message": "Sie verwenden eine alte Version von KeePassXC.",
-        "description": "Popup warning message about old version of KeePassXC."
+        "message": "Sie verwenden eine alte Version von KEEGO.",
+        "description": "Popup warning message about old version of KEEGO."
     },
     "popupDownloadNewVersion": {
-        "message": "Bitte laden Sie die neueste Version von keepassxc.org herunter",
-        "description": "Popup warning message link when KeePassXC version is not up-to-date."
+        "message": "Bitte laden Sie die neueste Version von github.com/courgettes975/keego herunter",
+        "description": "Popup warning message link when KEEGO version is not up-to-date."
     },
     "popupGettingStartedText": {
         "message": "Benutzen Sie das Programm zum ersten Mal? Schauen Sie sich bitte unseren Einführungsleitfaden an.",
@@ -507,7 +507,7 @@
         "description": "Hide alert close button title."
     },
     "popupTroubleshootingText": {
-        "message": "Sie können keine Verbindung zu KeePassXC herstellen? Vielleicht kann unsere Wiki-Seite helfen.",
+        "message": "Sie können keine Verbindung zu KEEGO herstellen? Vielleicht kann unsere Wiki-Seite helfen.",
         "description": "Popup information message about Troubleshooting Guide."
     },
     "popupTroubleshootingLinkText": {
@@ -519,24 +519,24 @@
         "description": "Checking status message in popup."
     },
     "popupNotConfigured": {
-        "message": "KeePassXC-Browser wurde nicht konfiguriert. Klicken Sie auf die Schaltfläche Verbinden, um eine Verbindung mit KeePassXC herzustellen.",
-        "description": "A popup message shown when the extension has not been connected to KeePassXC."
+        "message": "KEEGO Browser wurde nicht konfiguriert. Klicken Sie auf die Schaltfläche Verbinden, um eine Verbindung mit KEEGO herzustellen.",
+        "description": "A popup message shown when the extension has not been connected to KEEGO."
     },
     "popupNeedReconfigure": {
-        "message": "KeePassXC-Browser wurde von KeePassXC getrennt.",
-        "description": "A popup message shown when the extension has been disconnected from KeePassXC."
+        "message": "KEEGO Browser wurde von KEEGO getrennt.",
+        "description": "A popup message shown when the extension has been disconnected from KEEGO."
     },
     "popupNeedReconfigureMessage": {
         "message": "Klicken Sie auf die Schaltfläche Wiederverbinden, um eine neue Verbindung herzustellen.",
         "description": "A popup message shown when reconnect is needed."
     },
     "popupConfiguredNotAssociated": {
-        "message": "KeePassXC-Browser wurde noch nicht mit KeePassXC verbunden, sondern über den Bezeichner konfiguriert: $1",
-        "description": "A popup message shown when KeePassXC is not connected but configured."
+        "message": "KEEGO Browser wurde noch nicht mit KEEGO verbunden, sondern über den Bezeichner konfiguriert: $1",
+        "description": "A popup message shown when KEEGO is not connected but configured."
     },
     "popupConfiguredAndAssociated": {
-        "message": "KeePassXC-Browser ist mit KeePassXC verbunden und wurde mit dem folgenden Bezeichner konfiguriert: $1",
-        "description": "A popup message when a connection to KeePassXC is successful."
+        "message": "KEEGO Browser ist mit KEEGO verbunden und wurde mit dem folgenden Bezeichner konfiguriert: $1",
+        "description": "A popup message when a connection to KEEGO is successful."
     },
     "popupUsernameFieldDetected": {
         "message": "Es wurde nur das Feld für den Benutzernamen erkannt. Die URL zu den Seiteneinstellungen mit Nur-Benutzername Option aktiviert hinzufügen?",
@@ -667,11 +667,11 @@
         "description": "Default settings title for Getting Started page."
     },
     "optionsWelcomeTitle": {
-        "message": "KeePassXC-Browser",
+        "message": "KEEGO Browser",
         "description": "Main card title for Getting Started page."
     },
     "optionsTitle": {
-        "message": "Einstellungen | KeePassXC-Browser",
+        "message": "Einstellungen | KEEGO Browser",
         "description": "Options page title."
     },
     "optionsGeneralSettingsTab": {
@@ -815,7 +815,7 @@
         "description": "Automatically retrieve credentials checkbox text."
     },
     "optionsCheckboxAutomaticReconnect": {
-        "message": "Automatisch mit KeePassXC wiederverbinden",
+        "message": "Automatisch mit KEEGO wiederverbinden",
         "description": "Auto-reconnect checkbox text."
     },
     "optionsAutomaticReconnectWarning": {
@@ -875,7 +875,7 @@
         "description": "Default password manager checkbox text."
     },
     "optionsDefaultPasswordManagerHelpText": {
-        "message": "Legt den KeePassXC-Browser als Standard-Passwortmanager für den Browser fest.",
+        "message": "Legt den KEEGO Browser als Standard-Passwortmanager für den Browser fest.",
         "description": "Default password manager help text."
     },
     "optionsRedirectAllowance": {
@@ -895,7 +895,7 @@
         "description": "Connection method selection text."
     },
     "optionsConnectionMethodHelpText": {
-        "message": "Falls die native Benachrichtigung in Ihrem Browser blockiert ist, können Sie auf eine direkte WebSocket-Verbindung umstellen. Damit diese Funktion genutzt werden kann, muss sie in KeePassXC aktiviert sein. Ein Neustart des Browsers ist erforderlich.",
+        "message": "Falls die native Benachrichtigung in Ihrem Browser blockiert ist, können Sie auf eine direkte WebSocket-Verbindung umstellen. Damit diese Funktion genutzt werden kann, muss sie in KEEGO aktiviert sein. Ein Neustart des Browsers ist erforderlich.",
         "description": "Connection method help text."
     },
     "optionsConnectionMethodNativeMessaging": {
@@ -915,7 +915,7 @@
         "description": "Debug logging help text."
     },
     "optionsRadioText": {
-        "message": "Nach Aktualisierungen von KeePassXC suchen:",
+        "message": "Nach Aktualisierungen von KEEGO suchen:",
         "description": "Text above radio buttons in the settings page."
     },
     "optionsRadioThreeDays": {
@@ -967,7 +967,7 @@
         "description": "Password Generator option help text."
     },
     "optionsUsePasswordGeneratorHelpTextSecond": {
-        "message": "Passwörter werden von KeePassXC mithilfe Ihres Passwortgenerierungsprofils generiert.",
+        "message": "Passwörter werden von KEEGO mithilfe Ihres Passwortgenerierungsprofils generiert.",
         "description": "Password Generator option help text, second part."
     },
     "optionsPredefinedSiteList": {
@@ -995,15 +995,15 @@
         "description": "Hide icons alert text text."
     },
     "optionsAutoRetrieveCredentialsHelpText": {
-        "message": "KeePassXC-Browser ruft Anmeldedaten sofort ab, wenn ein Tab aktiviert wird.",
+        "message": "KEEGO Browser ruft Anmeldedaten sofort ab, wenn ein Tab aktiviert wird.",
         "description": "Auto-Retrive Credentials option help text."
     },
     "optionsAutomaticReconnectHelpText": {
-        "message": "Die Verbindung zu KeePassXC wird automatisch wiederhergestellt, sobald es erkannt wird.",
+        "message": "Die Verbindung zu KEEGO wird automatisch wiederhergestellt, sobald es erkannt wird.",
         "description": "Auto-reconnect option help text."
     },
     "optionsAutoFillSingleEntryHelpText": {
-        "message": "Anmeldedaten von KeePassXC-Browser automatisch ausfüllen lassen, wenn er nur einen einzigen Eintrag erhält.",
+        "message": "Anmeldedaten von KEEGO Browser automatisch ausfüllen lassen, wenn er nur einen einzigen Eintrag erhält.",
         "description": "Auto-Fill Single Entry option help text."
     },
     "optionsAutoFillRelevantCredentialHelpText": {
@@ -1011,11 +1011,11 @@
         "description": "Auto-Fill Relevant Credential option help text."
     },
     "optionsAutoFillSingleEntryWarning": {
-        "message": "Warnung! Die Verwendung des automatischen Ausfüllens ist nicht sicher und erfolgt auf eigene Gefahr. KeePassXC-Browser versucht automatisch, Anmeldefelder zu erkennen. Sie können jedoch falsch erkannt werden, wodurch möglicherweise sensible Daten in unsichere Eingabefelder eingetragen werden.",
+        "message": "Warnung! Die Verwendung des automatischen Ausfüllens ist nicht sicher und erfolgt auf eigene Gefahr. KEEGO Browser versucht automatisch, Anmeldefelder zu erkennen. Sie können jedoch falsch erkannt werden, wodurch möglicherweise sensible Daten in unsichere Eingabefelder eingetragen werden.",
         "description": "Auto-Fill Single Entry warning text."
     },
     "optionsAutoFillSingleTotpHelpText": {
-        "message": "KeePassXC-Browser soll die TOTP-Felder automatisch ausfüllen, wenn er nur einen einzigen Eintrag erhält.",
+        "message": "KEEGO Browser soll die TOTP-Felder automatisch ausfüllen, wenn er nur einen einzigen Eintrag erhält.",
         "description": "Auto-Fill Single TOTP field option help text."
     },
     "optionsAutocompleteUsernamesHelpText": {
@@ -1055,7 +1055,7 @@
         "description": "Download favicon after save help text."
     },
     "optionsAutoFillAndSendHelpText": {
-        "message": "KeePassXC-Browser versucht sich mit den ersten angegebenen Anmeldedaten anzumelden, wenn Anmeldedaten für eine Seite gefunden werden und der Anmeldetyp eine HTTP-Basisauthentifizierungsanfrage ist. Wenn mehrere Anmeldedaten vorhanden sind, kann das Popup-Fenster der Erweiterung verwendet werden, um die richtigen auszuwählen. Auch wenn diese Funktion aktiviert ist, ist es immer noch möglich, die HTTP-Basisauthentifizierung-Anmeldung manuell einzugeben.",
+        "message": "KEEGO Browser versucht sich mit den ersten angegebenen Anmeldedaten anzumelden, wenn Anmeldedaten für eine Seite gefunden werden und der Anmeldetyp eine HTTP-Basisauthentifizierungsanfrage ist. Wenn mehrere Anmeldedaten vorhanden sind, kann das Popup-Fenster der Erweiterung verwendet werden, um die richtigen auszuwählen. Auch wenn diese Funktion aktiviert ist, ist es immer noch möglich, die HTTP-Basisauthentifizierung-Anmeldung manuell einzugeben.",
         "description": "Auto-Fill And Send option help text."
     },
     "optionsAutoFillAndSendHelpTextSecond": {
@@ -1071,7 +1071,7 @@
         "description": "Clear credentials timeout help text."
     },
     "optionsVersionInfoText": {
-        "message": "KeePassXC-Browser benötigt KeePassXC, um Anmeldedaten abzurufen.",
+        "message": "KEEGO Browser benötigt KEEGO, um Anmeldedaten abzurufen.",
         "description": "Settings page version info text."
     },
     "optionsVersionDownload": {
@@ -1079,20 +1079,20 @@
         "description": "Settings page download link."
     },
     "optionsVersionRunning": {
-        "message": "Sie verwenden die KeePassXC-Version: $1",
-        "description": "Settings page info text of user's KeePassXC version."
+        "message": "Sie verwenden die KEEGO-Version: $1",
+        "description": "Settings page info text of user's KEEGO version."
     },
     "optionsLatestVersion": {
-        "message": "Neueste verfügbare Version von KeePassXC: $1",
-        "description": "Settings page info text about the latest KeePassXC version."
+        "message": "Neueste verfügbare Version von KEEGO: $1",
+        "description": "Settings page info text about the latest KEEGO version."
     },
     "optionsKeePassXCVersionRequired": {
-        "message": "Benötigt KeePassXC-Version:  $1",
-        "description": "KeePassXC version requirement text."
+        "message": "Benötigt KEEGO-Version:  $1",
+        "description": "KEEGO version requirement text."
     },
     "optionsMinimumKeePassXCVersionRequired": {
-        "message": "Die Erweiterung erfordert die KeePassXC-Version: $1. Frühere Versionen können zu unerwünschtem Verhalten führen.",
-        "description": "KeePassXC minimum version requirement text."
+        "message": "Die Erweiterung erfordert die KEEGO-Version: $1. Frühere Versionen können zu unerwünschtem Verhalten führen.",
+        "description": "KEEGO minimum version requirement text."
     },
     "optionsDefault": {
         "message": "Standard: $1",
@@ -1135,7 +1135,7 @@
         "description": "Reset all settings dialog text."
     },
     "optionsConnectedDatabasesText": {
-        "message": "Die folgenden KeePassXC-Datenbanken sind mit dem KeePassXC-Browser verbunden.",
+        "message": "Die folgenden KEEGO-Datenbanken sind mit dem KEEGO Browser verbunden.",
         "description": "Info text about connected databases."
     },
     "optionsConnectedDatabasesNotFound": {
@@ -1267,11 +1267,11 @@
         "description": "Table caption of Custom Login Fields page."
     },
     "optionsCustomFieldsTabHelpTextFirst": {
-        "message": "Wenn KeePassXC-Browser die falschen Anmeldefelder erkennt, können Sie die richtigen Felder selbst angeben.",
+        "message": "Wenn KEEGO Browser die falschen Anmeldefelder erkennt, können Sie die richtigen Felder selbst angeben.",
         "description": "Saved Custom Login Fields info text, first part."
     },
     "optionsCustomFieldsTabHelpTextSecond": {
-        "message": "Gehen Sie auf die Seite, klicken Sie auf das Symbol KeePassXC-Browser und wählen Sie anschließend",
+        "message": "Gehen Sie auf die Seite, klicken Sie auf das Symbol KEEGO Browser und wählen Sie anschließend",
         "description": "Saved Custom Login Fields info text, second part."
     },
     "optionsCustomFieldsTabHelpTextThird": {
@@ -1287,7 +1287,7 @@
         "description": "Confirmation text when removing saved Custom Login Fields."
     },
     "optionsCustomFieldsConfirmationHelpText": {
-        "message": "KeePassXC-Browser wird die Anmeldefelder beim nächsten Besuch dieser Seite automatisch erkennen.",
+        "message": "KEEGO Browser wird die Anmeldefelder beim nächsten Besuch dieser Seite automatisch erkennen.",
         "description": "Part of confirmation text when removing saved Custom Login Fields."
     },
     "optionsSitePreferencesNotFound": {
@@ -1311,7 +1311,7 @@
         "description": "Site Preferences info text, third part."
     },
     "optionsSitePreferencesTabHelpTextFourth": {
-        "message": "Die reine Benutzernamenerkennung ermöglicht es dem KeePassXC-Browser, Zugangsdaten auf Webseiten mit separaten Seiten für Benutzername und Passwort einzugeben.",
+        "message": "Die reine Benutzernamenerkennung ermöglicht es dem KEEGO Browser, Zugangsdaten auf Webseiten mit separaten Seiten für Benutzername und Passwort einzugeben.",
         "description": "Site Preferences info text, fourth part."
     },
     "optionsSitePreferencesImprovedInputFieldDetectionHelpText": {
@@ -1335,7 +1335,7 @@
         "description": "Confirmation text when removing site from Site Preferences."
     },
     "optionsSitePreferencesConfirmationHelpText": {
-        "message": "KeePassXC-Browser aktiviert alle Funktionen dieser Webseite und entfernt die reine Benutzernamenerkennung.",
+        "message": "KEEGO Browser aktiviert alle Funktionen dieser Webseite und entfernt die reine Benutzernamenerkennung.",
         "description": "Part of confirmation text when removing Site Preferences."
     },
     "optionsSitePreferencesTableCaption": {
@@ -1347,28 +1347,28 @@
         "description": "Title text of select element in Site Preferences."
     },
     "optionsAboutChrome": {
-        "message": "KeePassXC-Browser im Chrome Web Store besuchen.",
+        "message": "KEEGO Browser im Chrome Web Store besuchen.",
         "description": "About page link to Chrome Web Store."
     },
     "optionsAboutMozilla": {
-        "message": "KeePassXC-Browser im Mozilla Add-ons-Verzeichnis besuchen.",
+        "message": "KEEGO Browser im Mozilla Add-ons-Verzeichnis besuchen.",
         "description": "About page link to AMO."
     },
     "optionsAboutEdge": {
-        "message": "Gehen Sie zum KeePassXC-Browser auf der Edge-Add-ons-Seite.",
+        "message": "Gehen Sie zum KEEGO Browser auf der Edge-Add-ons-Seite.",
         "description": "About page link to Edge Add-ons page."
     },
     "optionsAboutGitHub": {
-        "message": "KeePassXC-Browser auf GitHub besuchen.",
+        "message": "KEEGO Browser auf GitHub besuchen.",
         "description": "About page link to GitHub."
     },
     "optionsAboutExtensionVersion": {
-        "message": "KeePassXC-Browser-Version: $1",
+        "message": "KEEGO Browser-Version: $1",
         "description": "About page text of extension version."
     },
     "optionsAboutKeePassXCVersion": {
-        "message": "KeePassXC-Version: $1",
-        "description": "About page text of KeePassXC version."
+        "message": "KEEGO-Version: $1",
+        "description": "About page text of KEEGO version."
     },
     "optionsAboutContributors": {
         "message": "Beitragende",
@@ -1447,7 +1447,7 @@
         "description": "Enabled passkeys fallback option text."
     },
     "optionsPasskeysEnableFallbackHelpText": {
-        "message": "Wenn aktiviert, löst eine fehlgeschlagene oder abgebrochene Anfrage an KeePassXC die browserinterne Anfrage nach Passkeys aus. Wenn deaktiviert, ist eine Verbindung zu KeePassXC erforderlich und eine abgebrochene Anfrage wird fehlschlagen. Voreinstellung: aktiviert.",
+        "message": "Wenn aktiviert, löst eine fehlgeschlagene oder abgebrochene Anfrage an KEEGO die browserinterne Anfrage nach Passkeys aus. Wenn deaktiviert, ist eine Verbindung zu KEEGO erforderlich und eine abgebrochene Anfrage wird fehlschlagen. Voreinstellung: aktiviert.",
         "description": "Passkeys fallback option help text."
     },
     "openNewTab": {
@@ -1467,7 +1467,7 @@
         "description": "Lock database button title text."
     },
     "welcomeText": {
-        "message": "Willkommen beim KeePassXC-Browser!",
+        "message": "Willkommen beim KEEGO Browser!",
         "description": "Main title of Getting Started page."
     },
     "documentationGettingStarted": {
@@ -1483,8 +1483,8 @@
         "description": "Troubleshooting Guide text."
     },
     "gettingStartedWelcomeText": {
-        "message": "Willkommen beim KeePassXC-Browser, der offiziellen Browsererweiterung für KeePassXC.",
-        "description": "Welcome to KeePassXC-Browser, the official browser extension for KeePassXC."
+        "message": "Willkommen beim KEEGO Browser, der offiziellen Browsererweiterung für KEEGO.",
+        "description": "Welcome to KEEGO Browser, the official browser extension for KEEGO."
     },
     "gettingStartedSecondWelcomeText": {
         "message": "Bitte gehen Sie die Standardeinstellungen durch und wählen Sie alle von Ihnen gewünschten Optionen aus.",

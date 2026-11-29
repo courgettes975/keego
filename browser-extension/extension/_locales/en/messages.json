@@ -491,7 +491,7 @@
         "description": "Popup warning message about old version of KEEGO."
     },
     "popupDownloadNewVersion": {
-        "message": "Please download the latest version from keepassxc.org",
+        "message": "Please download the latest version from github.com/courgettes975/keego",
         "description": "Popup warning message link when KEEGO version is not up-to-date."
     },
     "popupGettingStartedText": {

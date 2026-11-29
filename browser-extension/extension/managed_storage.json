@@ -44,8 +44,8 @@
           "title": "Where to position the Credential Banner. Default (top): 1",
           "type": "integer"
         },
-        "checkUpdateKeePassXC": {
-          "title": "When to check updates for KeePassXC. Default (never): 0",
+        "checkUpdateKEEGO": {
+          "title": "When to check updates for KEEGO. Default (never): 0",
           "type": "integer"
         },
         "clearCredentialsTimeout": {
@@ -115,7 +115,7 @@
           }
         },
         "downloadFaviconAfterSave": {
-          "title": "Downloads favicon in KeePassXC after credential is created. Default: false",
+          "title": "Downloads favicon in KEEGO after credential is created. Default: false",
           "type": "boolean"
         },
         "passkeys": {

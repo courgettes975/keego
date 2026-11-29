@@ -1,6 +1,6 @@
 {
     "extensionDescription": {
-        "message": "Tích hợp KeePassXC cho trình duyệt web hiện đại",
+        "message": "Tích hợp KEEGO cho trình duyệt web hiện đại",
         "description": "Name of the extension."
     },
     "addSitePreferenceButtonTitle": {
@@ -16,7 +16,7 @@
         "description": "Allow Cross-Origin iframes button title text."
     },
     "connectButtonTitle": {
-        "message": "Kết nối cơ sở dữ liệu đang hoạt động với KeePassXC-Browser.",
+        "message": "Kết nối cơ sở dữ liệu đang hoạt động với KEEGO Browser.",
         "description": "Connect button title text."
     },
     "copyDebugInfoButtonTitle": {
@@ -28,7 +28,7 @@
         "description": "Dismiss HTTP Auth button title text."
     },
     "reconnectButtonTitle": {
-        "message": "Kết nối lại cơ sở dữ liệu đang hoạt động với KeePassXC-Browser.",
+        "message": "Kết nối lại cơ sở dữ liệu đang hoạt động với KEEGO Browser.",
         "description": "Reconnect button title text."
     },
     "redetectButtonTitle": {
@@ -36,11 +36,11 @@
         "description": "Redetect login fields button title text."
     },
     "reloadButtonTitle": {
-        "message": "Tải lại tiện ích mở rộng và kết nối lại với KeePassXC.",
+        "message": "Tải lại tiện ích mở rộng và kết nối lại với KEEGO.",
         "description": "Reload button title text."
     },
     "removeConnectedDatabaseButtonTitle": {
-        "message": "Xóa cơ sở dữ liệu đã kết nối khỏi KeePassXC-Browser.",
+        "message": "Xóa cơ sở dữ liệu đã kết nối khỏi KEEGO Browser.",
         "description": "Remove button title on Connected Databases tab."
     },
     "removeCustomLoginFieldsButtonTitle": {
@@ -116,20 +116,20 @@
         "description": "Cannot decrypt message."
     },
     "errorMessageTimeout": {
-        "message": "Không thể kết nối với KeePassXC. Kiểm tra xem tích hợp trình duyệt đã được bật trong cài đặt KeePassXC chưa.",
-        "description": "Cannot connect to KeePassXC. Check that browser integration is enabled in KeePassXC settings."
+        "message": "Không thể kết nối với KEEGO. Kiểm tra xem tích hợp trình duyệt đã được bật trong cài đặt KEEGO chưa.",
+        "description": "Cannot connect to KEEGO. Check that browser integration is enabled in KEEGO settings."
     },
     "errorMessageCanceled": {
         "message": "Hành động đã bị hủy hoặc từ chối.",
         "description": "Action canceled or denied."
     },
     "errorMessageEncrypt": {
-        "message": "Mã hóa thông điệp thất bại. KeePassXC có đang chạy không?",
-        "description": "Message encryption failed. Is KeePassXC running?"
+        "message": "Mã hóa thông điệp thất bại. KEEGO có đang chạy không?",
+        "description": "Message encryption failed. Is KEEGO running?"
     },
     "errorMessageAssociate": {
-        "message": "Liên kết KeePassXC thất bại, thử lại.",
-        "description": "KeePassXC association failed, try again."
+        "message": "Liên kết KEEGO thất bại, thử lại.",
+        "description": "KEEGO association failed, try again."
     },
     "errorMessageKeyExchange": {
         "message": "Trao đổi khóa không thành công.",
@@ -256,8 +256,8 @@
         "description": "Username or password cannot contain references."
     },
     "errorNotConnected": {
-        "message": "Chưa kết nối với KeePassXC.",
-        "description": "Error notification shown when not connected to KeePassXC."
+        "message": "Chưa kết nối với KEEGO.",
+        "description": "Error notification shown when not connected to KEEGO."
     },
     "errorCurrentDatabaseNotConnected": {
         "message": "Cơ sở dữ liệu hiện tại chưa được kết nối.",
@@ -280,10 +280,10 @@
         "description": "Password icon title text."
     },
     "passwordGeneratorNotSupported": {
-        "message": "Khởi chạy trình tạo mật khẩu không được hỗ trợ trong phiên bản KeePassXC này. Vui lòng cập nhật KeePassXC lên phiên bản mới hơn."
+        "message": "Khởi chạy trình tạo mật khẩu không được hỗ trợ trong phiên bản KEEGO này. Vui lòng cập nhật KEEGO lên phiên bản mới hơn."
     },
     "usernameFieldText": {
-        "message": "Điền thông tin đăng nhập từ KeePassXC.",
+        "message": "Điền thông tin đăng nhập từ KEEGO.",
         "description": "Username field icon hover text."
     },
     "usernameFieldTextNoCredentials": {
@@ -295,15 +295,15 @@
         "description": "Username field icon hover text when database is locked."
     },
     "usernameDisconnectedFieldText": {
-        "message": "KeePassXC đã ngắt kết nối.",
-        "description": "Username field icon hover text when KeePassXC is disconnected."
+        "message": "KEEGO đã ngắt kết nối.",
+        "description": "Username field icon hover text when KEEGO is disconnected."
     },
     "totp": {
         "message": "TOTP",
         "description": "TOTP text."
     },
     "totpFieldText": {
-        "message": "Điền TOTP từ KeePassXC",
+        "message": "Điền TOTP từ KEEGO",
         "description": "OTP field icon hover text."
     },
     "defineClose": {
@@ -403,11 +403,11 @@
         "description": "Alert message when filling credentials is blocked due to iframe restrictions."
     },
     "credentialsMultipleFound": {
-        "message": "Tìm thấy nhiều hơn một thông tin đăng nhập trong KeePassXC!",
+        "message": "Tìm thấy nhiều hơn một thông tin đăng nhập trong KEEGO!",
         "description": "Alert message when trying to fill username and/or password when multiple credentials are found."
     },
     "credentialsMultipleFoundSecondLine": {
-        "message": "Nhấp vào biểu tượng KeePassXC-Browser để có thêm tùy chọn.",
+        "message": "Nhấp vào biểu tượng KEEGO Browser để có thêm tùy chọn.",
         "description": "Alert message when trying to fill username and/or password when multiple credentials are found."
     },
     "credentialsNoUsernameFound": {
@@ -443,7 +443,7 @@
         "description": "Message shown when trying to save credentials that haven't changed."
     },
     "popupTitle": {
-        "message": "KeePassXC - Popup",
+        "message": "KEEGO - Popup",
         "description": "Popup window title."
     },
     "popupSettingsText": {
@@ -483,16 +483,16 @@
         "description": "Button text for allowing Cross-Origin iframes option."
     },
     "popupErrorEncountered": {
-        "message": "KeePassXC-Browser đã gặp lỗi:",
+        "message": "KEEGO Browser đã gặp lỗi:",
         "description": "A text shown above error message in the popup."
     },
     "popupUpdateAvailable": {
-        "message": "Bạn đang sử dụng phiên bản KeePassXC cũ.",
-        "description": "Popup warning message about old version of KeePassXC."
+        "message": "Bạn đang sử dụng phiên bản KEEGO cũ.",
+        "description": "Popup warning message about old version of KEEGO."
     },
     "popupDownloadNewVersion": {
-        "message": "Vui lòng tải xuống phiên bản mới nhất từ keepassxc.org",
-        "description": "Popup warning message link when KeePassXC version is not up-to-date."
+        "message": "Vui lòng tải xuống phiên bản mới nhất từ github.com/courgettes975/keego",
+        "description": "Popup warning message link when KEEGO version is not up-to-date."
     },
     "popupGettingStartedText": {
         "message": "Bạn là người dùng lần đầu? Vui lòng xem hướng dẫn bắt đầu của chúng tôi.",
@@ -507,7 +507,7 @@
         "description": "Hide alert close button title."
     },
     "popupTroubleshootingText": {
-        "message": "Không thể kết nối với KeePassXC? Có thể trang wiki của chúng tôi có thể giúp.",
+        "message": "Không thể kết nối với KEEGO? Có thể trang wiki của chúng tôi có thể giúp.",
         "description": "Popup information message about Troubleshooting Guide."
     },
     "popupTroubleshootingLinkText": {
@@ -519,24 +519,24 @@
         "description": "Checking status message in popup."
     },
     "popupNotConfigured": {
-        "message": "KeePassXC-Browser chưa được cấu hình. Nhấp vào nút kết nối để ghép nối với KeePassXC.",
-        "description": "A popup message shown when the extension has not been connected to KeePassXC."
+        "message": "KEEGO Browser chưa được cấu hình. Nhấp vào nút kết nối để ghép nối với KEEGO.",
+        "description": "A popup message shown when the extension has not been connected to KEEGO."
     },
     "popupNeedReconfigure": {
-        "message": "KeePassXC-Browser đã bị ngắt kết nối khỏi KeePassXC.",
-        "description": "A popup message shown when the extension has been disconnected from KeePassXC."
+        "message": "KEEGO Browser đã bị ngắt kết nối khỏi KEEGO.",
+        "description": "A popup message shown when the extension has been disconnected from KEEGO."
     },
     "popupNeedReconfigureMessage": {
         "message": "Nhấp vào nút kết nối lại để thiết lập kết nối mới.",
         "description": "A popup message shown when reconnect is needed."
     },
     "popupConfiguredNotAssociated": {
-        "message": "KeePassXC-Browser chưa kết nối với KeePassXC nhưng đã được cấu hình bằng định danh: $1",
-        "description": "A popup message shown when KeePassXC is not connected but configured."
+        "message": "KEEGO Browser chưa kết nối với KEEGO nhưng đã được cấu hình bằng định danh: $1",
+        "description": "A popup message shown when KEEGO is not connected but configured."
     },
     "popupConfiguredAndAssociated": {
-        "message": "KeePassXC-Browser đã kết nối với KeePassXC và đã được cấu hình bằng định danh sau: $1",
-        "description": "A popup message when a connection to KeePassXC is successful."
+        "message": "KEEGO Browser đã kết nối với KEEGO và đã được cấu hình bằng định danh sau: $1",
+        "description": "A popup message when a connection to KEEGO is successful."
     },
     "popupUsernameFieldDetected": {
         "message": "Chỉ phát hiện một trường tên người dùng duy nhất. Thêm URL vào tùy chọn trang web với tùy chọn chỉ tên người dùng được bật?",
@@ -667,11 +667,11 @@
         "description": "Default settings title for Getting Started page."
     },
     "optionsWelcomeTitle": {
-        "message": "KeePassXC-Browser",
+        "message": "KEEGO Browser",
         "description": "Main card title for Getting Started page."
     },
     "optionsTitle": {
-        "message": "Cài đặt | KeePassXC-Browser",
+        "message": "Cài đặt | KEEGO Browser",
         "description": "Options page title."
     },
     "optionsGeneralSettingsTab": {
@@ -875,7 +875,7 @@
         "description": "Default password manager checkbox text."
     },
     "optionsDefaultPasswordManagerHelpText": {
-        "message": "Đặt KeePassXC-Browser làm trình quản lý mật khẩu mặc định cho trình duyệt của bạn.",
+        "message": "Đặt KEEGO Browser làm trình quản lý mật khẩu mặc định cho trình duyệt của bạn.",
         "description": "Default password manager help text."
     },
     "optionsRedirectAllowance": {
@@ -895,7 +895,7 @@
         "description": "Connection method selection text."
     },
     "optionsConnectionMethodHelpText": {
-        "message": "Nếu native messaging bị chặn trong trình duyệt của bạn, bạn có thể chuyển qua kết nối WebSocket trực tiếp. Tính năng này bắt buộc phải bật từ KeePassXC để hoạt động. Bạn cần khởi động lại trình duyệt để thay đổi có hiệu lực.",
+        "message": "Nếu native messaging bị chặn trong trình duyệt của bạn, bạn có thể chuyển qua kết nối WebSocket trực tiếp. Tính năng này bắt buộc phải bật từ KEEGO để hoạt động. Bạn cần khởi động lại trình duyệt để thay đổi có hiệu lực.",
         "description": "Connection method help text."
     },
     "optionsConnectionMethodNativeMessaging": {
@@ -999,7 +999,7 @@
         "description": "Auto-Retrive Credentials option help text."
     },
     "optionsAutomaticReconnectHelpText": {
-        "message": "Tự động kết nối lại với KeePassXC khi mất kết nối.",
+        "message": "Tự động kết nối lại với KEEGO khi mất kết nối.",
         "description": "Auto-reconnect option help text."
     },
     "optionsAutoFillSingleEntryHelpText": {
@@ -1079,20 +1079,20 @@
         "description": "Settings page download link."
     },
     "optionsVersionRunning": {
-        "message": "Bạn đang chạy KeePassXC phiên bản:$1",
-        "description": "Settings page info text of user's KeePassXC version."
+        "message": "Bạn đang chạy KEEGO phiên bản:$1",
+        "description": "Settings page info text of user's KEEGO version."
     },
     "optionsLatestVersion": {
         "message": "Phiên bản mới nhất hiện tại:$1",
-        "description": "Settings page info text about the latest KeePassXC version."
+        "description": "Settings page info text about the latest KEEGO version."
     },
     "optionsKeePassXCVersionRequired": {
-        "message": "Yêu cầu KeePassXC phiên bản:$1",
-        "description": "KeePassXC version requirement text."
+        "message": "Yêu cầu KEEGO phiên bản:$1",
+        "description": "KEEGO version requirement text."
     },
     "optionsMinimumKeePassXCVersionRequired": {
-        "message": "Tiện ích cần KeePassXC phiên bản:$1. Phiên bản cũ hơn có thể gây ra hành vi không mong muốn",
-        "description": "KeePassXC minimum version requirement text."
+        "message": "Tiện ích cần KEEGO phiên bản:$1. Phiên bản cũ hơn có thể gây ra hành vi không mong muốn",
+        "description": "KEEGO minimum version requirement text."
     },
     "optionsDefault": {
         "message": "Mặc định:$1",
@@ -1135,7 +1135,7 @@
         "description": "Reset all settings dialog text."
     },
     "optionsConnectedDatabasesText": {
-        "message": "Danh sách các cơ sở dữ liệu đã kết nối với KeePassXC-Browser.",
+        "message": "Danh sách các cơ sở dữ liệu đã kết nối với KEEGO Browser.",
         "description": "Info text about connected databases."
     },
     "optionsConnectedDatabasesNotFound": {
@@ -1151,7 +1151,7 @@
         "description": "Confirmation text when removing database from the list."
     },
     "optionsDatabasesRemoveIdentifierConfirmSecond": {
-        "message": "Hành động này sẽ ngắt kết nối cơ sở dữ liệu khỏi KeePassXC-Browser.",
+        "message": "Hành động này sẽ ngắt kết nối cơ sở dữ liệu khỏi KEEGO Browser.",
         "description": "Confirmation text when removing database from the list, second part."
     },
     "optionsDatabaseIdentifier": {
@@ -1271,7 +1271,7 @@
         "description": "Saved Custom Login Fields info text, first part."
     },
     "optionsCustomFieldsTabHelpTextSecond": {
-        "message": "Để thêm trường tùy chỉnh, truy cập trang web và nhấp vào biểu tượng KeePassXC-Browser, sau đó chọn 'Chọn trường đăng nhập tùy chỉnh'.",
+        "message": "Để thêm trường tùy chỉnh, truy cập trang web và nhấp vào biểu tượng KEEGO Browser, sau đó chọn 'Chọn trường đăng nhập tùy chỉnh'.",
         "description": "Saved Custom Login Fields info text, second part."
     },
     "optionsCustomFieldsTabHelpTextThird": {
@@ -1299,7 +1299,7 @@
         "description": "Confirmation text when removing ignored sites from the list."
     },
     "optionsSitePreferencesTabHelpTextFirst": {
-        "message": "Tùy chọn trang web cho phép bạn tùy chỉnh hành vi của KeePassXC-Browser cho từng trang web cụ thể.",
+        "message": "Tùy chọn trang web cho phép bạn tùy chỉnh hành vi của KEEGO Browser cho từng trang web cụ thể.",
         "description": "Site Preferences info text, first part."
     },
     "optionsSitePreferencesTabHelpTextSecond": {
@@ -1363,12 +1363,12 @@
         "description": "About page link to GitHub."
     },
     "optionsAboutExtensionVersion": {
-        "message": "Phiên bản KeePassXC-Browser:$1",
+        "message": "Phiên bản KEEGO Browser:$1",
         "description": "About page text of extension version."
     },
     "optionsAboutKeePassXCVersion": {
-        "message": "Phiên bản KeePassXC:$1",
-        "description": "About page text of KeePassXC version."
+        "message": "Phiên bản KEEGO:$1",
+        "description": "About page text of KEEGO version."
     },
     "optionsAboutContributors": {
         "message": "Người đóng góp:",
@@ -1439,7 +1439,7 @@
         "description": "Enabled passkeys option text."
     },
     "optionsPasskeysEnableHelpText": {
-        "message": "Cho phép KeePassXC-Browser xử lý yêu cầu Passkeys từ các trang web.",
+        "message": "Cho phép KEEGO Browser xử lý yêu cầu Passkeys từ các trang web.",
         "description": "Passkeys option help text."
     },
     "optionsPasskeysEnableFallback": {
@@ -1467,7 +1467,7 @@
         "description": "Lock database button title text."
     },
     "welcomeText": {
-        "message": "Chào mừng đến với KeePassXC-Browser!",
+        "message": "Chào mừng đến với KEEGO Browser!",
         "description": "Main title of Getting Started page."
     },
     "documentationGettingStarted": {
@@ -1483,11 +1483,11 @@
         "description": "Troubleshooting Guide text."
     },
     "gettingStartedWelcomeText": {
-        "message": "Cảm ơn bạn đã cài đặt KeePassXC-Browser!",
-        "description": "Welcome to KeePassXC-Browser, the official browser extension for KeePassXC."
+        "message": "Cảm ơn bạn đã cài đặt KEEGO Browser!",
+        "description": "Welcome to KEEGO Browser, the official browser extension for KEEGO."
     },
     "gettingStartedSecondWelcomeText": {
-        "message": "Để bắt đầu, vui lòng kết nối tiện ích mở rộng với KeePassXC.",
+        "message": "Để bắt đầu, vui lòng kết nối tiện ích mở rộng với KEEGO.",
         "description": "Please go through the default settings and check all your preferred options."
     },
     "gettingStartedNewUser": {

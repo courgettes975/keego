@@ -54,8 +54,10 @@
 
 const QString BrowserService::KEEPASSXCBROWSER_NAME = QStringLiteral("KeePassXC-Browser Settings");
 const QString BrowserService::KEEPASSXCBROWSER_OLD_NAME = QStringLiteral("keepassxc-browser Settings");
-static const QString KEEPASSXCBROWSER_GROUP_NAME = QStringLiteral("KeePassXC-Browser Passwords");
-static const QString PASSKEYS_DEFAULT_GROUP_NAME = QStringLiteral("KeePassXC-Browser Passkeys");
+static const QString KEEPASSXCBROWSER_GROUP_NAME = QStringLiteral("KEEGO Browser Passwords");
+// KEEGO : ancien nom du groupe (avant le retrait de la marque KeePassXC), toujours reconnu dans les bases existantes
+static const QString LEGACY_BROWSER_GROUP_NAME = QStringLiteral("KeePassXC-Browser Passwords");
+static const QString PASSKEYS_DEFAULT_GROUP_NAME = QStringLiteral("KEEGO Browser Passkeys");
 static int KEEPASSXCBROWSER_DEFAULT_ICON = 1;
 static int KEEPASSXCBROWSER_PASSKEY_ICON = 13;
 // These are for the settings and password conversion
@@ -1281,7 +1283,7 @@ Group* BrowserService::getDefaultEntryGroup(const QSharedPointer<Database>& sele
     }
 
     for (auto* g : rootGroup->groupsRecursive(true)) {
-        if (g->name() == KEEPASSXCBROWSER_GROUP_NAME && !g->isRecycled()) {
+        if ((g->name() == KEEPASSXCBROWSER_GROUP_NAME || g->name() == LEGACY_BROWSER_GROUP_NAME) && !g->isRecycled()) {
             return db->rootGroup()->findGroupByUuid(g->uuid());
         }
     }
