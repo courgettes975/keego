@@ -473,14 +473,14 @@ if(WIN32)
     target_sources(${PROGNAME} PUBLIC ${WIN32_ResourceFiles})
 
 elseif(APPLE AND WITH_APP_BUNDLE)
-    set(MACOSX_BUNDLE_IDENTIFIER org.keepassxc.keepassxc)
-    set(MACOSX_BUNDLE_ICON_NAME keepassxc)
+    # KEEGO fork: own bundle identifier and icon. The upstream provisioning profile and icon asset catalog
+    # (Assets.car) are tied to the upstream identifier and are not shipped.
+    set(MACOSX_BUNDLE_IDENTIFIER org.keego.keego)
+    set(MACOSX_BUNDLE_ICON_NAME keego)
     set(MACOSX_BUNDLE_APPLE_ENTITLEMENTS "${CMAKE_SOURCE_DIR}/share/macosx/keepassxc.entitlements")
     configure_file("${CMAKE_SOURCE_DIR}/share/macosx/Info.plist.in" ${CMAKE_CURRENT_BINARY_DIR}/Info.plist)
-    install(FILES "${CMAKE_SOURCE_DIR}/share/macosx/embedded.provisionprofile" DESTINATION ${BUNDLE_INSTALL_DIR})
     set(MACOSX_BUNDLE_RESOURCE_FILES
-            "${CMAKE_SOURCE_DIR}/share/macosx/Assets.car"
-            "${CMAKE_SOURCE_DIR}/share/macosx/keepassxc.icns"
+            "${CMAKE_SOURCE_DIR}/share/macosx/keego.icns"
     )
     set_target_properties(${PROGNAME} PROPERTIES
             MACOSX_BUNDLE ON

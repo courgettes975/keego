@@ -35,12 +35,12 @@ if(KPXC_FEATURE_BROWSER)
         set(PROXY_APP_DIR "${CMAKE_BINARY_DIR}/src/${PROXY_INSTALL_DIR}")
         add_custom_command(TARGET keepassxc-proxy
                 POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_BINARY_DIR}/keepassxc-proxy ${PROXY_APP_DIR}/keepassxc-proxy
+                COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:keepassxc-proxy> ${PROXY_APP_DIR}/keego-proxy
                 WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/src
-                COMMENT "Copying keepassxc-proxy into app bundle")
+                COMMENT "Copying keego-proxy into app bundle")
 
         set_property(GLOBAL APPEND PROPERTY
-            _MACDEPLOYQT_EXTRA_BINARIES "${PROXY_INSTALL_DIR}/keepassxc-proxy")
+            _MACDEPLOYQT_EXTRA_BINARIES "${PROXY_INSTALL_DIR}/keego-proxy")
     endif()
 
     if(WIN32)

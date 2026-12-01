@@ -1,0 +1,71 @@
+name: KEEGO macOS (non signe)
+
+# Construit KEEGO.app et un .dmg non signe sur un runner macOS Apple Silicon.
+# Declenchement manuel uniquement. Aucun secret n'est utilise : le .dmg n'est ni signe
+# avec un certificat Apple ni notarise (voir docs/keego-macos.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QT_VERSION: "6.8.3"
+  TRIPLET: arm64-osx-dynamic-release
+  MACOS_TARGET: "12"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Outils de build
+        run: brew install ninja pkg-config
+
+      - name: Qt ${{ env.QT_VERSION }}
+        run: |
+          python -m pip install aqtinstall
+          python -m aqt install-qt mac desktop "$QT_VERSION" clang_64 --outputdir "$RUNNER_TEMP/Qt"
+          echo "QT_PREFIX=$RUNNER_TEMP/Qt/$QT_VERSION/macos" >> "$GITHUB_ENV"
+
+      - name: vcpkg
+        run: |
+          git clone https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+
+      - name: Configuration
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET="$TRIPLET" \
+            -DCMAKE_PREFIX_PATH="$QT_PREFIX" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOS_TARGET" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DWITH_TESTS=OFF -DWITH_GUI_TESTS=OFF -DKPXC_FEATURE_DOCS=OFF
+
+      - name: Compilation
+        run: cmake --build build --parallel
+
+      - name: Paquet .dmg
+        working-directory: build
+        run: cpack -G DragNDrop
+
+      - name: Somme de controle
+        working-directory: build
+        run: shasum -a 256 KEEGO-*.dmg | tee KEEGO-macos.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEEGO-macos-arm64-non-signe
+          path: |
+            build/KEEGO-*.dmg
+            build/KEEGO-macos.sha256
+          if-no-files-found: error
