@@ -69,6 +69,18 @@ jobs:
           python -m aqt install-qt mac desktop "$QT_VERSION" clang_64 --outputdir "$RUNNER_TEMP/Qt"
           echo "QT_PREFIX=$RUNNER_TEMP/Qt/$QT_VERSION/macos" >> "$GITHUB_ENV"
 
+      - name: Retirer le framework AGL de Qt
+        # Le SDK macOS recent n'a plus le framework AGL (OpenGL herite) mais les fichiers .prl et CMake de ce
+        # Qt precompile le referencent encore : l'edition de liens echoue avec "framework 'AGL' not found".
+        run: |
+          echo "Fichiers references AGL :"
+          grep -rIl "AGL" "$QT_PREFIX/lib" "$QT_PREFIX/mkspecs" 2>/dev/null | tee "$RUNNER_TEMP/agl-files.txt" || true
+          while IFS= read -r f; do
+            sed -i '' -e 's/-framework AGL//g' -e 's/;-framework;AGL//g' -e 's/-framework;AGL//g' "$f"
+          done < "$RUNNER_TEMP/agl-files.txt"
+          echo "Restant :"
+          grep -rIn "AGL" "$QT_PREFIX/lib" "$QT_PREFIX/mkspecs" 2>/dev/null | cut -c1-200 | head -20 || true
+
       - name: vcpkg
         run: |
           git clone https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"
