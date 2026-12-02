@@ -49,7 +49,10 @@ public:
         Entry* suggestedKeep = nullptr; // most recently modified entry
     };
 
-    static QList<Group> find(const Database* db, const Options& options = Options());
+    // Two overloads instead of a default argument: clang rejects `= Options()` for a nested struct whose
+    // members have default initializers (the enclosing class is still incomplete there).
+    static QList<Group> find(const Database* db);
+    static QList<Group> find(const Database* db, const Options& options);
 
     /** Normalised address used for comparison (exposed for tests). */
     static QString normalizeUrl(const QString& url);

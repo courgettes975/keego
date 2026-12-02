@@ -58,6 +58,11 @@ QString DuplicateFinder::normalizeUrl(const QString& url)
     return result.toLower();
 }
 
+QList<DuplicateFinder::Group> DuplicateFinder::find(const Database* db)
+{
+    return find(db, Options());
+}
+
 QList<DuplicateFinder::Group> DuplicateFinder::find(const Database* db, const Options& options)
 {
     QList<Group> result;
