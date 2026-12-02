@@ -14,6 +14,7 @@ on:
       - "share/macosx/**"
       - "src/**"
       - "CMakeLists.txt"
+      - "browser-extension/extension/**"
 
 permissions:
   contents: read
@@ -23,7 +24,32 @@ env:
   TRIPLET: arm64-osx-dynamic-release
   MACOS_TARGET: "12"
 
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Extension navigateur (Chrome, Edge, Brave) : meme code sur toutes les plateformes.
+  # Livree en .zip a decompresser puis a charger en mode developpeur ; le champ "key" du manifeste
+  # fixe son identifiant. Aucun .crx signe : il exigerait une cle privee, qui ne doit pas etre dans le depot.
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive
+        run: |
+          cd browser-extension/extension
+          zip -r -X "$GITHUB_WORKSPACE/KEEGO-Browser-extension.zip" .
+          cd "$GITHUB_WORKSPACE"
+          sha256sum KEEGO-Browser-extension.zip | tee KEEGO-Browser-extension.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KEEGO-Browser-extension
+          path: |
+            KEEGO-Browser-extension.zip
+            KEEGO-Browser-extension.sha256
+          if-no-files-found: error
+
   build:
     runs-on: macos-latest
     timeout-minutes: 150
