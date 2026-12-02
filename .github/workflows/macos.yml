@@ -12,6 +12,8 @@ on:
     paths:
       - ".github/workflows/macos.yml"
       - "share/macosx/**"
+      - "src/**"
+      - "CMakeLists.txt"
 
 permissions:
   contents: read
@@ -59,7 +61,8 @@ jobs:
             -DWITH_TESTS=OFF -DWITH_GUI_TESTS=OFF -DKPXC_FEATURE_DOCS=OFF
 
       - name: Compilation
-        run: cmake --build build --parallel
+        # -k 0 : continue apres une erreur pour lister toutes les erreurs en un seul passage
+        run: cmake --build build --parallel -- -k 0
 
       - name: Paquet .dmg
         working-directory: build
