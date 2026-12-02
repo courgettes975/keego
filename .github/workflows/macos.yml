@@ -5,6 +5,13 @@ name: KEEGO macOS (non signe)
 # avec un certificat Apple ni notarise (voir docs/keego-macos.md).
 on:
   workflow_dispatch:
+  # Tant que ce fichier n'est pas sur la branche par defaut, GitHub ne propose pas le lancement manuel :
+  # on declenche donc aussi sur un push de la branche de travail, limite aux fichiers macOS.
+  push:
+    branches: [feature/11-hardware-pki]
+    paths:
+      - ".github/workflows/macos.yml"
+      - "share/macosx/**"
 
 permissions:
   contents: read
