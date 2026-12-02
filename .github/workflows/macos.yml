@@ -111,6 +111,27 @@ jobs:
         working-directory: build
         run: cpack -G DragNDrop
 
+      - name: Signature ad hoc et reconstruction du .dmg
+        # macdeployqt modifie les binaires apres la compilation : sur Apple Silicon, une signature absente ou
+        # invalide fait tuer l'application au lancement ("killed"). On scelle donc tout le bundle avec une
+        # signature ad hoc ("-") : aucun certificat ni compte Apple. Pas de runtime durci (la validation des
+        # bibliotheques refuserait les .dylib de Qt signees ad hoc) ni d'entitlements de KeePassXC.
+        working-directory: build
+        run: |
+          DMG=$(ls KEEGO-*.dmg | head -n 1)
+          MNT="$RUNNER_TEMP/dmg-mnt"; STAGE="$RUNNER_TEMP/dmg-stage"
+          rm -rf "$MNT" "$STAGE"; mkdir -p "$MNT" "$STAGE"
+          hdiutil attach "$DMG" -mountpoint "$MNT" -nobrowse -readonly
+          ditto "$MNT/KEEGO.app" "$STAGE/KEEGO.app"
+          hdiutil detach "$MNT"
+          xattr -cr "$STAGE/KEEGO.app"
+          codesign --force --deep --sign - "$STAGE/KEEGO.app"
+          codesign --verify --deep --strict --verbose=2 "$STAGE/KEEGO.app"
+          codesign -dv --verbose=2 "$STAGE/KEEGO.app" 2>&1 | head -12
+          ln -s /Applications "$STAGE/Applications"
+          rm -f "$DMG"
+          hdiutil create -volname KEEGO -srcfolder "$STAGE" -ov -format UDBZ "$DMG"
+
       - name: Somme de controle
         working-directory: build
         run: shasum -a 256 KEEGO-*.dmg | tee KEEGO-macos.sha256
