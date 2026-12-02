@@ -78,6 +78,11 @@ jobs:
           while IFS= read -r f; do
             sed -i '' -e 's/-framework AGL//g' -e 's/;-framework;AGL//g' -e 's/-framework;AGL//g' "$f"
           done < "$RUNNER_TEMP/agl-files.txt"
+          # Cause reelle : FindWrapOpenGL.cmake trouve un dossier AGL.framework sans bibliotheque dans le SDK et
+          # ajoute "-framework AGL" a l'edition de liens. On force "non trouve".
+          sed -i '' 's/find_library(WrapOpenGL_AGL NAMES AGL)/set(WrapOpenGL_AGL "WrapOpenGL_AGL-NOTFOUND")/' \
+            "$QT_PREFIX/lib/cmake/Qt6/FindWrapOpenGL.cmake"
+          grep -n "WrapOpenGL_AGL" "$QT_PREFIX/lib/cmake/Qt6/FindWrapOpenGL.cmake" || true
           echo "Restant :"
           grep -rIn "AGL" "$QT_PREFIX/lib" "$QT_PREFIX/mkspecs" 2>/dev/null | cut -c1-200 | head -20 || true
 
