@@ -47,6 +47,7 @@ protected:
 private slots:
     void importCertificate();
     void copyFingerprint();
+    void deleteCertificate();
     void updateButtons();
 
 private:
@@ -58,6 +59,7 @@ private:
     QPointer<QLabel> m_summary;
     QPointer<QPushButton> m_importButton;
     QPointer<QPushButton> m_copyButton;
+    QPointer<QPushButton> m_deleteButton;
 };
 
 #endif // KEEGO_REPORTSWIDGETCERTIFICATES_H

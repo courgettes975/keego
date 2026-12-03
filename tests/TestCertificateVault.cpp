@@ -27,6 +27,7 @@
 #include "core/EntryAttachments.h"
 #include "core/EntryAttributes.h"
 #include "core/Group.h"
+#include "core/Metadata.h"
 #include "crypto/Crypto.h"
 
 namespace
@@ -71,6 +72,9 @@ private slots:
     void testImportBundleOneEntryPerCertificate();
     void testImportBundleSkipsDuplicates();
     void testImportBundleKeepsKeyFileWhole();
+    void testRemoveToRecycleBin();
+    void testRemovePermanent();
+    void testRemoveRefusesOtherEntries();
 };
 
 QTEST_GUILESS_MAIN(TestCertificateVault)
@@ -206,6 +210,8 @@ void TestCertificateVault::testImportCreatesEntry()
 
     QCOMPARE(entry->title(), QString("KEEGO Test Valid"));
     QCOMPARE(entry->group()->name(), QString("Certificates"));
+    QVERIFY(!entry->uuid().isNull());
+    QVERIFY(!entry->group()->uuid().isNull());
     QVERIFY(entry->attachments()->hasKey("test-withkey.pem"));
     QCOMPARE(entry->attachments()->value("test-withkey.pem"), file("test-withkey.pem"));
     QVERIFY(entry->timeInfo().expires());
@@ -390,6 +396,50 @@ void TestCertificateVault::testImportBundleKeepsKeyFileWhole()
     QCOMPARE(result.imported, 1);
     QCOMPARE(result.entries.first()->attachments()->value("k.pem"), file("test-withkey.pem"));
     QVERIFY(CertificateVault::items(&db).first().info.hasPrivateKey);
+}
+
+void TestCertificateVault::testRemoveToRecycleBin()
+{
+    Database db;
+    db.metadata()->setRecycleBinEnabled(true);
+    auto* entry = CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
+    QVERIFY(entry);
+    QVERIFY(!CertificateVault::deletesPermanently(&db));
+    QVERIFY(CertificateVault::remove(&db, entry));
+    QVERIFY(entry->isRecycled()); // still exists, in the recycle bin
+    QVERIFY(CertificateVault::items(&db).isEmpty());
+    QVERIFY(CertificateVault::expiring(&db, 100000).isEmpty());
+    // a recycled certificate does not block a new import of the same file
+    QVERIFY(CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr));
+}
+
+void TestCertificateVault::testRemovePermanent()
+{
+    Database db;
+    db.metadata()->setRecycleBinEnabled(false);
+    auto* entry = CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
+    QVERIFY(entry);
+    const QUuid uuid = entry->uuid();
+    QVERIFY(CertificateVault::deletesPermanently(&db));
+    QVERIFY(CertificateVault::remove(&db, entry));
+    QVERIFY(!db.rootGroup()->findEntryByUuid(uuid));
+    QVERIFY(CertificateVault::items(&db).isEmpty());
+}
+
+void TestCertificateVault::testRemoveRefusesOtherEntries()
+{
+    Database db;
+    auto* normal = new Entry();
+    normal->setGroup(db.rootGroup());
+    QVERIFY(!CertificateVault::remove(&db, normal)); // not a vault entry: untouched
+    QVERIFY(!normal->isRecycled());
+    QVERIFY(!CertificateVault::remove(&db, nullptr));
+
+    // an entry of another database is refused
+    Database other;
+    auto* foreign = CertificateVault::importData(&other, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
+    QVERIFY(!CertificateVault::remove(&db, foreign));
+    QCOMPARE(CertificateVault::items(&other).size(), 1);
 }
 
 #include "TestCertificateVault.moc"

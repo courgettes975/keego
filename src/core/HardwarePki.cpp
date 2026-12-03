@@ -123,6 +123,7 @@ namespace
             return existing;
         }
         auto* group = new Group();
+        group->setUuid(QUuid::createUuid());
         group->setName(name);
         group->setParent(root);
         return group;
@@ -380,6 +381,7 @@ Entry* HardwarePki::associate(Database* db,
             }
         }
         entry = new Entry();
+        entry->setUuid(QUuid::createUuid());
         entry->setGroup(pkiGroup(db));
         entry->setTitle(!info.commonName.isEmpty() ? info.commonName
                                                    : (!certificate.label.isEmpty() ? certificate.label : tr("Certificate")));

@@ -67,6 +67,14 @@ namespace CertificateVault
     BundleResult importBundle(Database* db, Group* target, const QString& fileName, const QByteArray& data, const QString& password);
 
     bool isVaultEntry(const Entry* entry);
+
+    /**
+     * Removes a vault entry: moved to the recycle bin, or DELETED for good when the database has no recycle bin
+     * (check deletesPermanently() first). Returns false, and does nothing, for an entry that is not a vault item.
+     */
+    bool remove(Database* db, Entry* entry);
+    /** True when remove() deletes for good (recycle bin disabled). */
+    bool deletesPermanently(const Database* db);
     /** All vault items of a database (recycle bin excluded), soonest expiry first. */
     QList<Item> items(const Database* db);
     /** Items expired or expiring within `days` days. */

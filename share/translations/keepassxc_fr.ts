@@ -11492,6 +11492,34 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <source>%n already in the vault (skipped).</source>
         <translation><numerusform>%n déjà dans le coffre (ignoré).</numerusform><numerusform>%n déjà dans le coffre (ignorés).</numerusform><numerusform>%n déjà dans le coffre (ignorés).</numerusform></translation>
     </message>
+    <message>
+        <source>Delete certificate…</source>
+        <translation>Supprimer le certificat…</translation>
+    </message>
+    <message>
+        <source>Delete certificate</source>
+        <translation>Supprimer le certificat</translation>
+    </message>
+    <message>
+        <source>Delete the certificate "%1" (SHA-256 %2)?</source>
+        <translation>Supprimer le certificat « %1 » (SHA-256 %2) ?</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;This database has no recycle bin: the entry, its file and the stored password are deleted for good. This cannot be undone.&lt;/b&gt;</source>
+        <translation>&lt;b&gt;Cette base n’a pas de corbeille : l’entrée, son fichier et le mot de passe enregistré sont supprimés définitivement. Cette action est irréversible.&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>The entry, with its file and stored password, is moved to the recycle bin.</source>
+        <translation>L’entrée, avec son fichier et le mot de passe enregistré, est placée dans la corbeille.</translation>
+    </message>
+    <message>
+        <source>Delete permanently</source>
+        <translation>Supprimer définitivement</translation>
+    </message>
+    <message>
+        <source>Move to recycle bin</source>
+        <translation>Placer dans la corbeille</translation>
+    </message>
 </context>
 <context>
     <name>SshKeyManager</name>

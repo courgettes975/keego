@@ -22,6 +22,7 @@
 #include "core/EntryAttachments.h"
 #include "core/EntryAttributes.h"
 #include "core/Group.h"
+#include "core/Metadata.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -56,6 +57,7 @@ namespace
             return existing;
         }
         auto* group = new Group();
+        group->setUuid(QUuid::createUuid());
         group->setName(name);
         group->setParent(root);
         return group;
@@ -79,6 +81,7 @@ namespace
                        const QString& password)
     {
         auto* entry = new Entry();
+        entry->setUuid(QUuid::createUuid());
         entry->setGroup(target ? target : vaultGroup(db));
         entry->setTitle(info.commonName.isEmpty() ? baseName : info.commonName);
         entry->setTags(QStringLiteral("certificate"));
@@ -253,6 +256,21 @@ QList<CertificateVault::Item> CertificateVault::items(const Database* db)
     }
     std::sort(result.begin(), result.end(), [](const Item& x, const Item& y) { return x.info.notAfter < y.info.notAfter; });
     return result;
+}
+
+bool CertificateVault::remove(Database* db, Entry* entry)
+{
+    if (!db || !entry || !isVaultEntry(entry) || entry->isRecycled() || !db->rootGroup()
+        || db->rootGroup()->findEntryByUuid(entry->uuid()) != entry) {
+        return false;
+    }
+    db->recycleEntry(entry);
+    return true;
+}
+
+bool CertificateVault::deletesPermanently(const Database* db)
+{
+    return db && db->metadata() && !db->metadata()->recycleBinEnabled();
 }
 
 QList<CertificateVault::Item> CertificateVault::expiring(const Database* db, int days, const QDateTime& now)

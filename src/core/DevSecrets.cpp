@@ -169,6 +169,7 @@ namespace
             return existing;
         }
         auto* group = new Group();
+        group->setUuid(QUuid::createUuid());
         group->setName(name);
         group->setParent(root);
         return group;
@@ -516,6 +517,7 @@ Entry* DevSecrets::create(Database* db, Group* target, const Spec& spec, QString
     }
 
     auto* entry = new Entry();
+    entry->setUuid(QUuid::createUuid());
     entry->setGroup(target ? target : devGroup(db));
     entry->setTitle(spec.title.trimmed().isEmpty() ? kindLabel(spec.kind) : spec.title.trimmed());
     entry->setTags(QStringLiteral("dev"));

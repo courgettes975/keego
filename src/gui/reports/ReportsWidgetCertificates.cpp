@@ -21,6 +21,7 @@
 #include "core/Config.h"
 #include "core/Database.h"
 #include "core/Entry.h"
+#include "core/Group.h"
 #include "gui/Clipboard.h"
 
 #include <QBrush>
@@ -44,6 +45,7 @@
 namespace
 {
     constexpr int FingerprintRole = Qt::UserRole + 1;
+    constexpr int UuidRole = Qt::UserRole + 2;
 } // namespace
 
 ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
@@ -52,6 +54,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     , m_summary(new QLabel(this))
     , m_importButton(new QPushButton(tr("Import certificates…"), this))
     , m_copyButton(new QPushButton(tr("Copy SHA-256 fingerprint"), this))
+    , m_deleteButton(new QPushButton(tr("Delete certificate…"), this))
 {
     setAcceptDrops(true);
     auto* layout = new QVBoxLayout(this);
@@ -74,6 +77,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     layout->addWidget(m_summary);
 
     auto* bottom = new QHBoxLayout();
+    bottom->addWidget(m_deleteButton);
     bottom->addStretch();
     bottom->addWidget(m_copyButton);
     bottom->addWidget(m_importButton);
@@ -81,6 +85,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
 
     connect(m_importButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::importCertificate);
     connect(m_copyButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::copyFingerprint);
+    connect(m_deleteButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::deleteCertificate);
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &ReportsWidgetCertificates::updateButtons);
     updateButtons();
 }
@@ -97,8 +102,47 @@ void ReportsWidgetCertificates::saveSettings()
 
 void ReportsWidgetCertificates::updateButtons()
 {
-    m_copyButton->setEnabled(m_tree->currentItem() && m_tree->currentItem()->isSelected());
+    const bool selected = m_tree->currentItem() && m_tree->currentItem()->isSelected();
+    m_copyButton->setEnabled(selected);
+    m_deleteButton->setEnabled(selected && m_db);
     m_importButton->setEnabled(static_cast<bool>(m_db));
+}
+
+void ReportsWidgetCertificates::deleteCertificate()
+{
+    auto* item = m_tree->currentItem();
+    if (!m_db || !item || !m_db->rootGroup()) {
+        return;
+    }
+    Entry* entry = m_db->rootGroup()->findEntryByUuid(item->data(0, UuidRole).toUuid());
+    if (!entry || !CertificateVault::isVaultEntry(entry)) {
+        refresh(); // the entry was changed or removed elsewhere
+        return;
+    }
+
+    const bool permanent = CertificateVault::deletesPermanently(m_db.data());
+    QString text = tr("Delete the certificate \"%1\" (SHA-256 %2)?")
+                       .arg(item->text(0).toHtmlEscaped(), item->data(0, FingerprintRole).toString());
+    text += QStringLiteral("<br><br>");
+    text += permanent ? tr("<b>This database has no recycle bin: the entry, its file and the stored password are "
+                           "deleted for good. This cannot be undone.</b>")
+                      : tr("The entry, with its file and stored password, is moved to the recycle bin.");
+    QMessageBox box(permanent ? QMessageBox::Warning : QMessageBox::Question,
+                    tr("Delete certificate"),
+                    text,
+                    QMessageBox::Cancel,
+                    this);
+    box.setTextFormat(Qt::RichText);
+    auto* deleteButton = box.addButton(permanent ? tr("Delete permanently") : tr("Move to recycle bin"),
+                                       QMessageBox::DestructiveRole);
+    box.setDefaultButton(QMessageBox::Cancel);
+    box.exec();
+    if (box.clickedButton() != deleteButton) {
+        return;
+    }
+
+    CertificateVault::remove(m_db.data(), entry);
+    refresh();
 }
 
 void ReportsWidgetCertificates::refresh()
@@ -125,6 +169,7 @@ void ReportsWidgetCertificates::refresh()
         row->setText(4, item.info.isExpired() ? tr("Expired") : QString::number(days));
         row->setText(5, item.info.hasPrivateKey ? tr("Yes") : tr("No"));
         row->setData(0, FingerprintRole, item.info.sha256);
+        row->setData(0, UuidRole, item.entry->uuid());
         row->setToolTip(0, item.info.subject);
         QBrush brush;
         if (item.info.isExpired()) {
