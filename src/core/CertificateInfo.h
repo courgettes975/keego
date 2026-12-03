@@ -34,7 +34,8 @@ struct CertificateInfo
     QDateTime notBefore;       // UTC
     QDateTime notAfter;        // UTC
     bool hasPrivateKey = false; // the file also carries a private key (PEM block or PKCS#12 key)
-    QString format;            // "PEM", "DER" or "PKCS#12"
+    QString format;            // "PEM", "DER", "PKCS#7" or "PKCS#12"
+    QByteArray der;            // DER encoding of the certificate itself (public data), empty when rebuilt from a vault entry
 
     bool isValid() const
     {
@@ -50,10 +51,12 @@ struct CertificateInfo
 };
 
 /**
- * Reads certificates from .pem, .crt, .cer, .der, .p12 and .pfx files.
+ * Reads certificates from .pem, .crt, .cer, .cert, .der, .p7b, .p7c, .p12 and .pfx files. The content decides,
+ * not the extension.
  *
- * - PEM: every CERTIFICATE block is read; a private key block is only detected (hasPrivateKey), never parsed.
- * - DER: one certificate.
+ * - PEM: every CERTIFICATE (or TRUSTED/X509 CERTIFICATE) and PKCS7 block is read, text around the blocks is
+ *   ignored; a private key block is only detected (hasPrivateKey), never parsed.
+ * - DER: one certificate, or a PKCS#7 / .p7b (SignedData without signature) with several.
  * - PKCS#12 (needs the password, may be empty): Windows only, through the system crypto API, in memory:
  *   the keys are NOT persisted in any Windows key container (PKCS12_NO_PERSIST_KEY).
  * Passwords and key material are never logged.

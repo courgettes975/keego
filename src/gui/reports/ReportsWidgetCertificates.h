@@ -20,9 +20,12 @@
 
 #include <QPointer>
 #include <QSharedPointer>
+#include <QStringList>
 #include <QWidget>
 
 class Database;
+class QDragEnterEvent;
+class QDropEvent;
 class QLabel;
 class QPushButton;
 class QTreeWidget;
@@ -37,6 +40,10 @@ public:
     void loadSettings(QSharedPointer<Database> db);
     void saveSettings();
 
+protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+
 private slots:
     void importCertificate();
     void copyFingerprint();
@@ -44,6 +51,7 @@ private slots:
 
 private:
     void refresh();
+    void importFiles(const QStringList& paths);
 
     QSharedPointer<Database> m_db;
     QPointer<QTreeWidget> m_tree;

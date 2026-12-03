@@ -25,7 +25,7 @@ class Entry;
 class Group;
 
 /**
- * Certificate vault: certificates (.p12/.pfx/.pem/.cer/.crt/.der) stored as ordinary database entries.
+ * Certificate vault: certificates (.p12/.pfx/.pem/.cer/.crt/.der/.p7b) stored as ordinary database entries.
  *
  * KEEGO extension, optional and documented (docs/keego-certificate-vault.md). Nothing new is added to the
  * file format: an entry is a vault item when it carries the custom attribute "KEEGO.Certificate" = "1".
@@ -51,6 +51,20 @@ namespace CertificateVault
                       const QString& password,
                       QString* error);
     Entry* importFile(Database* db, Group* target, const QString& path, const QString& password, QString* error);
+
+    struct BundleResult
+    {
+        QList<Entry*> entries; // created entries
+        int imported = 0;
+        int duplicates = 0; // certificates already in the vault (skipped)
+        QString error;      // set when nothing could be read or imported
+    };
+    /**
+     * Imports every certificate of a file. A chain or bundle without private key (.p7b, PEM with several blocks)
+     * gives one entry per certificate; a PKCS#12 file, a file with a private key or a single certificate is kept
+     * whole as one entry. Certificates already in the vault are skipped and counted, not an error.
+     */
+    BundleResult importBundle(Database* db, Group* target, const QString& fileName, const QByteArray& data, const QString& password);
 
     bool isVaultEntry(const Entry* entry);
     /** All vault items of a database (recycle bin excluded), soonest expiry first. */

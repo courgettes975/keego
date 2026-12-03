@@ -24,6 +24,10 @@
 #include "gui/Clipboard.h"
 
 #include <QBrush>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QFileInfo>
+#include <QMimeData>
 #include <QFile>
 #include <QFileDialog>
 #include <QHBoxLayout>
@@ -46,14 +50,15 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     : QWidget(parent)
     , m_tree(new QTreeWidget(this))
     , m_summary(new QLabel(this))
-    , m_importButton(new QPushButton(tr("Import a certificate…"), this))
+    , m_importButton(new QPushButton(tr("Import certificates…"), this))
     , m_copyButton(new QPushButton(tr("Copy SHA-256 fingerprint"), this))
 {
+    setAcceptDrops(true);
     auto* layout = new QVBoxLayout(this);
 
     auto* intro = new QLabel(tr("Certificates are stored as entries of this database, encrypted with it. "
                                 "The file is an attachment of the entry; the password of a .p12/.pfx file is "
-                                "kept in the entry's password field."),
+                                "kept in the entry's password field. Accepted: .pem .crt .cer .der .p7b .p12 .pfx."),
                              this);
     intro->setWordWrap(true);
     layout->addWidget(intro);
@@ -137,7 +142,7 @@ void ReportsWidgetCertificates::refresh()
     }
 
     if (items.isEmpty()) {
-        m_summary->setText(tr("No certificate in this database. Use \"Import a certificate…\"."));
+        m_summary->setText(tr("No certificate in this database. Use \"Import certificates…\" or drop files here."));
     } else {
         m_summary->setText(tr("%n certificate(s).", "", items.size()) + QLatin1Char(' ')
                            + tr("%1 expired, %2 expiring within %3 day(s).").arg(expired).arg(soon).arg(alertDays));
@@ -159,41 +164,90 @@ void ReportsWidgetCertificates::importCertificate()
     if (!m_db) {
         return;
     }
-    const QString path = QFileDialog::getOpenFileName(
+    const QStringList paths = QFileDialog::getOpenFileNames(
         this,
-        tr("Import a certificate"),
+        tr("Import certificates"),
         QString(),
-        tr("Certificates (*.p12 *.pfx *.pem *.crt *.cer *.der);;All files (*)"));
-    if (path.isEmpty()) {
+        tr("Certificates (*.pem *.crt *.cer *.cert *.der *.p7b *.p7c *.p12 *.pfx);;All files (*)"));
+    importFiles(paths);
+}
+
+void ReportsWidgetCertificates::importFiles(const QStringList& paths)
+{
+    if (!m_db || paths.isEmpty()) {
         return;
     }
 
-    QFile f(path);
-    QByteArray data;
-    if (f.open(QIODevice::ReadOnly) && f.size() <= CertificateParser::MaxFileSize) {
-        data = f.readAll();
-    }
+    int imported = 0;
+    int duplicates = 0;
+    QStringList failures;
+    for (const auto& path : paths) {
+        const QString name = QFileInfo(path).fileName();
+        QFile f(path);
+        QByteArray data;
+        if (f.open(QIODevice::ReadOnly) && f.size() <= CertificateParser::MaxFileSize) {
+            data = f.readAll();
+        }
+        if (data.isEmpty()) {
+            failures << tr("%1: the file is empty, too large or cannot be read.").arg(name);
+            continue;
+        }
 
-    QString password;
-    if (CertificateParser::looksLikePkcs12(path, data)) {
-        bool ok = false;
-        password = QInputDialog::getText(this,
-                                         tr("PKCS#12 password"),
-                                         tr("Password of the .p12/.pfx file (leave empty if none):"),
-                                         QLineEdit::Password,
-                                         QString(),
-                                         &ok);
-        if (!ok) {
-            return;
+        QString password;
+        if (CertificateParser::looksLikePkcs12(path, data)) {
+            bool ok = false;
+            password = QInputDialog::getText(this,
+                                             tr("PKCS#12 password"),
+                                             tr("Password of %1 (leave empty if none):").arg(name),
+                                             QLineEdit::Password,
+                                             QString(),
+                                             &ok);
+            if (!ok) {
+                continue; // the user skips this file
+            }
+        }
+
+        const auto result = CertificateVault::importBundle(m_db.data(), nullptr, path, data, password);
+        password.fill(QLatin1Char('\0')); // best effort
+        imported += result.imported;
+        duplicates += result.duplicates;
+        if (!result.error.isEmpty()) {
+            failures << QStringLiteral("%1: %2").arg(name, result.error);
         }
     }
 
-    QString error;
-    auto* entry = CertificateVault::importData(m_db.data(), nullptr, path, data, password, &error);
-    password.fill(QLatin1Char('\0')); // best effort
-    if (!entry) {
-        QMessageBox::warning(this, tr("Import a certificate"), error);
-        return;
-    }
     refresh();
+
+    QString message = tr("%n certificate(s) imported.", "", imported);
+    if (duplicates > 0) {
+        message += QLatin1Char(' ') + tr("%n already in the vault (skipped).", "", duplicates);
+    }
+    if (!failures.isEmpty()) {
+        message += QStringLiteral("\n\n") + failures.join(QLatin1Char('\n'));
+        QMessageBox::warning(this, tr("Import certificates"), message);
+    } else if (paths.size() > 1 || imported == 0) {
+        QMessageBox::information(this, tr("Import certificates"), message);
+    }
+    m_summary->setToolTip(message);
+}
+
+void ReportsWidgetCertificates::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (m_db && event->mimeData()->hasUrls()) {
+        event->acceptProposedAction();
+    }
+}
+
+void ReportsWidgetCertificates::dropEvent(QDropEvent* event)
+{
+    QStringList paths;
+    for (const auto& url : event->mimeData()->urls()) {
+        if (url.isLocalFile()) {
+            paths << url.toLocalFile();
+        }
+    }
+    if (!paths.isEmpty()) {
+        event->acceptProposedAction();
+        importFiles(paths);
+    }
 }

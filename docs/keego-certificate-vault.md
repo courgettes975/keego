@@ -3,7 +3,7 @@
 Branche : `feature/06-certificate-vault`. Extension KEEGO, optionnelle, non officielle.
 
 ## 1. Ce que c'est
-Un coffre pour des certificats X.509 (`.p12`, `.pfx`, `.pem`, `.cer`, `.crt`, `.der`) **dans la base de données**, sans nouveau format de fichier :
+Un coffre pour des certificats X.509 (`.pem`, `.crt`, `.cer`, `.cert`, `.der`, `.p7b`, `.p7c`, `.p12`, `.pfx`) **dans la base de données**, sans nouveau format de fichier :
 - le fichier du certificat est une **pièce jointe** d'une entrée ordinaire (chiffrée avec la base comme toute pièce jointe) ;
 - l'entrée porte l'attribut personnalisé `KEEGO.Certificate = 1` (marqueur) et des attributs publics : `KEEGO.Certificate.Subject`, `.Issuer`, `.Serial`, `.SHA256`, `.NotBefore`, `.NotAfter`, `.Format`, `.HasPrivateKey`, `.File` ;
 - la date d'expiration de l'entrée est réglée sur `notAfter` : les fonctions d'expiration de KeePassXC s'appliquent aussi (recherche « expirée », message à l'ouverture) ;
@@ -12,17 +12,19 @@ Un coffre pour des certificats X.509 (`.p12`, `.pfx`, `.pem`, `.cer`, `.crt`, `.
 Un KeePassXC sans cette extension voit simplement des entrées avec une pièce jointe.
 
 ## 2. Utilisation
-- Base de données > Relevés > **Certificats** : liste (nom, émetteur, SHA-256, expiration, jours restants, clé privée oui/non), rouge = expiré, orange = expire bientôt ; bouton **Importer un certificat…** ; bouton **Copier l'empreinte SHA-256**.
+- Base de données > Relevés > **Certificats** : liste (nom, émetteur, SHA-256, expiration, jours restants, clé privée oui/non), rouge = expiré, orange = expire bientôt ; bouton **Importer des certificats…** (sélection de plusieurs fichiers) ou glisser-déposer des fichiers sur la page ; un récapitulatif indique les certificats importés, ceux déjà présents (ignorés) et les erreurs ; bouton **Copier l'empreinte SHA-256**.
 - Alerte à la première ouverture de la base : « N certificat(s) expirent dans moins de X jours ». Réglage : Paramètres > Sécurité > « Avertir des certificats qui expirent dans » (30 jours par défaut, `Jamais` pour désactiver).
 - Récupérer un fichier : onglet Avancé de l'entrée, pièce jointe, enregistrer (fonction existante).
 
 ## 3. Lecture des fichiers
 | Format | Moyen | Remarques |
 |---|---|---|
-| PEM | Botan (X.509) | tous les blocs `CERTIFICATE` ; un bloc `PRIVATE KEY` est seulement détecté (jamais analysé ni affiché) |
+| PEM | Botan (X.509) | blocs `CERTIFICATE`, `TRUSTED CERTIFICATE`, `X509 CERTIFICATE` et `PKCS7` ; le texte autour des blocs (sortie `openssl`, « Bag Attributes ») est ignoré ; un bloc `PRIVATE KEY` est seulement détecté (jamais analysé ni affiché) |
 | DER | Botan | un certificat |
+| PKCS#7 (`.p7b`, `.p7c`, DER ou PEM) | lecteur DER minimal de KEEGO + Botan | liste de certificats d'un `SignedData` (chaîne, export Windows) ; encodage BER à longueur indéfinie non pris en charge |
 | PKCS#12 | API Windows (`PFXImportCertStore`), **Windows seulement** | en mémoire, `PKCS12_NO_PERSIST_KEY` : aucun conteneur de clé Windows n'est créé ; mot de passe demandé (vide accepté) |
-Pour un fichier à plusieurs certificats (chaîne), l'entrée décrit celui qui a une clé privée, sinon le premier. Taille maximale 5 Mio. Un même certificat (même SHA-256) ne peut être importé qu'une fois, quel que soit le format.
+Le contenu du fichier décide du format, pas l'extension : un PEM enregistré en `.txt` ou sans extension est accepté.
+Fichier à plusieurs certificats **sans clé privée** (`.p7b`, PEM regroupant une chaîne) : une entrée par certificat, chacune avec son propre fichier PEM en pièce jointe. Fichier avec clé privée ou PKCS#12 : conservé entier dans une seule entrée, qui décrit le certificat ayant la clé privée, sinon le premier. Taille maximale 5 Mio. Un même certificat (même SHA-256) ne peut être importé qu'une fois, quel que soit le format.
 
 ## 4. Sécurité : ce qui est garanti, ce qui ne l'est pas
 - Pas de réseau, pas de vérification de révocation (OCSP/CRL), **pas de validation de chaîne de confiance** : l'outil affiche et surveille, il ne dit pas si un certificat est « de confiance ».
@@ -33,5 +35,5 @@ Pour un fichier à plusieurs certificats (chaîne), l'entrée décrit celui qui 
 - Hors périmètre actuel : export du certificat seul (sans clé) depuis la page, renouvellement, import depuis le magasin Windows, support PKCS#12 hors Windows.
 
 ## 5. Tests
-`tests/TestCertificateVault.cpp` (17 cas) : PEM, PEM avec clé, DER, PKCS#12 (mot de passe, mauvais mot de passe, vide), certificat expiré, arithmétique des jours, fichiers invalides ou trop gros, noms de fichiers, création d'entrée (pièce jointe, expiration, aucun matériel de clé dans les attributs), mot de passe `.p12` uniquement dans le champ mot de passe, refus des doublons, alertes, entrées non marquées ignorées.
-Les certificats de test sont des clés jetables, générées en mémoire par `tests/data/certs/make-fixtures.ps1` (aucun magasin Windows touché) ; ne jamais les réutiliser.
+`tests/TestCertificateVault.cpp` (26 cas) : PEM, PEM avec clé, DER, PKCS#12 (mot de passe, mauvais mot de passe, vide), certificat expiré, arithmétique des jours, fichiers invalides ou trop gros, noms de fichiers, création d'entrée (pièce jointe, expiration, aucun matériel de clé dans les attributs), mot de passe `.p12` uniquement dans le champ mot de passe, refus des doublons, alertes, entrées non marquées ignorées, chaînes PEM, PEM précédé de texte, PKCS#7 DER et PEM, PKCS#7 tronqué ou invalide, import selon le contenu et non l'extension, import par lot (une entrée par certificat, doublons ignorés, fichier avec clé conservé entier).
+Les certificats de test sont des clés jetables, générées en mémoire par `tests/data/certs/make-fixtures.ps1` (aucun magasin Windows touché) ; ne jamais les réutiliser. `test-bundle.pem`, `test-chain.p7b` et `test-chain-pem.p7b` regroupent les certificats publics `test-valid` et `test-expired` (générés avec `openssl crl2pkcs7 -nocrl`).

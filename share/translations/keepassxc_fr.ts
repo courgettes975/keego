@@ -11405,16 +11405,16 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
 <context>
     <name>ReportsWidgetCertificates</name>
     <message>
-        <source>Import a certificate…</source>
-        <translation>Importer un certificat…</translation>
+        <source>Import certificates…</source>
+        <translation>Importer des certificats…</translation>
     </message>
     <message>
         <source>Copy SHA-256 fingerprint</source>
         <translation>Copier l’empreinte SHA-256</translation>
     </message>
     <message>
-        <source>Certificates are stored as entries of this database, encrypted with it. The file is an attachment of the entry; the password of a .p12/.pfx file is kept in the entry's password field.</source>
-        <translation>Les certificats sont stockés comme des entrées de cette base, chiffrées avec elle. Le fichier est une pièce jointe de l’entrée ; le mot de passe d’un fichier .p12/.pfx est conservé dans le champ mot de passe de l’entrée.</translation>
+        <source>Certificates are stored as entries of this database, encrypted with it. The file is an attachment of the entry; the password of a .p12/.pfx file is kept in the entry's password field. Accepted: .pem .crt .cer .der .p7b .p12 .pfx.</source>
+        <translation>Les certificats sont stockés comme des entrées de cette base, chiffrées avec elle. Le fichier est une pièce jointe de l’entrée ; le mot de passe d’un fichier .p12/.pfx est conservé dans le champ mot de passe de l’entrée. Formats acceptés : .pem .crt .cer .der .p7b .p12 .pfx.</translation>
     </message>
     <message>
         <source>Name</source>
@@ -11453,8 +11453,8 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <translation>Non</translation>
     </message>
     <message>
-        <source>No certificate in this database. Use "Import a certificate…".</source>
-        <translation>Aucun certificat dans cette base. Utilisez « Importer un certificat… ».</translation>
+        <source>No certificate in this database. Use "Import certificates…" or drop files here.</source>
+        <translation>Aucun certificat dans cette base. Utilisez « Importer des certificats… » ou déposez des fichiers ici.</translation>
     </message>
     <message numerus="yes">
         <source>%n certificate(s).</source>
@@ -11465,20 +11465,32 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <translation>%1 expiré(s), %2 expirant dans moins de %3 jour(s).</translation>
     </message>
     <message>
-        <source>Import a certificate</source>
-        <translation>Importer un certificat</translation>
+        <source>Import certificates</source>
+        <translation>Importer des certificats</translation>
     </message>
     <message>
-        <source>Certificates (*.p12 *.pfx *.pem *.crt *.cer *.der);;All files (*)</source>
-        <translation>Certificats (*.p12 *.pfx *.pem *.crt *.cer *.der);;Tous les fichiers (*)</translation>
+        <source>Certificates (*.pem *.crt *.cer *.cert *.der *.p7b *.p7c *.p12 *.pfx);;All files (*)</source>
+        <translation>Certificats (*.pem *.crt *.cer *.cert *.der *.p7b *.p7c *.p12 *.pfx);;Tous les fichiers (*)</translation>
     </message>
     <message>
         <source>PKCS#12 password</source>
         <translation>Mot de passe PKCS#12</translation>
     </message>
     <message>
-        <source>Password of the .p12/.pfx file (leave empty if none):</source>
-        <translation>Mot de passe du fichier .p12/.pfx (laisser vide s’il n’y en a pas) :</translation>
+        <source>Password of %1 (leave empty if none):</source>
+        <translation>Mot de passe de %1 (laisser vide s’il n’y en a pas) :</translation>
+    </message>
+    <message>
+        <source>%1: the file is empty, too large or cannot be read.</source>
+        <translation>%1 : le fichier est vide, trop gros ou illisible.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n certificate(s) imported.</source>
+        <translation><numerusform>%n certificat importé.</numerusform><numerusform>%n certificats importés.</numerusform><numerusform>%n certificats importés.</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already in the vault (skipped).</source>
+        <translation><numerusform>%n déjà dans le coffre (ignoré).</numerusform><numerusform>%n déjà dans le coffre (ignorés).</numerusform><numerusform>%n déjà dans le coffre (ignorés).</numerusform></translation>
     </message>
 </context>
 <context>

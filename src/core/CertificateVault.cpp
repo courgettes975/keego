@@ -26,7 +26,10 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <algorithm>
+
+#include <botan/pem.h>
 
 namespace
 {
@@ -56,6 +59,50 @@ namespace
         group->setName(name);
         group->setParent(root);
         return group;
+    }
+
+    bool contains(const Database* db, const QString& sha256)
+    {
+        for (const auto& item : CertificateVault::items(db)) {
+            if (item.info.sha256 == sha256) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    Entry* createEntry(Database* db,
+                       Group* target,
+                       const QString& baseName,
+                       const CertificateInfo& info,
+                       const QByteArray& data,
+                       const QString& password)
+    {
+        auto* entry = new Entry();
+        entry->setGroup(target ? target : vaultGroup(db));
+        entry->setTitle(info.commonName.isEmpty() ? baseName : info.commonName);
+        entry->setTags(QStringLiteral("certificate"));
+
+        auto* attrs = entry->attributes();
+        attrs->set(CertificateVault::markerAttribute(), QStringLiteral("1"));
+        attrs->set(CertificateVault::attribute("Subject"), info.subject);
+        attrs->set(CertificateVault::attribute("Issuer"), info.issuer);
+        attrs->set(CertificateVault::attribute("Serial"), info.serialNumber);
+        attrs->set(CertificateVault::attribute("SHA256"), info.sha256);
+        attrs->set(CertificateVault::attribute("NotBefore"), isoUtc(info.notBefore));
+        attrs->set(CertificateVault::attribute("NotAfter"), isoUtc(info.notAfter));
+        attrs->set(CertificateVault::attribute("Format"), info.format);
+        attrs->set(CertificateVault::attribute("HasPrivateKey"),
+                   info.hasPrivateKey ? QStringLiteral("1") : QStringLiteral("0"));
+        attrs->set(CertificateVault::attribute("File"), baseName);
+
+        entry->attachments()->set(baseName, data);
+        if (!password.isEmpty() && info.format == QLatin1String("PKCS#12")) {
+            entry->setPassword(password); // the file password, kept with the file
+        }
+        entry->setExpires(true);
+        entry->setExpiryTime(info.notAfter);
+        return entry;
     }
 } // namespace
 
@@ -87,13 +134,6 @@ Entry* CertificateVault::importData(Database* db,
         }
         return nullptr;
     }
-    if (!CertificateParser::isSupportedFileName(fileName)) {
-        if (error) {
-            *error = tr("Unsupported file type (expected .p12, .pfx, .pem, .cer, .crt or .der).");
-        }
-        return nullptr;
-    }
-
     QString parseError;
     const auto certs = CertificateParser::parse(data, password, &parseError);
     const CertificateInfo* info = CertificateParser::primary(certs);
@@ -105,40 +145,13 @@ Entry* CertificateVault::importData(Database* db,
     }
 
     // Refuse a second copy of the same certificate
-    for (const auto& item : items(db)) {
-        if (item.info.sha256 == info->sha256) {
-            if (error) {
-                *error = tr("This certificate is already in the vault.");
-            }
-            return nullptr;
+    if (contains(db, info->sha256)) {
+        if (error) {
+            *error = tr("This certificate is already in the vault.");
         }
+        return nullptr;
     }
-
-    auto* entry = new Entry();
-    entry->setGroup(target ? target : vaultGroup(db));
-    const QString baseName = QFileInfo(fileName).fileName();
-    entry->setTitle(info->commonName.isEmpty() ? baseName : info->commonName);
-    entry->setTags(QStringLiteral("certificate"));
-
-    auto* attrs = entry->attributes();
-    attrs->set(markerAttribute(), QStringLiteral("1"));
-    attrs->set(attribute("Subject"), info->subject);
-    attrs->set(attribute("Issuer"), info->issuer);
-    attrs->set(attribute("Serial"), info->serialNumber);
-    attrs->set(attribute("SHA256"), info->sha256);
-    attrs->set(attribute("NotBefore"), isoUtc(info->notBefore));
-    attrs->set(attribute("NotAfter"), isoUtc(info->notAfter));
-    attrs->set(attribute("Format"), info->format);
-    attrs->set(attribute("HasPrivateKey"), info->hasPrivateKey ? QStringLiteral("1") : QStringLiteral("0"));
-    attrs->set(attribute("File"), baseName);
-
-    entry->attachments()->set(baseName, data);
-    if (!password.isEmpty() && info->format == QLatin1String("PKCS#12")) {
-        entry->setPassword(password); // the file password, kept with the file
-    }
-    entry->setExpires(true);
-    entry->setExpiryTime(info->notAfter);
-    return entry;
+    return createEntry(db, target, QFileInfo(fileName).fileName(), *info, data, password);
 }
 
 Entry* CertificateVault::importFile(Database* db, Group* target, const QString& path, const QString& password, QString* error)
@@ -157,6 +170,59 @@ Entry* CertificateVault::importFile(Database* db, Group* target, const QString& 
         return nullptr;
     }
     return importData(db, target, path, file.readAll(), password, error);
+}
+
+CertificateVault::BundleResult CertificateVault::importBundle(Database* db,
+                                                              Group* target,
+                                                              const QString& fileName,
+                                                              const QByteArray& data,
+                                                              const QString& password)
+{
+    BundleResult result;
+    if (!db || !db->rootGroup()) {
+        result.error = tr("No database.");
+        return result;
+    }
+    QString parseError;
+    const auto certs = CertificateParser::parse(data, password, &parseError);
+    if (certs.isEmpty()) {
+        result.error = parseError.isEmpty() ? tr("No certificate found.") : parseError;
+        return result;
+    }
+
+    // A file with a private key, a PKCS#12 file or a single certificate is kept whole, as one entry
+    const bool keepWhole = certs.size() == 1 || std::any_of(certs.begin(), certs.end(), [](const CertificateInfo& c) {
+                               return c.hasPrivateKey || c.format == QLatin1String("PKCS#12");
+                           });
+    if (keepWhole) {
+        QString error;
+        if (auto* entry = importData(db, target, fileName, data, password, &error)) {
+            result.entries << entry;
+            result.imported = 1;
+        } else if (error == tr("This certificate is already in the vault.")) {
+            result.duplicates = 1;
+        } else {
+            result.error = error;
+        }
+        return result;
+    }
+
+    // A chain or bundle without private key: one entry per certificate, each with its own PEM file
+    for (const auto& info : certs) {
+        if (contains(db, info.sha256)) {
+            ++result.duplicates;
+            continue;
+        }
+        const QByteArray pem = QByteArray::fromStdString(
+            Botan::PEM_Code::encode(reinterpret_cast<const uint8_t*>(info.der.constData()),
+                                    static_cast<size_t>(info.der.size()),
+                                    "CERTIFICATE"));
+        QString name = info.commonName.isEmpty() ? info.sha256.left(8).remove(QLatin1Char(':')) : info.commonName;
+        name.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
+        result.entries << createEntry(db, target, name + QStringLiteral(".pem"), info, pem, {});
+        ++result.imported;
+    }
+    return result;
 }
 
 QList<CertificateVault::Item> CertificateVault::items(const Database* db)

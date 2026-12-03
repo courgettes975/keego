@@ -62,6 +62,15 @@ private slots:
     void testDuplicateRefused();
     void testExpiring();
     void testNonVaultEntriesIgnored();
+    void testPemBundle();
+    void testPemWithLeadingText();
+    void testPkcs7Der();
+    void testPkcs7Pem();
+    void testPkcs7Garbage();
+    void testImportIgnoresExtension();
+    void testImportBundleOneEntryPerCertificate();
+    void testImportBundleSkipsDuplicates();
+    void testImportBundleKeepsKeyFileWhole();
 };
 
 QTEST_GUILESS_MAIN(TestCertificateVault)
@@ -180,7 +189,7 @@ void TestCertificateVault::testGarbageRejected()
 
 void TestCertificateVault::testSupportedNames()
 {
-    for (const char* n : {"a.p12", "a.PFX", "a.pem", "a.cer", "a.crt", "a.der"}) {
+    for (const char* n : {"a.p12", "a.PFX", "a.pem", "a.cer", "a.crt", "a.der", "a.cert", "a.p7b", "a.P7C"}) {
         QVERIFY(CertificateParser::isSupportedFileName(n));
     }
     for (const char* n : {"a.txt", "a", "a.key", "a.kdbx"}) {
@@ -280,6 +289,107 @@ void TestCertificateVault::testNonVaultEntriesIgnored()
     e->attributes()->set("KEEGO.Certificate.SHA256", "AA:BB"); // forged detail without the marker
     QVERIFY(CertificateVault::items(&db).isEmpty());
     QVERIFY(!CertificateVault::isVaultEntry(e));
+}
+
+void TestCertificateVault::testPemBundle()
+{
+    const auto list = CertificateParser::parse(file("test-bundle.pem"), {}, nullptr);
+    QCOMPARE(list.size(), 2);
+    QCOMPARE(list[0].sha256, ValidSha256);
+    QCOMPARE(list[1].commonName, QString("KEEGO Test Expired"));
+    QVERIFY(!list[0].der.isEmpty());
+}
+
+void TestCertificateVault::testPemWithLeadingText()
+{
+    // openssl adds "Bag Attributes" or "-text" output before the block
+    const QByteArray data = "Bag Attributes\n    friendlyName: test\nsubject=CN = x\n" + file("test-valid.pem");
+    const auto list = CertificateParser::parse(data, {}, nullptr);
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(list[0].sha256, ValidSha256);
+}
+
+void TestCertificateVault::testPkcs7Der()
+{
+    QString error;
+    const auto list = CertificateParser::parse(file("test-chain.p7b"), {}, &error);
+    QVERIFY2(list.size() == 2, qPrintable(error));
+    QCOMPARE(list[0].format, QString("PKCS#7"));
+    QCOMPARE(list[0].sha256, ValidSha256);
+    QCOMPARE(list[1].commonName, QString("KEEGO Test Expired"));
+    QVERIFY(!list[0].hasPrivateKey);
+}
+
+void TestCertificateVault::testPkcs7Pem()
+{
+    const auto list = CertificateParser::parse(file("test-chain-pem.p7b"), {}, nullptr);
+    QCOMPARE(list.size(), 2);
+    QCOMPARE(list[0].sha256, ValidSha256);
+}
+
+void TestCertificateVault::testPkcs7Garbage()
+{
+    // a truncated .p7b must be refused cleanly, never crash
+    QByteArray cut = file("test-chain.p7b");
+    cut.truncate(cut.size() / 2);
+    QVERIFY(CertificateParser::parse(cut, {}, nullptr).isEmpty());
+    QVERIFY(CertificateParser::parse(QByteArray::fromHex("3003020100"), {}, nullptr).isEmpty());
+    QVERIFY(CertificateParser::parse(QByteArray::fromHex("3084ffffffff"), {}, nullptr).isEmpty());
+}
+
+void TestCertificateVault::testImportIgnoresExtension()
+{
+    // the content decides: a PEM saved as .txt or with no extension is accepted
+    Database db;
+    QString error;
+    QVERIFY2(CertificateVault::importData(&db, nullptr, "notes.txt", file("test-valid.pem"), {}, &error), qPrintable(error));
+    QVERIFY(!CertificateVault::importData(&db, nullptr, "x.kdbx", "not a certificate", {}, &error));
+}
+
+void TestCertificateVault::testImportBundleOneEntryPerCertificate()
+{
+    Database db;
+    const auto result = CertificateVault::importBundle(&db, nullptr, "chain.p7b", file("test-chain.p7b"), {});
+    QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+    QCOMPARE(result.imported, 2);
+    QCOMPARE(result.duplicates, 0);
+    QCOMPARE(CertificateVault::items(&db).size(), 2);
+    // each entry carries its own single-certificate PEM, which parses back to that certificate
+    for (auto* entry : result.entries) {
+        QCOMPARE(entry->attachments()->keys().size(), 1);
+        const auto parsed = CertificateParser::parse(entry->attachments()->value(entry->attachments()->keys().first()), {}, nullptr);
+        QCOMPARE(parsed.size(), 1);
+        QCOMPARE(parsed[0].sha256, entry->attributes()->value("KEEGO.Certificate.SHA256"));
+    }
+}
+
+void TestCertificateVault::testImportBundleSkipsDuplicates()
+{
+    Database db;
+    QVERIFY(CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr));
+    const auto result = CertificateVault::importBundle(&db, nullptr, "chain.pem", file("test-bundle.pem"), {});
+    QCOMPARE(result.imported, 1);
+    QCOMPARE(result.duplicates, 1);
+    QVERIFY(result.error.isEmpty());
+    QCOMPARE(CertificateVault::items(&db).size(), 2);
+
+    // importing the same single certificate again is a skip, not an error
+    const auto again = CertificateVault::importBundle(&db, nullptr, "a.crt", file("test-valid.crt"), {});
+    QCOMPARE(again.imported, 0);
+    QCOMPARE(again.duplicates, 1);
+    QVERIFY(again.error.isEmpty());
+
+    const auto bad = CertificateVault::importBundle(&db, nullptr, "x.pem", "garbage", {});
+    QVERIFY(!bad.error.isEmpty());
+}
+
+void TestCertificateVault::testImportBundleKeepsKeyFileWhole()
+{
+    Database db;
+    const auto result = CertificateVault::importBundle(&db, nullptr, "k.pem", file("test-withkey.pem"), {});
+    QCOMPARE(result.imported, 1);
+    QCOMPARE(result.entries.first()->attachments()->value("k.pem"), file("test-withkey.pem"));
+    QVERIFY(CertificateVault::items(&db).first().info.hasPrivateKey);
 }
 
 #include "TestCertificateVault.moc"
