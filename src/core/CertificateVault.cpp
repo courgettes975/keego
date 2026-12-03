@@ -273,6 +273,64 @@ bool CertificateVault::deletesPermanently(const Database* db)
     return db && db->metadata() && !db->metadata()->recycleBinEnabled();
 }
 
+QString CertificateVault::storedFileName(const Entry* entry)
+{
+    if (!isVaultEntry(entry)) {
+        return {};
+    }
+    const QString name = entry->attributes()->value(attribute("File"));
+    if (entry->attachments()->hasKey(name)) {
+        return name;
+    }
+    const auto keys = entry->attachments()->keys();
+    return keys.size() == 1 ? keys.first() : QString(); // renamed by hand: only an unambiguous single file
+}
+
+bool CertificateVault::storedFileHasPrivateKey(const Entry* entry)
+{
+    return isVaultEntry(entry) && entry->attributes()->value(attribute("HasPrivateKey")) == QLatin1String("1");
+}
+
+QByteArray CertificateVault::exportData(const Entry* entry, ExportFormat format, QString* error)
+{
+    auto fail = [error](const QString& message) {
+        if (error) {
+            *error = message;
+        }
+        return QByteArray();
+    };
+    if (!isVaultEntry(entry)) {
+        return fail(tr("This entry is not a certificate of the vault."));
+    }
+    const QString name = storedFileName(entry);
+    const QByteArray data = name.isEmpty() ? QByteArray() : entry->attachments()->value(name);
+    if (data.isEmpty()) {
+        return fail(tr("The certificate file is missing from the entry."));
+    }
+    if (format == ExportFormat::Original) {
+        return data;
+    }
+
+    QString parseError;
+    const auto certs = CertificateParser::parse(data, entry->password(), &parseError);
+    const QString sha256 = entry->attributes()->value(attribute("SHA256"));
+    for (const auto& info : certs) {
+        if (info.sha256 != sha256 || info.der.isEmpty()) {
+            continue;
+        }
+        if (format == ExportFormat::Der) {
+            return info.der;
+        }
+        return QByteArray::fromStdString(Botan::PEM_Code::encode(
+            reinterpret_cast<const uint8_t*>(info.der.constData()), static_cast<size_t>(info.der.size()), "CERTIFICATE"));
+    }
+    if (certs.isEmpty()) {
+        return fail(parseError.isEmpty() ? tr("The certificate file cannot be read.") : parseError);
+    }
+    // the file no longer holds the certificate described by the entry (attachment replaced by hand)
+    return fail(tr("The stored file does not contain the certificate of this entry."));
+}
+
 QList<CertificateVault::Item> CertificateVault::expiring(const Database* db, int days, const QDateTime& now)
 {
     QList<Item> result;

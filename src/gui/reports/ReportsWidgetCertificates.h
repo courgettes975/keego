@@ -24,6 +24,7 @@
 #include <QWidget>
 
 class Database;
+class Entry;
 class QDragEnterEvent;
 class QDropEvent;
 class QLabel;
@@ -48,10 +49,12 @@ private slots:
     void importCertificate();
     void copyFingerprint();
     void deleteCertificate();
+    void exportCertificate();
     void updateButtons();
 
 private:
     void refresh();
+    Entry* selectedEntry();
     void importFiles(const QStringList& paths);
 
     QSharedPointer<Database> m_db;
@@ -60,6 +63,7 @@ private:
     QPointer<QPushButton> m_importButton;
     QPointer<QPushButton> m_copyButton;
     QPointer<QPushButton> m_deleteButton;
+    QPointer<QPushButton> m_exportButton;
 };
 
 #endif // KEEGO_REPORTSWIDGETCERTIFICATES_H

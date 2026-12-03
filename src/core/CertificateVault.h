@@ -75,6 +75,23 @@ namespace CertificateVault
     bool remove(Database* db, Entry* entry);
     /** True when remove() deletes for good (recycle bin disabled). */
     bool deletesPermanently(const Database* db);
+
+    enum class ExportFormat
+    {
+        Pem,      // the certificate alone (public data), PEM text
+        Der,      // the certificate alone (public data), binary DER
+        Original, // the stored file as imported: may contain the private key (PEM with key, PKCS#12)
+    };
+    /** Name of the stored file of a vault entry (empty if none). */
+    QString storedFileName(const Entry* entry);
+    /** True when the stored file holds a private key (exporting it as Original exports the key too). */
+    bool storedFileHasPrivateKey(const Entry* entry);
+    /**
+     * Bytes to write for an export. Pem/Der read the stored file (the entry password opens a PKCS#12 file, Windows
+     * only) and return the certificate whose SHA-256 is that of the entry: never any key material.
+     * Returns an empty array on error, with a message in `error`.
+     */
+    QByteArray exportData(const Entry* entry, ExportFormat format, QString* error);
     /** All vault items of a database (recycle bin excluded), soonest expiry first. */
     QList<Item> items(const Database* db);
     /** Items expired or expiring within `days` days. */

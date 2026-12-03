@@ -39,6 +39,9 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRegularExpression>
+#include <QSaveFile>
+#include <QDir>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -55,6 +58,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     , m_importButton(new QPushButton(tr("Import certificates…"), this))
     , m_copyButton(new QPushButton(tr("Copy SHA-256 fingerprint"), this))
     , m_deleteButton(new QPushButton(tr("Delete certificate…"), this))
+    , m_exportButton(new QPushButton(tr("Export…"), this))
 {
     setAcceptDrops(true);
     auto* layout = new QVBoxLayout(this);
@@ -80,12 +84,14 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     bottom->addWidget(m_deleteButton);
     bottom->addStretch();
     bottom->addWidget(m_copyButton);
+    bottom->addWidget(m_exportButton);
     bottom->addWidget(m_importButton);
     layout->addLayout(bottom);
 
     connect(m_importButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::importCertificate);
     connect(m_copyButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::copyFingerprint);
     connect(m_deleteButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::deleteCertificate);
+    connect(m_exportButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::exportCertificate);
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &ReportsWidgetCertificates::updateButtons);
     updateButtons();
 }
@@ -105,7 +111,98 @@ void ReportsWidgetCertificates::updateButtons()
     const bool selected = m_tree->currentItem() && m_tree->currentItem()->isSelected();
     m_copyButton->setEnabled(selected);
     m_deleteButton->setEnabled(selected && m_db);
+    m_exportButton->setEnabled(selected && m_db);
     m_importButton->setEnabled(static_cast<bool>(m_db));
+}
+
+Entry* ReportsWidgetCertificates::selectedEntry()
+{
+    auto* item = m_tree->currentItem();
+    if (!m_db || !item || !m_db->rootGroup()) {
+        return nullptr;
+    }
+    Entry* entry = m_db->rootGroup()->findEntryByUuid(item->data(0, UuidRole).toUuid());
+    if (!entry || !CertificateVault::isVaultEntry(entry) || entry->isRecycled()) {
+        refresh(); // the entry was changed or removed elsewhere
+        return nullptr;
+    }
+    return entry;
+}
+
+void ReportsWidgetCertificates::exportCertificate()
+{
+    Entry* entry = selectedEntry();
+    if (!entry) {
+        return;
+    }
+
+    const QString stored = CertificateVault::storedFileName(entry);
+    const QString storedSuffix = QFileInfo(stored).suffix().toLower();
+    const QString pemFilter = tr("Certificate only, PEM (*.pem *.crt)");
+    const QString derFilter = tr("Certificate only, DER (*.cer *.der)");
+    const QString originalFilter = tr("Original file, as imported (*.%1)").arg(storedSuffix.isEmpty() ? QStringLiteral("*") : storedSuffix);
+    QStringList filters{pemFilter, derFilter};
+    if (!stored.isEmpty()) {
+        filters << originalFilter;
+    }
+
+    // a file name built from the title, without characters that file systems refuse
+    QString base = entry->title().trimmed();
+    base.replace(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
+    if (base.isEmpty()) {
+        base = QStringLiteral("certificate");
+    }
+
+    QString selectedFilter = pemFilter;
+    QString path = QFileDialog::getSaveFileName(
+        this, tr("Export certificate"), base + QStringLiteral(".pem"), filters.join(QStringLiteral(";;")), &selectedFilter);
+    if (path.isEmpty()) {
+        return;
+    }
+
+    auto format = CertificateVault::ExportFormat::Pem;
+    QString suffix = QStringLiteral("pem");
+    if (selectedFilter == derFilter) {
+        format = CertificateVault::ExportFormat::Der;
+        suffix = QStringLiteral("cer");
+    } else if (selectedFilter == originalFilter) {
+        format = CertificateVault::ExportFormat::Original;
+        suffix = storedSuffix;
+    }
+    if (QFileInfo(path).suffix().isEmpty() && !suffix.isEmpty()) {
+        path += QLatin1Char('.') + suffix;
+    }
+
+    // Exporting the original file of a certificate with a private key writes the key outside the database
+    if (format == CertificateVault::ExportFormat::Original && CertificateVault::storedFileHasPrivateKey(entry)) {
+        const bool pkcs12 = entry->attributes()->value(CertificateVault::attribute("Format")) == QLatin1String("PKCS#12");
+        QString text = tr("This file contains the <b>private key</b> of the certificate. Once exported, it is no longer "
+                          "protected by the database.");
+        text += QStringLiteral("<br><br>");
+        text += pkcs12 ? tr("The key stays encrypted with the password of the .p12/.pfx file (the entry password).")
+                       : tr("A PEM key may be stored <b>unencrypted</b>: anyone who reads the file can use the key.");
+        QMessageBox box(QMessageBox::Warning, tr("Export certificate"), text, QMessageBox::Cancel, this);
+        box.setTextFormat(Qt::RichText);
+        auto* exportButton = box.addButton(tr("Export with the private key"), QMessageBox::AcceptRole);
+        box.setDefaultButton(QMessageBox::Cancel);
+        box.exec();
+        if (box.clickedButton() != exportButton) {
+            return;
+        }
+    }
+
+    QString error;
+    const QByteArray data = CertificateVault::exportData(entry, format, &error);
+    if (data.isEmpty()) {
+        QMessageBox::warning(this, tr("Export certificate"), error);
+        return;
+    }
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
+        QMessageBox::warning(this, tr("Export certificate"), tr("Cannot write the file: %1").arg(file.errorString()));
+        return;
+    }
+    m_summary->setToolTip(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
 }
 
 void ReportsWidgetCertificates::deleteCertificate()

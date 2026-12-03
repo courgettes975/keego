@@ -11371,6 +11371,22 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <translation>Aucune base de données.</translation>
     </message>
     <message>
+        <source>This entry is not a certificate of the vault.</source>
+        <translation>Cette entrée n’est pas un certificat du coffre.</translation>
+    </message>
+    <message>
+        <source>The certificate file is missing from the entry.</source>
+        <translation>Le fichier du certificat est absent de l’entrée.</translation>
+    </message>
+    <message>
+        <source>The certificate file cannot be read.</source>
+        <translation>Le fichier du certificat est illisible.</translation>
+    </message>
+    <message>
+        <source>The stored file does not contain the certificate of this entry.</source>
+        <translation>Le fichier enregistré ne contient pas le certificat de cette entrée.</translation>
+    </message>
+    <message>
         <source>Unsupported file type (expected .p12, .pfx, .pem, .cer, .crt or .der).</source>
         <translation>Type de fichier non pris en charge (attendu : .p12, .pfx, .pem, .cer, .crt ou .der).</translation>
     </message>
@@ -11519,6 +11535,50 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
     <message>
         <source>Move to recycle bin</source>
         <translation>Placer dans la corbeille</translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation>Exporter…</translation>
+    </message>
+    <message>
+        <source>Certificate only, PEM (*.pem *.crt)</source>
+        <translation>Certificat seul, PEM (*.pem *.crt)</translation>
+    </message>
+    <message>
+        <source>Certificate only, DER (*.cer *.der)</source>
+        <translation>Certificat seul, DER (*.cer *.der)</translation>
+    </message>
+    <message>
+        <source>Original file, as imported (*.%1)</source>
+        <translation>Fichier d’origine, tel qu’importé (*.%1)</translation>
+    </message>
+    <message>
+        <source>Export certificate</source>
+        <translation>Exporter le certificat</translation>
+    </message>
+    <message>
+        <source>This file contains the &lt;b&gt;private key&lt;/b&gt; of the certificate. Once exported, it is no longer protected by the database.</source>
+        <translation>Ce fichier contient la &lt;b&gt;clé privée&lt;/b&gt; du certificat. Une fois exportée, elle n’est plus protégée par la base.</translation>
+    </message>
+    <message>
+        <source>The key stays encrypted with the password of the .p12/.pfx file (the entry password).</source>
+        <translation>La clé reste chiffrée par le mot de passe du fichier .p12/.pfx (le mot de passe de l’entrée).</translation>
+    </message>
+    <message>
+        <source>A PEM key may be stored &lt;b&gt;unencrypted&lt;/b&gt;: anyone who reads the file can use the key.</source>
+        <translation>Une clé PEM peut être enregistrée &lt;b&gt;sans chiffrement&lt;/b&gt; : toute personne qui lit le fichier peut utiliser la clé.</translation>
+    </message>
+    <message>
+        <source>Export with the private key</source>
+        <translation>Exporter avec la clé privée</translation>
+    </message>
+    <message>
+        <source>Cannot write the file: %1</source>
+        <translation>Impossible d’écrire le fichier : %1</translation>
+    </message>
+    <message>
+        <source>Exported to %1</source>
+        <translation>Exporté vers %1</translation>
     </message>
 </context>
 <context>

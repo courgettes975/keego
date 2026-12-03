@@ -92,9 +92,9 @@ void TestCertificatesReport::testRowsAndStatus()
     QCOMPARE(tree->topLevelItem(1)->foreground(0).color(), QColor(0xe0, 0x7b, 0x00));
 
     const auto buttons = widget.findChildren<QPushButton*>();
-    QCOMPARE(buttons.size(), 3);
+    QCOMPARE(buttons.size(), 4);
     for (auto* b : buttons) {
-        if (b->text().contains("Copy") || b->text().contains("Delete")) {
+        if (!b->text().contains("Import")) {
             QVERIFY(!b->isEnabled()); // nothing selected
         } else {
             QVERIFY(b->isEnabled());
@@ -105,7 +105,7 @@ void TestCertificatesReport::testRowsAndStatus()
     tree->setCurrentItem(tree->topLevelItem(1));
     tree->topLevelItem(1)->setSelected(true);
     for (auto* b : buttons) {
-        QVERIFY(b->isEnabled()); // import, copy and delete
+        QVERIFY(b->isEnabled()); // import, copy, export and delete
     }
 
     const QString dir = qEnvironmentVariable("KEEGO_UI_SHOT_DIR");

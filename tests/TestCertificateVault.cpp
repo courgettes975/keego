@@ -75,6 +75,11 @@ private slots:
     void testRemoveToRecycleBin();
     void testRemovePermanent();
     void testRemoveRefusesOtherEntries();
+    void testExportPemAndDer();
+    void testExportNeverWritesKey();
+    void testExportOriginal();
+    void testExportPkcs12CertificateOnly();
+    void testExportErrors();
 };
 
 QTEST_GUILESS_MAIN(TestCertificateVault)
@@ -440,6 +445,84 @@ void TestCertificateVault::testRemoveRefusesOtherEntries()
     auto* foreign = CertificateVault::importData(&other, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
     QVERIFY(!CertificateVault::remove(&db, foreign));
     QCOMPARE(CertificateVault::items(&other).size(), 1);
+}
+
+void TestCertificateVault::testExportPemAndDer()
+{
+    Database db;
+    auto* entry = CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
+    QVERIFY(entry);
+    QString error;
+    // DER export is byte for byte the DER file of the same certificate
+    QCOMPARE(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, &error), file("test-valid.crt"));
+    const QByteArray pem = CertificateVault::exportData(entry, CertificateVault::ExportFormat::Pem, &error);
+    QVERIFY(pem.startsWith("-----BEGIN CERTIFICATE-----"));
+    const auto parsed = CertificateParser::parse(pem, {}, nullptr);
+    QCOMPARE(parsed.size(), 1);
+    QCOMPARE(parsed[0].sha256, ValidSha256);
+}
+
+void TestCertificateVault::testExportNeverWritesKey()
+{
+    Database db;
+    auto* entry = CertificateVault::importData(&db, nullptr, "k.pem", file("test-withkey.pem"), {}, nullptr);
+    QVERIFY(entry);
+    QVERIFY(CertificateVault::storedFileHasPrivateKey(entry));
+    const QByteArray pem = CertificateVault::exportData(entry, CertificateVault::ExportFormat::Pem, nullptr);
+    QVERIFY(!pem.isEmpty());
+    QVERIFY(!pem.contains("PRIVATE KEY"));
+    QCOMPARE(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, nullptr), file("test-valid.crt"));
+}
+
+void TestCertificateVault::testExportOriginal()
+{
+    Database db;
+    auto* entry = CertificateVault::importData(&db, nullptr, "k.pem", file("test-withkey.pem"), {}, nullptr);
+    QVERIFY(entry);
+    QCOMPARE(CertificateVault::storedFileName(entry), QString("k.pem"));
+    QCOMPARE(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Original, nullptr),
+             file("test-withkey.pem"));
+}
+
+void TestCertificateVault::testExportPkcs12CertificateOnly()
+{
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#12 is read through the Windows crypto API");
+#endif
+    Database db;
+    auto* entry =
+        CertificateVault::importData(&db, nullptr, "v.pfx", file("test-valid.pfx"), "keego-test", nullptr);
+    QVERIFY(entry);
+    QString error;
+    // the entry password opens the file; only the public certificate comes out
+    const QByteArray der = CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, &error);
+    QVERIFY2(!der.isEmpty(), qPrintable(error));
+    QCOMPARE(der, file("test-valid.crt"));
+    QCOMPARE(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Original, nullptr), file("test-valid.pfx"));
+}
+
+void TestCertificateVault::testExportErrors()
+{
+    Database db;
+    QString error;
+    auto* normal = new Entry();
+    normal->setGroup(db.rootGroup());
+    QVERIFY(CertificateVault::exportData(normal, CertificateVault::ExportFormat::Pem, &error).isEmpty());
+    QVERIFY(!error.isEmpty());
+    QVERIFY(CertificateVault::exportData(nullptr, CertificateVault::ExportFormat::Pem, &error).isEmpty());
+
+    // attachment removed by hand
+    auto* entry = CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
+    entry->attachments()->remove("a.pem");
+    error.clear();
+    QVERIFY(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Pem, &error).isEmpty());
+    QVERIFY(!error.isEmpty());
+
+    // attachment replaced by another certificate: the entry's certificate is not there any more
+    entry->attachments()->set("a.pem", file("test-expired.pem"));
+    error.clear();
+    QVERIFY(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, &error).isEmpty());
+    QVERIFY(!error.isEmpty());
 }
 
 #include "TestCertificateVault.moc"
