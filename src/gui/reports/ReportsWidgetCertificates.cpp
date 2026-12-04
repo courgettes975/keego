@@ -132,8 +132,16 @@ Entry* ReportsWidgetCertificates::selectedEntry()
 void ReportsWidgetCertificates::exportCertificate()
 {
     Entry* entry = selectedEntry();
-    if (!entry) {
-        return;
+    QString path;
+    if (entry && exportEntry(this, entry, &path)) {
+        m_summary->setToolTip(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
+    }
+}
+
+bool ReportsWidgetCertificates::exportEntry(QWidget* parent, Entry* entry, QString* writtenPath)
+{
+    if (!entry || !CertificateVault::isVaultEntry(entry)) {
+        return false;
     }
 
     const QString stored = CertificateVault::storedFileName(entry);
@@ -155,9 +163,9 @@ void ReportsWidgetCertificates::exportCertificate()
 
     QString selectedFilter = pemFilter;
     QString path = QFileDialog::getSaveFileName(
-        this, tr("Export certificate"), base + QStringLiteral(".pem"), filters.join(QStringLiteral(";;")), &selectedFilter);
+        parent, tr("Export certificate"), base + QStringLiteral(".pem"), filters.join(QStringLiteral(";;")), &selectedFilter);
     if (path.isEmpty()) {
-        return;
+        return false;
     }
 
     auto format = CertificateVault::ExportFormat::Pem;
@@ -181,28 +189,31 @@ void ReportsWidgetCertificates::exportCertificate()
         text += QStringLiteral("<br><br>");
         text += pkcs12 ? tr("The key stays encrypted with the password of the .p12/.pfx file (the entry password).")
                        : tr("A PEM key may be stored <b>unencrypted</b>: anyone who reads the file can use the key.");
-        QMessageBox box(QMessageBox::Warning, tr("Export certificate"), text, QMessageBox::Cancel, this);
+        QMessageBox box(QMessageBox::Warning, tr("Export certificate"), text, QMessageBox::Cancel, parent);
         box.setTextFormat(Qt::RichText);
         auto* exportButton = box.addButton(tr("Export with the private key"), QMessageBox::AcceptRole);
         box.setDefaultButton(QMessageBox::Cancel);
         box.exec();
         if (box.clickedButton() != exportButton) {
-            return;
+            return false;
         }
     }
 
     QString error;
     const QByteArray data = CertificateVault::exportData(entry, format, &error);
     if (data.isEmpty()) {
-        QMessageBox::warning(this, tr("Export certificate"), error);
-        return;
+        QMessageBox::warning(parent, tr("Export certificate"), error);
+        return false;
     }
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
-        QMessageBox::warning(this, tr("Export certificate"), tr("Cannot write the file: %1").arg(file.errorString()));
-        return;
+        QMessageBox::warning(parent, tr("Export certificate"), tr("Cannot write the file: %1").arg(file.errorString()));
+        return false;
     }
-    m_summary->setToolTip(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
+    if (writtenPath) {
+        *writtenPath = path;
+    }
+    return true;
 }
 
 void ReportsWidgetCertificates::deleteCertificate()

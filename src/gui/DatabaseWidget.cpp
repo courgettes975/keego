@@ -56,6 +56,7 @@
 #include "gui/group/EditGroupWidget.h"
 #include "gui/group/GroupView.h"
 #include "gui/reports/ReportsDialog.h"
+#include "gui/reports/ReportsWidgetCertificates.h"
 #include "gui/tag/TagView.h"
 #include "gui/widgets/ElidedLabel.h"
 #include "keeshare/KeeShare.h"
@@ -2496,6 +2497,23 @@ bool DatabaseWidget::currentEntryHasPasskey()
     return currentEntry && currentEntry->hasPasskey();
 }
 #endif
+
+// KEEGO: certificate vault entry (custom attribute KEEGO.Certificate = 1)
+bool DatabaseWidget::currentEntryIsCertificate()
+{
+    auto currentEntry = m_entryView->currentEntry();
+    return currentEntry && CertificateVault::isVaultEntry(currentEntry);
+}
+
+void DatabaseWidget::exportCurrentCertificate()
+{
+    auto currentEntry = m_entryView->currentEntry();
+    QString path;
+    if (currentEntry && ReportsWidgetCertificates::exportEntry(this, currentEntry, &path)) {
+        m_messageWidget->showMessage(tr("Certificate exported to %1").arg(QDir::toNativeSeparators(path)),
+                                     MessageWidget::Positive);
+    }
+}
 
 bool DatabaseWidget::currentEntryHasNotes()
 {

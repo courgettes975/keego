@@ -338,6 +338,7 @@
     <addaction name="separator"/>
     <addaction name="actionEntryOpenUrl"/>
     <addaction name="actionEntryDownloadIcon"/>
+    <addaction name="actionEntryExportCertificate"/>
     <addaction name="separator"/>
     <addaction name="actionEntryAddToAgent"/>
     <addaction name="actionEntryRemoveFromAgent"/>
@@ -999,6 +1000,14 @@
    </property>
    <property name="shortcut">
     <string notr="true">Ctrl+Shift+D</string>
+   </property>
+  </action>
+  <action name="actionEntryExportCertificate">
+   <property name="text">
+    <string>E&amp;xport Certificate…</string>
+   </property>
+   <property name="toolTip">
+    <string>Export the certificate of this entry (PEM, DER or original file)</string>
    </property>
   </action>
   <action name="actionEntryOpenUrl">

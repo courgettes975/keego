@@ -41,6 +41,13 @@ public:
     void loadSettings(QSharedPointer<Database> db);
     void saveSettings();
 
+    /**
+     * Asks where and how to export a vault entry (certificate only PEM/DER, or the original file, with a warning
+     * when it holds a private key), then writes the file atomically. Used by this page and by the entry context
+     * menu. Returns true when a file was written; `writtenPath` receives its path.
+     */
+    static bool exportEntry(QWidget* parent, Entry* entry, QString* writtenPath = nullptr);
+
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dropEvent(QDropEvent* event) override;

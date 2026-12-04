@@ -163,6 +163,7 @@ MainWindow::MainWindow()
     m_entryContextMenu->addSeparator();
     m_entryContextMenu->addAction(m_ui->actionEntryOpenUrl);
     m_entryContextMenu->addAction(m_ui->actionEntryDownloadIcon);
+    m_entryContextMenu->addAction(m_ui->actionEntryExportCertificate);
     m_entryContextMenu->addSeparator();
     m_entryContextMenu->addAction(m_ui->actionEntryAddToAgent);
     m_entryContextMenu->addAction(m_ui->actionEntryRemoveFromAgent);
@@ -400,6 +401,8 @@ MainWindow::MainWindow()
     m_ui->actionEntryRemoveFromAgent->setIcon(icons()->icon("utilities-terminal"));
     m_ui->menuTags->setIcon(icons()->icon("tag-multiple"));
     m_ui->actionEntryDownloadIcon->setIcon(icons()->icon("favicon-download"));
+    m_ui->actionEntryExportCertificate->setIcon(icons()->icon("document-export"));
+    m_ui->actionEntryExportCertificate->setVisible(false);
     m_ui->actionGroupSortAsc->setIcon(icons()->icon("sort-alphabetical-ascending"));
     m_ui->actionGroupSortDesc->setIcon(icons()->icon("sort-alphabetical-descending"));
 
@@ -537,6 +540,8 @@ MainWindow::MainWindow()
         m_ui->actionEntryAutoTypeURLEnter, SIGNAL(triggered()), SLOT(performAutoTypeURLEnter()));
     m_actionMultiplexer.connect(m_ui->actionEntryOpenUrl, SIGNAL(triggered()), SLOT(openUrl()));
     m_actionMultiplexer.connect(m_ui->actionEntryDownloadIcon, SIGNAL(triggered()), SLOT(downloadSelectedFavicons()));
+    m_actionMultiplexer.connect(
+        m_ui->actionEntryExportCertificate, SIGNAL(triggered()), SLOT(exportCurrentCertificate()));
 #ifdef KPXC_FEATURE_SSHAGENT
     m_actionMultiplexer.connect(m_ui->actionEntryAddToAgent, SIGNAL(triggered()), SLOT(addToAgent()));
     m_actionMultiplexer.connect(m_ui->actionEntryRemoveFromAgent, SIGNAL(triggered()), SLOT(removeFromAgent()));
@@ -988,6 +993,10 @@ void MainWindow::updateMenuActionState()
     m_ui->actionEntryTotpQRCode->setEnabled(singleEntrySelected && dbWidget->currentEntryHasTotp());
     m_ui->actionEntryDownloadIcon->setEnabled((multiEntrySelected && !singleEntrySelected)
                                               || (singleEntrySelected && dbWidget->currentEntryHasUrl()));
+    // KEEGO: only shown for an entry of the certificate vault
+    const bool isCertificate = singleEntrySelected && dbWidget->currentEntryIsCertificate();
+    m_ui->actionEntryExportCertificate->setVisible(isCertificate);
+    m_ui->actionEntryExportCertificate->setEnabled(isCertificate);
 #ifdef KPXC_FEATURE_BROWSER
     m_ui->actionEntryImportPasskey->setVisible(singleEntrySelected);
     m_ui->actionEntryImportPasskey->setEnabled(singleEntrySelected);
@@ -2188,6 +2197,7 @@ void MainWindow::initActionCollection()
                     m_ui->actionEntryAutoTypePasswordEnter,
                     m_ui->actionEntryAutoTypeTOTP,
                     m_ui->actionEntryDownloadIcon,
+                    m_ui->actionEntryExportCertificate,
                     m_ui->actionEntryOpenUrl,
                     m_ui->actionEntryMoveUp,
                     m_ui->actionEntryMoveDown,

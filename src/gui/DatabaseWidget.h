@@ -122,6 +122,7 @@ public:
     bool currentEntryHasSshKey();
 #endif
     bool currentEntryHasAutoTypeEnabled();
+    bool currentEntryIsCertificate();
 
     QByteArray entryViewState() const;
     bool setEntryViewState(const QByteArray& state) const;
@@ -222,6 +223,7 @@ public slots:
     void copyToClipboard(const QString& text, Clipboard::Kind kind);
     void openUrl();
     void downloadSelectedFavicons();
+    void exportCurrentCertificate();
     void downloadAllFavicons();
     void downloadFaviconInBackground(Entry* entry);
     void openUrlForEntry(Entry* entry);

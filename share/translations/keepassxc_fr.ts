@@ -2859,6 +2859,10 @@ C’est très certainement un bogue, signalez-le aux développeurs.</translation
 </context>
 <context>
     <name>DatabaseWidget</name>
+    <message>
+        <source>Certificate exported to %1</source>
+        <translation>Certificat exporté vers %1</translation>
+    </message>
     <message numerus="yes">
         <source>%n certificate(s) expire within %1 day(s) or have expired (%2 already expired). See Database &gt; Reports &gt; Certificates.</source>
         <translation><numerusform>%n certificat expire dans moins de %1 jour(s) ou a expiré (%2 déjà expiré). Voir Base de données &gt; Relevés &gt; Certificats.</numerusform><numerusform>%n certificats expirent dans moins de %1 jour(s) ou ont expiré (%2 déjà expirés). Voir Base de données &gt; Relevés &gt; Certificats.</numerusform><numerusform>%n certificats expirent dans moins de %1 jour(s) ou ont expiré (%2 déjà expirés). Voir Base de données &gt; Relevés &gt; Certificats.</numerusform></translation>
@@ -5925,6 +5929,14 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>E&amp;xport Certificate…</source>
+        <translation>E&amp;xporter le certificat…</translation>
+    </message>
+    <message>
+        <source>Export the certificate of this entry (PEM, DER or original file)</source>
+        <translation>Exporter le certificat de cette entrée (PEM, DER ou fichier d'origine)</translation>
+    </message>
     <message>
         <source>Hardware &amp;PKI…</source>
         <translation>Gestion &amp;PKI…</translation>
