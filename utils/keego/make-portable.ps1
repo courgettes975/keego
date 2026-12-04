@@ -25,6 +25,9 @@ $pkg  = Join-Path $OutDir 'KEEGO-Portable'
 $app  = Join-Path $pkg 'KEEGO-fichiers'
 if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
 New-Item -ItemType Directory -Force $app | Out-Null
+# Chemins longs : un chemin court (RICHAR~1, typique de %TEMP%) fausserait les chemins relatifs de SHA256SUMS.txt
+$pkg = (Get-Item -LiteralPath $pkg).FullName
+$app = (Get-Item -LiteralPath $app).FullName
 
 # Executables (le proxy de messagerie native du navigateur est inclus ; l'integration reste desactivee par defaut dans les reglages)
 Copy-Item (Join-Path $BuildDir 'src\KEEGO-launcher.exe') (Join-Path $pkg 'KEEGO.exe')   # lanceur : seul fichier a la racine avec le dossier
@@ -42,7 +45,17 @@ Copy-Item (Join-Path $extSrc 'UPSTREAM.md') (Join-Path $extDst 'ORIGINE.md')
 # Bibliotheques tierces (vcpkg) puis Qt
 foreach ($d in 'botan-3','minizip','qrencode','readline','z') { Copy-Item (Join-Path $VcpkgBin "$d.dll") $app }
 $env:Path = "$QtDir\bin;$env:Path"
-& (Join-Path $QtDir 'bin\windeployqt.exe') --release --no-translations --no-opengl-sw (Join-Path $app 'KEEGO-app.exe') | Out-Null
+# Contenu identique avec ou sans l'environnement Visual Studio (vcvars64) :
+# - windeployqt cherche dxcompiler.dll/dxil.dll dans WindowsSdkDir, que seul vcvars definit : on le fournit ;
+# - --no-compiler-runtime : pas de vc_redist.x64.exe (le runtime MSVC est copie en local plus bas).
+if (-not $env:WindowsSdkDir) {
+    $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\'
+    if (Test-Path (Join-Path $sdk 'Redist\D3D\x64\dxcompiler.dll')) { $env:WindowsSdkDir = $sdk }
+}
+& (Join-Path $QtDir 'bin\windeployqt.exe') --release --no-translations --no-opengl-sw --no-compiler-runtime (Join-Path $app 'KEEGO-app.exe') | Out-Null
+foreach ($d in 'dxcompiler.dll','dxil.dll') {
+    if (-not (Test-Path (Join-Path $app $d))) { Write-Warning "$d absent du paquet (SDK Windows introuvable)." }
+}
 
 # Runtime MSVC en deploiement local (le PC cible n'a pas forcement le Visual C++ Redistributable)
 $crt = Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory -ErrorAction SilentlyContinue |

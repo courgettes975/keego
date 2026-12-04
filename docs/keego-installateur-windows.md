@@ -14,10 +14,14 @@ Prérequis : Inno Setup 6 (`winget install JRSoftware.InnoSetup`), plus ce qu'il
 .\utils\keego\make-installer.ps1 -BuildDir D:\Claude\KEEGO\build-keego `
     -QtDir D:\Claude\KEEGO\tools\Qt\6.8.3\msvc2022_64 `
     -VcpkgBin D:\Claude\KEEGO\build-baseline\vcpkg_installed\x64-windows\bin `
-    -OutDir D:\Claude\KEEGO\dist -SignThumbprint 6CFCC0FA9B8B72A21E51AC360ABDFDA54552B41F
+    -OutDir D:\Claude\KEEGO\dist -SignThumbprint 6CFCC0FA9B8B72A21E51AC360ABDFDA54552B41F -Build
 ```
 
 Sortie : `KEEGO-<version>-Setup.exe` et `KEEGO-<version>-Setup.sha256`. Script Inno Setup : `utils/keego/installer/keego-setup.iss`.
+
+- `-Build` compile d'abord le dossier de build (`cmake --build`) dans l'environnement Visual Studio (trouvé par `vswhere`). Sans `-Build`, les binaires du build sont empaquetés tels quels.
+- Ninja : le cache CMake retient le chemin absolu de `ninja.exe`. S'il a disparu (mise à jour ou désinstallation par winget), le script prend dans l'ordre : `-Ninja <chemin>`, le `ninja.exe` du PATH, celui de Visual Studio, celui téléchargé par vcpkg ; puis il met à jour `CMAKE_MAKE_PROGRAM` dans le cache.
+- Le contenu du paquet ne dépend pas de la console utilisée : `dxcompiler.dll` et `dxil.dll` sont pris dans le SDK Windows même hors environnement Visual Studio, et `vc_redist.x64.exe` n'est jamais ajouté (le runtime MSVC est copié en local).
 
 ## Ce que fait l'installateur
 
