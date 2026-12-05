@@ -104,13 +104,16 @@ done
 # Documentation et licences (exigees par Debian dans /usr/share/doc/<paquet>)
 DOC="$ROOT/usr/share/doc/keego"
 mkdir -p "$DOC"
-cp "$WORK/src/COPYING" "$DOC/copyright"
-cp "$WORK/src/LICENCE-KEEGO.txt" "$DOC/"
+install -m644 "$WORK/src/COPYING" "$DOC/copyright"
+install -m644 "$WORK/src/LICENCE-KEEGO.txt" "$DOC/"
 for f in LICENSE.GPL-2 LICENSE.GPL-3 LICENSE.LGPL-2.1 LICENSE.LGPL-3 LICENSE.BSD LICENSE.MIT LICENSE.CC0 LICENSE.OFL \
-         LICENSE.NOKIA-LGPL-EXCEPTION; do cp "$WORK/src/$f" "$DOC/"; done
+         LICENSE.NOKIA-LGPL-EXCEPTION; do install -m644 "$WORK/src/$f" "$DOC/"; done
 printf 'KEEGO %s (base KeePassXC 2.8.0)\nCommit: %s\n' "$VERSION" "${KEEGO_COMMIT:-inconnu}" >"$DOC/VERSION"
 
 # Dependances : calculees a partir des bibliotheques reellement liees (dpkg-shlibdeps)
+# Les sources viennent d'un disque Windows (tout y parait executable) : droits normaux pour /usr/share
+find "$ROOT/usr/share" -type f -exec chmod 644 {} +
+
 echo "== Dependances du paquet"
 ELF=$(find "$ROOT$PREFIX" -type f -exec sh -c 'file -b "$1" | grep -q "^ELF" && echo "$1"' _ {} \;)
 mkdir -p "$WORK/shlibs/debian"
