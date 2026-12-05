@@ -105,6 +105,7 @@ done
 DOC="$ROOT/usr/share/doc/keego"
 mkdir -p "$DOC"
 cp "$WORK/src/COPYING" "$DOC/copyright"
+cp "$WORK/src/LICENCE-KEEGO.txt" "$DOC/"
 for f in LICENSE.GPL-2 LICENSE.GPL-3 LICENSE.LGPL-2.1 LICENSE.LGPL-3 LICENSE.BSD LICENSE.MIT LICENSE.CC0 LICENSE.OFL \
          LICENSE.NOKIA-LGPL-EXCEPTION; do cp "$WORK/src/$f" "$DOC/"; done
 printf 'KEEGO %s (base KeePassXC 2.8.0)\nCommit: %s\n' "$VERSION" "${KEEGO_COMMIT:-inconnu}" >"$DOC/VERSION"

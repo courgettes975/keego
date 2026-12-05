@@ -1,0 +1,32 @@
+﻿KEEGO
+Gestionnaire de mots de passe
+https://github.com/courgettes975/keego
+
+Copyright (C) 2026 les contributeurs de KEEGO
+
+LICENCE
+
+KEEGO est un logiciel libre : vous pouvez le redistribuer et le modifier
+selon les termes de la Licence publique générale GNU (GNU GPL) publiée par
+la Free Software Foundation, version 2 ou (à votre choix) version 3.
+
+KEEGO est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE
+GARANTIE, sans même la garantie implicite de QUALITÉ MARCHANDE ou
+d'ADÉQUATION À UN USAGE PARTICULIER. Voir la Licence publique générale GNU
+pour plus de détails.
+
+Les textes complets de la licence sont fournis avec le programme :
+LICENSE.GPL-2 et LICENSE.GPL-3 (en anglais : seules les versions anglaises
+font foi). Vous pouvez aussi les consulter sur https://www.gnu.org/licenses/.
+
+Le code source complet de cette version de KEEGO est disponible à l'adresse
+https://github.com/courgettes975/keego.
+
+ORIGINE ET DROITS DES ŒUVRES INCLUSES
+
+KEEGO est un fork non officiel de KeePassXC 2.8.0, lui-même dérivé de
+KeePassX. Il n'est ni affilié au projet KeePassXC ni approuvé par lui.
+Comme l'exige la licence GPL, les mentions de droit d'auteur des œuvres
+d'origine et des composants tiers (bibliothèques, icônes, polices) sont
+conservées dans le fichier COPYING. Chaque composant tiers reste soumis à
+sa propre licence (fichiers LICENSE.*).

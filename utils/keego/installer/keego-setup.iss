@@ -37,7 +37,8 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-LicenseFile={#RepoDir}\COPYING
+; Licence de KEEGO en francais (GPL v2 ou v3) ; les mentions de droit d'auteur d'origine sont dans COPYING
+LicenseFile={#RepoDir}\LICENCE-KEEGO.txt
 SetupIconFile={#RepoDir}\share\windows\keepassxc.ico
 UninstallDisplayIcon={app}\KEEGO-fichiers\KEEGO-app.exe
 UninstallDisplayName=KEEGO

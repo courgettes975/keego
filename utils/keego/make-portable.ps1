@@ -75,7 +75,7 @@ if (Test-Path $tr) { New-Item -ItemType Directory -Force (Join-Path $app 'share\
 New-Item -ItemType File -Force (Join-Path $app '.portable') | Out-Null
 
 # Licences et mentions (GPL : conserver les notices d'origine)
-foreach ($f in 'COPYING','LICENSE.GPL-2','LICENSE.GPL-3','LICENSE.LGPL-2.1','LICENSE.LGPL-3','LICENSE.BSD','LICENSE.MIT','LICENSE.CC0','LICENSE.OFL','LICENSE.NOKIA-LGPL-EXCEPTION') {
+foreach ($f in 'LICENCE-KEEGO.txt','COPYING','LICENSE.GPL-2','LICENSE.GPL-3','LICENSE.LGPL-2.1','LICENSE.LGPL-3','LICENSE.BSD','LICENSE.MIT','LICENSE.CC0','LICENSE.OFL','LICENSE.NOKIA-LGPL-EXCEPTION') {
     Copy-Item (Join-Path $repo $f) $app }
 Copy-Item (Join-Path $PSScriptRoot 'LISEZMOI-KEEGO.txt') $app
 $versionText = "KEEGO $Version (base KeePassXC 2.8.0)`r`nCommit: $(git -C $repo rev-parse --short HEAD)"

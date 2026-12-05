@@ -2,7 +2,8 @@ KEEGO - version portable (Windows x64)
 ======================================
 
 FORK NON OFFICIEL de KeePassXC. KEEGO n'est ni affilie ni approuve par le projet KeePassXC.
-Base : KeePassXC 2.8.0. Licence : GPL-2 ou GPL-3 (voir COPYING et LICENSE.*).
+Base : KeePassXC 2.8.0. Licence : GNU GPL version 2 ou 3 (voir LICENCE-KEEGO.txt ; mentions de droit
+d'auteur des oeuvres d'origine et des composants tiers : COPYING et LICENSE.*).
 Code source de KEEGO : https://github.com/courgettes975/keego
 Projet amont : https://github.com/keepassxreboot/keepassxc
 
@@ -21,8 +22,8 @@ UTILISATION
 
 SECURITE
 - Les verifications de mise a jour sont desactivees (aucun canal KEEGO n'existe encore).
-- Le proxy de messagerie native du navigateur (keepassxc-proxy.exe) n'est pas inclus dans ce paquet.
-  L'integration navigateur reste desactivee par defaut ; ne l'activez pas avant sa revue par le projet.
+- Le proxy de messagerie native du navigateur (keego-proxy.exe) est inclus dans KEEGO-fichiers.
+  L'integration navigateur reste desactivee par defaut (Parametres > Integration au navigateur).
 - Verifiez les empreintes SHA-256 dans KEEGO-fichiers\SHA256SUMS.txt.
 - Les binaires KEEGO sont signes (Authenticode) avec un certificat AUTO-SIGNE de developpement, et tous
   les fichiers du paquet sont couverts par le catalogue signe KEEGO.cat. Windows (SmartScreen, Proprietes

@@ -1,5 +1,9 @@
-KeePassXC - http://www.keepassxc.org/
-Copyright (C) 2016-2023 KeePassXC Team <team@keepassxc.org>
+KEEGO - https://github.com/courgettes975/keego
+Copyright (C) 2026 KEEGO contributors
+
+KEEGO is an unofficial fork of KeePassXC 2.8.0 (itself derived from KeePassX),
+not affiliated with or endorsed by the KeePassXC project.
+French licence notice: LICENCE-KEEGO.txt.
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
@@ -13,12 +17,16 @@ GNU General Public License for more details.
 
 --------------------------------------------------------------------
 
-Format-Specification: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: KeePassXC
-Upstream-Contact: KeePassXC Team <team@keepassxc.org>
-Source: http://www.keepassxc.org/
+Copyright notices of the original works and third-party components.
+They are kept as required by the GPL and by the licences listed below.
 
-Copyright: 2010-2012, Felix Geyer <debfx@fobos.de>
+Format-Specification: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: KEEGO
+Source: https://github.com/courgettes975/keego
+
+Copyright: 2026, KEEGO contributors
+           2016-2023, KeePassXC Team <team@keepassxc.org>
+           2010-2012, Felix Geyer <debfx@fobos.de>
            2011-2012, Florian Geyer <blueice@fobos.de>
            2012, Tobias Tangemann
            2007, Trolltech ASA <info@trolltech.com>
@@ -27,16 +35,7 @@ Copyright: 2010-2012, Felix Geyer <debfx@fobos.de>
            2000-2008, Tom Sato <VEF00200@nifty.ne.jp>
            2013, Laszlo Papp <lpapp@kde.org>
            2013, David Faure <faure@kde.org>
-           2016-2023, KeePassXC Team <team@keepassxc.org>
 License: GPL-2 or GPL-3
-
-Comment: The "KeePassXC Team" in every copyright notice is formed by the following people:
-           - droidmonkey
-           - phoerious
-           - varjolintu
-           - hifi
-           - louib
-         Every other contributor is listed on https://github.com/keepassxreboot/keepassxc/graphs/contributors
 
 Files: cmake/CodeCoverage.cmake
 Copyright: 2012 - 2015, Lars Bilke
