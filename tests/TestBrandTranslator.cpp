@@ -74,14 +74,18 @@ void TestBrandTranslator::testRebrand()
 void TestBrandTranslator::testCreditsKeepUpstreamName()
 {
     BrandTranslator t;
-    // Credits to the original authors and the official browser extension must keep the upstream name
+    // Credits to the original authors and the attribution of the About dialog keep the upstream name
     QCOMPARE(viaBrand(t, "Special thanks from the KeePassXC team go to debfx for creating the original KeePassX."),
              QString("Special thanks from the KeePassXC team go to debfx for creating the original KeePassX."));
     QCOMPARE(viaBrand(t, "Copyright KeePassXC Team"), QString("Copyright KeePassXC Team"));
-    QCOMPARE(viaBrand(t, "Install KeePassXC-Browser first"), QString("Install KeePassXC-Browser first"));
-    QCOMPARE(viaBrand(t, "KeePassXC-Proxy not found"), QString("KeePassXC-Proxy not found"));
-    // ... while a mixed sentence only keeps the protected occurrence
-    QCOMPARE(viaBrand(t, "KeePassXC uses KeePassXC-Browser"), QString("KEEGO uses KeePassXC-Browser"));
+    QCOMPARE(viaBrand(t, "KeePassXC 2.8.0 and KeePassX, copyright their respective authors, GPL version 2 or 3."),
+             QString("KeePassXC 2.8.0 and KeePassX, copyright their respective authors, GPL version 2 or 3."));
+    // KEEGO has its own companion components: browser extension and native messaging proxy
+    QCOMPARE(viaBrand(t, "Install KeePassXC-Browser first"), QString("Install KEEGO Browser first"));
+    QCOMPARE(viaBrand(t, "KeePassXC-Proxy not found"), QString("keego-proxy not found"));
+    QCOMPARE(viaBrand(t, "Update the path of KeePassXC or keepassxc-proxy binaries"),
+             QString("Update the path of KEEGO or keego-proxy binaries"));
+    QCOMPARE(viaBrand(t, "KeePassXC uses KeePassXC-Browser"), QString("KEEGO uses KEEGO Browser"));
 }
 
 void TestBrandTranslator::testLowercaseIdentifiersNotRewritten()

@@ -124,12 +124,20 @@ add_unit_test(NAME testdevsecretsreport SOURCES TestDevSecretsReport.cpp
 add_unit_test(NAME testsecuritydevices SOURCES TestSecurityDevices.cpp
         LIBS ${TEST_LIBRARIES})
 
-# Minimal PKCS#11 module (no key, no PIN) used to test the module loader of the hardware PKI inventory
-add_library(keego_pkcs11_mock SHARED pkcs11mock/MockPkcs11.cpp)
+# Minimal PKCS#11 module (no key, no PIN) used to test the module loader of the hardware PKI inventory.
+# The PKCS#11 inventory is Windows only; elsewhere the mock is not built (its header, botan/pkcs11.h, is absent
+# from some distributions' Botan, e.g. Debian) and the two mock tests are skipped.
+if(WIN32)
+    add_library(keego_pkcs11_mock SHARED pkcs11mock/MockPkcs11.cpp)
+endif()
 add_unit_test(NAME testhardwarepki SOURCES TestHardwarePki.cpp
         LIBS ${TEST_LIBRARIES})
-add_dependencies(testhardwarepki keego_pkcs11_mock)
-target_compile_definitions(testhardwarepki PRIVATE KEEGO_MOCK_P11_PATH="$<TARGET_FILE:keego_pkcs11_mock>")
+if(WIN32)
+    add_dependencies(testhardwarepki keego_pkcs11_mock)
+    target_compile_definitions(testhardwarepki PRIVATE KEEGO_MOCK_P11_PATH="$<TARGET_FILE:keego_pkcs11_mock>")
+else()
+    target_compile_definitions(testhardwarepki PRIVATE KEEGO_MOCK_P11_PATH="")
+endif()
 
 add_unit_test(NAME testdevsecrets SOURCES TestDevSecrets.cpp
         LIBS ${TEST_LIBRARIES})

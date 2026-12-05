@@ -166,8 +166,9 @@ void NixUtils::setLaunchAtStartup(bool enable)
                << QStringLiteral("GenericName=") << tr("Password Manager") << '\n'
                << QStringLiteral("Exec=") << executablePathOrName << '\n'
                << QStringLiteral("TryExec=") << executablePathOrName << '\n'
-               << QStringLiteral("Icon=") << QApplication::applicationName().toLower() << '\n'
-               << QStringLiteral("StartupWMClass=keepassxc") << '\n'
+               // KEEGO fork: own icon and window class (see the org.keego.KEEGO.desktop file of the package)
+               << QStringLiteral("Icon=") << QGuiApplication::desktopFileName() << '\n'
+               << QStringLiteral("StartupWMClass=keego") << '\n'
                << QStringLiteral("StartupNotify=false") << '\n'
                << QStringLiteral("Terminal=false") << '\n'
                << QStringLiteral("Type=Application") << '\n'

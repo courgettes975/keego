@@ -25,19 +25,31 @@ namespace
     const QString UpstreamNameAlt = QStringLiteral("KeepassXC"); // spelling found in a few upstream strings
     const QString ProductName = QStringLiteral("KEEGO");
 
-    // Occurrences that must keep the upstream name: credits to the original team and the
-    // names of the official companion components (browser extension, native messaging proxy).
-    // Source (English) texts that credit the original team or announce the fork: they must keep the upstream
-    // name whatever the translation says ("L'equipe de KeePassXC", "Fork non officiel de KeePassXC"...).
+    // Source (English) texts that credit the original works or announce the fork: they must keep the upstream
+    // name whatever the translation says ("Fork non officiel de KeePassXC", attribution of the About dialog...).
     const QRegularExpression& protectedSourcePattern()
     {
-        static const QRegularExpression re(QStringLiteral("KeePassXC [Tt]eam|Unofficial fork"));
+        static const QRegularExpression re(
+            QStringLiteral("KeePassXC [Tt]eam|Unofficial fork|copyright their respective authors"));
+        return re;
+    }
+
+    // KEEGO's own companion components: browser extension "KEEGO Browser" and native messaging proxy "keego-proxy"
+    const QRegularExpression& browserPattern()
+    {
+        static const QRegularExpression re(QStringLiteral("Kee[Pp]assXC-Browser"));
+        return re;
+    }
+
+    const QRegularExpression& proxyPattern()
+    {
+        static const QRegularExpression re(QStringLiteral("[Kk]ee[Pp]ass[Xx][Cc]-[Pp]roxy"));
         return re;
     }
 
     const QRegularExpression& brandPattern()
     {
-        static const QRegularExpression re(QStringLiteral("Kee[Pp]assXC(?!-Browser|-Proxy| Team| team)"));
+        static const QRegularExpression re(QStringLiteral("Kee[Pp]assXC(?! Team| team)"));
         return re;
     }
 } // namespace
@@ -60,6 +72,8 @@ QString BrandTranslator::rebrand(const QString& text)
         return text;
     }
     QString out = text;
+    out.replace(browserPattern(), QStringLiteral("KEEGO Browser"));
+    out.replace(proxyPattern(), QStringLiteral("keego-proxy"));
     out.replace(brandPattern(), ProductName);
     return out;
 }

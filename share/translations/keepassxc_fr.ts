@@ -2,36 +2,32 @@
 <context>
     <name>AboutDialog</name>
     <message>
-        <source>About KeePassXC</source>
-        <translation>À propos de KeePassXC</translation>
+        <source>About KEEGO</source>
+        <translation>À propos de KEEGO</translation>
+    </message>
+    <message>
+        <source>Website: &lt;a href=&quot;https://github.com/courgettes975/keego&quot; style=&quot;text-decoration: underline&quot;&gt;https://github.com/courgettes975/keego&lt;/a&gt;</source>
+        <translation>Site : &lt;a href=&quot;https://github.com/courgettes975/keego&quot; style=&quot;text-decoration: underline&quot;&gt;https://github.com/courgettes975/keego&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>Report bugs at: &lt;a href=&quot;https://github.com/courgettes975/keego/issues&quot; style=&quot;text-decoration: underline;&quot;&gt;https://github.com/courgettes975/keego/issues&lt;/a&gt;</source>
+        <translation>Signaler les bogues sur : &lt;a href=&quot;https://github.com/courgettes975/keego/issues&quot; style=&quot;text-decoration: underline;&quot;&gt;https://github.com/courgettes975/keego/issues&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>KEEGO is distributed under the terms of the GNU General Public License (GPL) version 2 or (at your option) version 3.</source>
+        <translation>KEEGO est distribué suivant les conditions de la licence publique générale GNU (GNU GPL) version 2 ou version 3 de la licence (à votre gré).</translation>
+    </message>
+    <message>
+        <source>Based on:</source>
+        <translation>Basé sur :</translation>
+    </message>
+    <message>
+        <source>KeePassXC 2.8.0 and KeePassX, copyright their respective authors, GPL version 2 or 3.</source>
+        <translation>KeePassXC 2.8.0 et KeePassX, droits d’auteur de leurs auteurs respectifs, licence GPL version 2 ou 3.</translation>
     </message>
     <message>
         <source>About</source>
         <translation>À propos</translation>
-    </message>
-    <message>
-        <source>Report bugs at: &lt;a href=&quot;https://github.com/keepassxreboot/keepassxc/issues&quot; style=&quot;text-decoration: underline;&quot;&gt;https://github.com&lt;/a&gt;</source>
-        <translation>Signaler les bogues sur : &lt;a href=&quot;https://github.com/keepassxreboot/keepassxc/issues&quot; style=&quot;text-decoration: underline;&quot;&gt;https://github.com&lt;/a&gt;</translation>
-    </message>
-    <message>
-        <source>KeePassXC is distributed under the terms of the GNU General Public License (GPL) version 2 or (at your option) version 3.</source>
-        <translation>KeePassXC est distribué suivant les conditions de la licence publique générale GNU (GNU GPL) version 2 ou version 3 de la licence (à votre gré).</translation>
-    </message>
-    <message>
-        <source>Project Maintainers:</source>
-        <translation>Mainteneurs du projet :</translation>
-    </message>
-    <message>
-        <source>Special thanks from the KeePassXC team go to debfx for creating the original KeePassX.</source>
-        <translation>L’équipe de KeePassXC remercie tout particulièrement debfx pour la création du KeePassX original.</translation>
-    </message>
-    <message>
-        <source>Contributors</source>
-        <translation>Contributeurs</translation>
-    </message>
-    <message>
-        <source>&lt;a href=&quot;https://github.com/keepassxreboot/keepassxc/graphs/contributors&quot;&gt;See Contributions on GitHub&lt;/a&gt;</source>
-        <translation>&lt;a href=&quot;https://github.com/keepassxreboot/keepassxc/graphs/contributors&quot;&gt;Afficher les contributions sur GitHub&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Debug Info</source>

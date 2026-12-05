@@ -242,6 +242,9 @@ void TestHardwarePki::testPkcs11String()
 
 void TestHardwarePki::testMockModule()
 {
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#11 inventory is only implemented on Windows");
+#endif
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QFile certFile(dir.filePath("mock.cer"));
@@ -296,6 +299,9 @@ void TestHardwarePki::testMockModule()
 
 void TestHardwarePki::testMockModuleIncomplete()
 {
+#ifndef Q_OS_WIN
+    QSKIP("PKCS#11 inventory is only implemented on Windows");
+#endif
     qputenv("KEEGO_MOCK_P11_MODE", "incomplete");
     const auto result = scanPkcs11(QString::fromUtf8(KEEGO_MOCK_P11_PATH));
     qunsetenv("KEEGO_MOCK_P11_MODE");
@@ -327,6 +333,9 @@ void TestHardwarePki::testNotAModule()
 
 void TestHardwarePki::testSignatureOfUnsignedFile()
 {
+#ifndef Q_OS_WIN
+    QSKIP("Authenticode signatures are only checked on Windows");
+#endif
     QTemporaryDir dir;
     QFile file(dir.filePath("plain.dll"));
     QVERIFY(file.open(QIODevice::WriteOnly));

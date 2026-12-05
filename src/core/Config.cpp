@@ -676,8 +676,9 @@ void Config::init(const QString& configFileName, const QString& localConfigFileN
     // in ~/.cache on Linux instead of ~/.local/state.
     // Move file to correct location before continuing.
     if (!QFile::exists(localConfigFileName)) {
+        // KEEGO fork: only its own former location (~/.cache/keego), never KeePassXC's files
         QString oldLocalConfigPath =
-            QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/keepassxc";
+            QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/keego";
         QString suffix;
 #ifdef QT_DEBUG
         suffix = "_debug";
@@ -724,8 +725,9 @@ QPair<QString, QString> Config::defaultConfigFiles()
     configPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     localConfigPath = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
 #else
-    // On case-sensitive Operating Systems, force use of lowercase app directories
-    configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/keepassxc";
+    // On case-sensitive Operating Systems, force use of lowercase app directories.
+    // KEEGO fork: own directories (~/.config/keego, ~/.local/state/keego), never KeePassXC's (~/.config/keepassxc)
+    configPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/keego";
     // Qt does not support XDG_STATE_HOME yet, change this once XDG_STATE_HOME is added
     // TODO: Replace with QStandardPaths::StateLocation when we move to Qt 6.7 as min version (Ubuntu Resolute).
     QString xdgStateHome = QFile::decodeName(qgetenv("XDG_STATE_HOME"));
@@ -736,7 +738,7 @@ QPair<QString, QString> Config::defaultConfigFiles()
         xdgStateHome = QDir::homePath() + "/.local/state";
     }
 
-    localConfigPath = xdgStateHome + "/keepassxc";
+    localConfigPath = xdgStateHome + "/keego";
 #endif
 
     QString suffix;

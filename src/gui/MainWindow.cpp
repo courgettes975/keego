@@ -106,7 +106,8 @@ MainWindow::MainWindow()
     new MainWindowAdaptor(this);
     QDBusConnection dbus = QDBusConnection::sessionBus();
     dbus.registerObject("/keepassxc", this);
-    dbus.registerService("org.keepassxc.KeePassXC.MainWindow");
+    // KEEGO fork: own service name, so that KEEGO and KeePassXC can run side by side
+    dbus.registerService("org.keego.KEEGO.MainWindow");
 #endif
 
     setAcceptDrops(true);
@@ -610,6 +611,9 @@ MainWindow::MainWindow()
     m_ui->actionGroupDownloadFavicons->setVisible(false);
     m_ui->actionEntryDownloadIcon->setVisible(false);
 #endif
+    // KEEGO fork: no donation action (it pointed to the KeePassXC project)
+    m_ui->actionDonate->setVisible(false);
+
 #ifndef KPXC_FEATURE_DOCS
     m_ui->actionGettingStarted->setVisible(false);
     m_ui->actionUserGuide->setVisible(false);
@@ -1225,12 +1229,13 @@ void MainWindow::customOpenUrl(QString url)
 
 void MainWindow::openDonateUrl()
 {
-    customOpenUrl("https://keepassxc.org/donate");
+    // KEEGO fork: no donation page (the action is hidden); never send users to the upstream donation page
 }
 
 void MainWindow::openBugReportUrl()
 {
-    customOpenUrl("https://github.com/keepassxreboot/keepassxc/issues");
+    // KEEGO fork: bugs of this fork go to its own tracker, not to the KeePassXC project
+    customOpenUrl("https://github.com/courgettes975/keego/issues");
 }
 
 void MainWindow::openGettingStartedGuide()
@@ -1245,7 +1250,8 @@ void MainWindow::openUserGuide()
 
 void MainWindow::openOnlineHelp()
 {
-    customOpenUrl("https://keepassxc.org/docs/");
+    // KEEGO fork: KEEGO documentation (French), not the KeePassXC site
+    customOpenUrl("https://github.com/courgettes975/keego/tree/main/docs");
 }
 
 void MainWindow::openKeyboardShortcuts()
