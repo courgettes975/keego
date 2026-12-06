@@ -22,6 +22,7 @@
 
 #include <QPointer>
 #include <QSharedPointer>
+#include <QUuid>
 #include <QWidget>
 
 class Database;
@@ -48,10 +49,16 @@ private slots:
 
 private:
     bool confirmRemoval(int count) const;
-    void recycle(const QList<QPair<DuplicateFinder::Group, Entry*>>& jobs);
+    // jobs: (index in m_groupUuids, UUID of the entry to keep)
+    void recycle(const QList<QPair<int, QUuid>>& jobs);
 
     QSharedPointer<Database> m_db;
     QList<DuplicateFinder::Group> m_groups;
+    // KEEGO: identity of the entries of each group. The Entry* of m_groups are only used to fill the list right after
+    // a scan; actions re-resolve the UUIDs in the live tree, because the database can be reloaded, locked or changed
+    // by KeeShare between the scan and the click, or while the confirmation dialog is open.
+    QList<QList<QUuid>> m_groupUuids;
+    QList<QUuid> m_suggestedKeepUuids;
 
     QPointer<QCheckBox> m_samePassword;
     QPointer<QPushButton> m_scanButton;

@@ -61,7 +61,11 @@ namespace
             out.sha256 = fromStd(cert.fingerprint("SHA-256"));
             out.notBefore = QDateTime::fromSecsSinceEpoch(static_cast<qint64>(cert.not_before().time_since_epoch()), Qt::UTC);
             out.notAfter = QDateTime::fromSecsSinceEpoch(static_cast<qint64>(cert.not_after().time_since_epoch()), Qt::UTC);
-            out.der = der;
+            // Only the certificate itself, as Botan encodes it (the bytes its SHA-256 fingerprint covers).
+            // Botan ignores data after the certificate SEQUENCE: keeping the input as-is would carry those bytes
+            // (for example a concatenated private key) into "certificate only" exports.
+            const auto encoded = cert.BER_encode();
+            out.der = QByteArray(reinterpret_cast<const char*>(encoded.data()), static_cast<qsizetype>(encoded.size()));
             return out.isValid();
         } catch (const std::exception&) {
             if (error) {

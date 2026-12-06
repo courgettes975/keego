@@ -86,6 +86,7 @@ namespace
             return existing;
         }
         auto* group = new Group();
+        group->setUuid(QUuid::createUuid());
         group->setName(name);
         group->setParent(root);
         return group;
@@ -100,6 +101,7 @@ namespace
                     const QString& preferredName = QString())
     {
         auto* entry = new Entry();
+        entry->setUuid(QUuid::createUuid()); // a new entry needs its own identity (lookups by UUID, KDBX)
         entry->setGroup(target ? target : sshGroup(db));
 
         // keep the name of an imported file (a legacy encrypted key has no readable type to name it after)

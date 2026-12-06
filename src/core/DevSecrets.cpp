@@ -58,10 +58,16 @@ namespace
 
     QString quoteEnv(const QString& value)
     {
-        bool needs = value.startsWith(QLatin1Char(' ')) || value.endsWith(QLatin1Char(' '));
+        // Shell-safe NAME=value line: a value made only of these characters is left bare; anything else
+        // (spaces, ; | & < > ( ) * ? ~ ! # quotes, $, backtick...) is double-quoted. Inside the double quotes,
+        // \, ", $ and ` are escaped: a POSIX shell then neither expands $VAR/$(...)/`...` nor runs anything,
+        // and parseEnv decodes the same escapes.
+        static const QString safe = QStringLiteral("_./:@%+,=-");
+        bool needs = false;
         for (const QChar c : value) {
-            if (c.isSpace() || c == QLatin1Char('#') || c == QLatin1Char('"') || c == QLatin1Char('\'')
-                || c == QLatin1Char('$') || c == QLatin1Char('\\') || c == QLatin1Char('`')) {
+            const bool plain = (c >= QLatin1Char('a') && c <= QLatin1Char('z')) || (c >= QLatin1Char('A') && c <= QLatin1Char('Z'))
+                               || (c >= QLatin1Char('0') && c <= QLatin1Char('9')) || safe.contains(c);
+            if (!plain) {
                 needs = true;
                 break;
             }
@@ -75,6 +81,10 @@ namespace
                 out += QStringLiteral("\\\\");
             } else if (c == QLatin1Char('"')) {
                 out += QStringLiteral("\\\"");
+            } else if (c == QLatin1Char('$')) {
+                out += QStringLiteral("\\$");
+            } else if (c == QLatin1Char('`')) {
+                out += QStringLiteral("\\`");
             } else if (c == QLatin1Char('\n')) {
                 out += QStringLiteral("\\n");
             } else if (c == QLatin1Char('\r')) {
@@ -327,7 +337,8 @@ QList<DevSecrets::EnvVar> DevSecrets::parseEnv(const QString& text, QStringList*
                             value += QLatin1Char('\r');
                         } else if (n == QLatin1Char('t')) {
                             value += QLatin1Char('\t');
-                        } else if (n == QLatin1Char('"') || n == QLatin1Char('\\')) {
+                        } else if (n == QLatin1Char('"') || n == QLatin1Char('\\') || n == QLatin1Char('$')
+                                   || n == QLatin1Char('`')) {
                             value += n;
                         } else {
                             value += c;

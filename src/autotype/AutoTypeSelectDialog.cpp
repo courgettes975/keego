@@ -370,7 +370,7 @@ void AutoTypeSelectDialog::buildActionMenu()
     connect(copyUsernameAction, &QAction::triggered, this, [&] {
         auto entry = m_ui->view->currentMatch().first;
         if (entry) {
-            clipboard()->setText(entry->resolvePlaceholder(entry->username()));
+            clipboard()->setText(entry->resolvePlaceholder(entry->username()), true, Clipboard::Kind::Username);
             reject();
         }
     });
@@ -380,7 +380,7 @@ void AutoTypeSelectDialog::buildActionMenu()
     connect(copyPasswordAction, &QAction::triggered, this, [&] {
         auto entry = m_ui->view->currentMatch().first;
         if (entry) {
-            clipboard()->setText(entry->resolvePlaceholder(entry->password()));
+            clipboard()->setText(entry->resolvePlaceholder(entry->password()), true, Clipboard::Kind::Password);
             reject();
         }
     });
@@ -390,7 +390,7 @@ void AutoTypeSelectDialog::buildActionMenu()
     connect(copyTotpAction, &QAction::triggered, this, [&] {
         auto entry = m_ui->view->currentMatch().first;
         if (entry) {
-            clipboard()->setText(entry->totp());
+            clipboard()->setText(entry->totp(), true, Clipboard::Kind::Totp);
             reject();
         }
     });

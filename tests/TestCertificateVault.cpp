@@ -77,6 +77,7 @@ private slots:
     void testRemoveRefusesOtherEntries();
     void testExportPemAndDer();
     void testExportNeverWritesKey();
+    void testDerTrailingBytesNotExported();
     void testExportOriginal();
     void testExportPkcs12CertificateOnly();
     void testExportErrors();
@@ -472,6 +473,27 @@ void TestCertificateVault::testExportNeverWritesKey()
     QVERIFY(!pem.isEmpty());
     QVERIFY(!pem.contains("PRIVATE KEY"));
     QCOMPARE(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, nullptr), file("test-valid.crt"));
+}
+
+void TestCertificateVault::testDerTrailingBytesNotExported()
+{
+    // A raw DER file with data after the certificate (for example a concatenated key): the parsed certificate and
+    // every "certificate only" export contain the certificate alone, never the trailing bytes
+    const QByteArray cert = file("test-valid.crt");
+    const QByteArray data = cert + QByteArray("KEEGO-TRAILING-MARKER-0123456789");
+    const auto list = CertificateParser::parse(data, {}, nullptr);
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(list[0].der, cert);
+
+    Database db;
+    auto* entry = CertificateVault::importData(&db, nullptr, "a.der", data, {}, nullptr);
+    QVERIFY(entry);
+    QCOMPARE(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, nullptr), cert);
+    const QByteArray pem = CertificateVault::exportData(entry, CertificateVault::ExportFormat::Pem, nullptr);
+    QVERIFY(!pem.contains("KEEGO-TRAILING-MARKER"));
+    const auto parsed = CertificateParser::parse(pem, {}, nullptr);
+    QCOMPARE(parsed.size(), 1);
+    QCOMPARE(parsed[0].der, cert);
 }
 
 void TestCertificateVault::testExportOriginal()

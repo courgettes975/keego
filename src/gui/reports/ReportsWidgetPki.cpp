@@ -28,6 +28,7 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
@@ -136,6 +137,8 @@ ReportsWidgetPki::ReportsWidgetPki(QWidget* parent)
     layout->addWidget(m_associated, 1);
 
     m_status->setWordWrap(true);
+    // device-supplied strings (certificate CN, token labels, logs) reach this label: never interpret them as HTML
+    m_status->setTextFormat(Qt::PlainText);
     layout->addWidget(m_status);
 
     auto* buttons = new QHBoxLayout();
@@ -466,22 +469,33 @@ void ReportsWidgetPki::associateSelected()
         return;
     }
 
-    // choose the entry: a new one, or an existing one
+    // choose the entry: a new one, or an existing one. Each label is unique (a number is added to identical
+    // labels) and maps to the entry UUID, never to a pointer: the dialogs below run nested event loops during
+    // which the database can be reloaded or changed, so the entry is looked up again after each of them.
     QStringList names;
-    QList<Entry*> entries;
+    QHash<QString, QUuid> uuidByName;
     names << tr("(new entry)");
-    entries << nullptr;
     auto all = m_db->rootGroup()->entriesRecursive(false);
-    std::sort(all.begin(), all.end(), [](const Entry* a, const Entry* b) {
+    std::stable_sort(all.begin(), all.end(), [](const Entry* a, const Entry* b) {
         return a->title().compare(b->title(), Qt::CaseInsensitive) < 0;
     });
     for (Entry* entry : all) {
         if (entry->isRecycled()) {
             continue;
         }
-        names << QStringLiteral("%1 / %2").arg(entry->group() ? entry->group()->name() : QString(), entry->title());
-        entries << entry;
+        const QString base =
+            QStringLiteral("%1 / %2").arg(entry->group() ? entry->group()->hierarchy().join(QStringLiteral(" / ")) : QString(),
+                                          entry->title());
+        QString label = base;
+        for (int n = 2; uuidByName.contains(label) || label == names.first(); ++n) {
+            label = QStringLiteral("%1 (%2)").arg(base).arg(n);
+        }
+        names << label;
+        uuidByName.insert(label, entry->uuid());
     }
+    const auto liveEntry = [this](const QUuid& uuid) -> Entry* {
+        return (m_db && m_db->rootGroup() && !uuid.isNull()) ? m_db->rootGroup()->findEntryByUuid(uuid) : nullptr;
+    };
 
     bool ok = false;
     const QString chosen = QInputDialog::getItem(this,
@@ -495,7 +509,14 @@ void ReportsWidgetPki::associateSelected()
     if (!ok) {
         return;
     }
-    Entry* target = entries.value(names.indexOf(chosen), nullptr);
+    const bool newEntry = (chosen == names.first());
+    const QUuid targetUuid = uuidByName.value(chosen);
+    Entry* target = newEntry ? nullptr : liveEntry(targetUuid);
+    row = currentRow(); // the scan result may also have changed during the dialog
+    if ((!newEntry && !target) || !row || !m_db || !m_db->rootGroup()) {
+        QMessageBox::warning(this, tr("Associate with an entry"), tr("The database changed: try again."));
+        return;
+    }
 
     QString error;
     Entry* result = HardwarePki::associate(m_db.data(), target, row->token, row->certificate, false, &error);
@@ -508,6 +529,12 @@ void ReportsWidgetPki::associateSelected()
             QMessageBox::Yes | QMessageBox::No,
             QMessageBox::No);
         if (answer == QMessageBox::Yes) {
+            target = liveEntry(targetUuid);
+            row = currentRow();
+            if (!target || !row) {
+                QMessageBox::warning(this, tr("Associate with an entry"), tr("The database changed: try again."));
+                return;
+            }
             result = HardwarePki::associate(m_db.data(), target, row->token, row->certificate, true, &error);
         } else {
             return;

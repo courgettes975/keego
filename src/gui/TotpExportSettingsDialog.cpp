@@ -101,7 +101,8 @@ TotpExportSettingsDialog::TotpExportSettingsDialog(DatabaseWidget* parent, Entry
 
 void TotpExportSettingsDialog::copyToClipboard()
 {
-    clipboard()->setText(m_totpUri);
+    // the otpauth URI contains the TOTP seed: a secret
+    clipboard()->setText(m_totpUri, true, Clipboard::Kind::Token);
     if (config()->get(Config::HideWindowOnCopy).toBool()) {
         if (config()->get(Config::MinimizeOnCopy).toBool()) {
             getMainWindow()->minimizeOrHide();

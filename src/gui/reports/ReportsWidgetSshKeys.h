@@ -22,6 +22,7 @@
 
 #include <QPointer>
 #include <QSharedPointer>
+#include <QUuid>
 #include <QWidget>
 
 class Database;
@@ -54,6 +55,9 @@ private:
 
     QSharedPointer<Database> m_db;
     QList<SshKeyManager::KeyInfo> m_keys;
+    // KEEGO: entry identity of each row; the Entry* of m_keys is re-resolved from it before every use, since the
+    // database can be reloaded, locked or modified by KeeShare while the page or one of its dialogs is open
+    QList<QUuid> m_keyUuids;
     QPointer<QTreeWidget> m_tree;
     QPointer<QLabel> m_summary;
     QPointer<QPushButton> m_generateButton;

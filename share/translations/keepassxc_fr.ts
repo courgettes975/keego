@@ -11429,6 +11429,10 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
 <context>
     <name>ReportsWidgetCertificates</name>
     <message>
+        <source>The database changed: try again.</source>
+        <translation>La base de données a changé : recommencez.</translation>
+    </message>
+    <message>
         <source>Import certificates…</source>
         <translation>Importer des certificats…</translation>
     </message>
@@ -12380,6 +12384,10 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
 </context>
 <context>
     <name>ReportsWidgetPki</name>
+    <message>
+        <source>The database changed: try again.</source>
+        <translation>La base de données a changé : recommencez.</translation>
+    </message>
     <message>
         <source>Expired</source>
         <translation>Expiré</translation>

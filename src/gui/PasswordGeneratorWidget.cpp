@@ -336,7 +336,7 @@ void PasswordGeneratorWidget::applyPassword()
 
 void PasswordGeneratorWidget::copyPassword()
 {
-    clipboard()->setText(m_ui->editNewPassword->text());
+    clipboard()->setText(m_ui->editNewPassword->text(), true, Clipboard::Kind::Password);
 }
 
 void PasswordGeneratorWidget::passwordLengthChanged(int length)

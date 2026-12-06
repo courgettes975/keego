@@ -102,6 +102,8 @@ void ReportsWidgetDuplicates::scan()
 {
     m_tree->clear();
     m_groups.clear();
+    m_groupUuids.clear();
+    m_suggestedKeepUuids.clear();
     if (!m_db) {
         return;
     }
@@ -114,6 +116,12 @@ void ReportsWidgetDuplicates::scan()
     for (int i = 0; i < m_groups.size(); ++i) {
         const auto& group = m_groups[i];
         extra += group.entries.size() - 1;
+        QList<QUuid> uuids;
+        for (const Entry* entry : group.entries) {
+            uuids.append(entry->uuid());
+        }
+        m_groupUuids.append(uuids);
+        m_suggestedKeepUuids.append(group.suggestedKeep->uuid());
         auto* top = new QTreeWidgetItem(m_tree);
         top->setText(0, tr("%n copies: %1", "", group.entries.size()).arg(group.suggestedKeep->title()));
         top->setData(0, GroupRole, i);
@@ -123,7 +131,7 @@ void ReportsWidgetDuplicates::scan()
             item->setText(1, entry->username());
             item->setText(2, entry->group() ? entry->group()->name() : QString());
             item->setText(3, QLocale().toString(entry->timeInfo().lastModificationTime().toLocalTime(), QLocale::ShortFormat));
-            item->setData(0, EntryRole, QVariant::fromValue<void*>(entry));
+            item->setData(0, EntryRole, entry->uuid());
         }
         top->setExpanded(true);
     }
@@ -155,19 +163,36 @@ bool ReportsWidgetDuplicates::confirmRemoval(int count) const
            == QMessageBox::Yes;
 }
 
-void ReportsWidgetDuplicates::recycle(const QList<QPair<DuplicateFinder::Group, Entry*>>& jobs)
+void ReportsWidgetDuplicates::recycle(const QList<QPair<int, QUuid>>& jobs)
 {
     int count = 0;
     for (const auto& job : jobs) {
-        count += job.first.entries.size() - 1;
+        if (job.first >= 0 && job.first < m_groupUuids.size()) {
+            count += m_groupUuids[job.first].size() - 1;
+        }
     }
     if (count == 0 || !confirmRemoval(count)) {
         return;
     }
 
+    // The confirmation ran a nested event loop: rebuild every group from the entries that still exist in the live
+    // tree (an old, released database has an empty root group, so nothing is found and nothing is touched).
     int done = 0;
     for (const auto& job : jobs) {
-        done += DuplicateFinder::recycleExtras(m_db.data(), job.first, job.second);
+        if (!m_db || !m_db->rootGroup() || job.first < 0 || job.first >= m_groupUuids.size()) {
+            continue;
+        }
+        DuplicateFinder::Group live;
+        for (const QUuid& uuid : m_groupUuids[job.first]) {
+            Entry* entry = m_db->rootGroup()->findEntryByUuid(uuid);
+            if (entry && !entry->isRecycled()) {
+                live.entries.append(entry);
+            }
+        }
+        Entry* keep = m_db->rootGroup()->findEntryByUuid(job.second);
+        if (keep && live.entries.size() > 1) {
+            done += DuplicateFinder::recycleExtras(m_db.data(), live, keep);
+        }
     }
     scan(); // refresh the list (pointers of removed entries are no longer valid)
     m_summary->setText(tr("%n entry(ies) removed. ", "", done) + m_summary->text());
@@ -180,18 +205,18 @@ void ReportsWidgetDuplicates::keepSelected()
         return;
     }
     const int index = item->parent()->data(0, GroupRole).toInt();
-    auto* keep = static_cast<Entry*>(item->data(0, EntryRole).value<void*>());
-    if (index < 0 || index >= m_groups.size() || !keep) {
+    const QUuid keep = item->data(0, EntryRole).toUuid();
+    if (index < 0 || index >= m_groupUuids.size() || keep.isNull()) {
         return;
     }
-    recycle({qMakePair(m_groups[index], keep)});
+    recycle({qMakePair(index, keep)});
 }
 
 void ReportsWidgetDuplicates::keepMostRecentEverywhere()
 {
-    QList<QPair<DuplicateFinder::Group, Entry*>> jobs;
-    for (const auto& group : m_groups) {
-        jobs.append(qMakePair(group, group.suggestedKeep));
+    QList<QPair<int, QUuid>> jobs;
+    for (int i = 0; i < m_suggestedKeepUuids.size(); ++i) {
+        jobs.append(qMakePair(i, m_suggestedKeepUuids[i]));
     }
     recycle(jobs);
 }

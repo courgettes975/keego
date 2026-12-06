@@ -85,7 +85,12 @@ EntryPreviewWidget::EntryPreviewWidget(QWidget* parent)
     connect(m_ui->entryAttributesTable, &QTableWidget::itemDoubleClicked, this, [this](QTableWidgetItem* item) {
         auto userData = item->data(Qt::UserRole);
         if (userData.isValid()) {
-            emit copyTextRequested(userData.toString());
+            // protected attributes are secrets (tokens, keys): keep their clipboard kind
+            if (item->data(Qt::UserRole + 1).toBool()) {
+                emit copySecretRequested(userData.toString(), Clipboard::Kind::Token);
+            } else {
+                emit copyTextRequested(userData.toString());
+            }
         }
     });
 
@@ -112,7 +117,7 @@ bool EntryPreviewWidget::eventFilter(QObject* object, QEvent* event)
 {
     if (object == m_ui->entryTotpLabel && event->type() == QEvent::MouseButtonDblClick) {
         if (m_currentEntry && m_currentEntry->hasTotp()) {
-            emit copyTextRequested(m_currentEntry->totp());
+            emit copySecretRequested(m_currentEntry->totp(), Clipboard::Kind::Totp);
             m_ui->entryTotpLabel->clearFocus();
             return true;
         }
@@ -457,6 +462,7 @@ void EntryPreviewWidget::updateEntryAdvancedTab()
             }
 
             m_ui->entryAttributesTable->item(i, 2)->setData(Qt::UserRole, value);
+            m_ui->entryAttributesTable->item(i, 2)->setData(Qt::UserRole + 1, attributes->isProtected(key));
             m_ui->entryAttributesTable->item(i, 2)->setToolTip(tr("Double click to copy value"));
             m_ui->entryAttributesTable->item(i, 2)->setTextAlignment(Qt::AlignTop | Qt::AlignLeft);
 

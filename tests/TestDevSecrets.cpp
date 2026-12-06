@@ -217,6 +217,9 @@ void TestDevSecrets::testEnvRoundTrip()
         {"UNICODE", "héllo ✓"},
         {"LEAD", " leading"},
         {"EQ", "a=b"},
+        {"SUBST", "x$(id)`id`${HOME}"},
+        {"META", "abc;id|cat&&rm>f<g(h)*?~!"},
+        {"ESCAPED", "\\$ and \\` literal"},
     };
     const QString text = formatEnv(vars);
     const auto back = parseEnv(text);
@@ -226,6 +229,10 @@ void TestDevSecrets::testEnvRoundTrip()
         QCOMPARE(back[i].value, vars[i].value);
     }
     QVERIFY(text.contains("PLAIN=value\n")); // simple values stay unquoted
+    // Shell-safe: $ and ` are escaped inside double quotes, shell metacharacters are always quoted
+    QVERIFY(text.contains("SUBST=\"x\\$(id)\\`id\\`\\${HOME}\"\n"));
+    QVERIFY(text.contains("META=\"abc;id|cat&&rm>f<g(h)*?~!\"\n"));
+    QVERIFY(text.contains("DOLLAR=\"pa\\$\\$word\"\n"));
 }
 
 void TestDevSecrets::testEnvNames()

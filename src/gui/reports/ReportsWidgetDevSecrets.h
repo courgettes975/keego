@@ -22,6 +22,7 @@
 
 #include <QPointer>
 #include <QSharedPointer>
+#include <QUuid>
 #include <QWidget>
 
 class Database;
@@ -53,6 +54,8 @@ private:
 
     QSharedPointer<Database> m_db;
     QList<DevSecrets::Item> m_items;
+    // KEEGO: entry identity of each row; the Entry* of m_items is re-resolved from it before every use
+    QList<QUuid> m_itemUuids;
     QPointer<QTreeWidget> m_tree;
     QPointer<QLabel> m_summary;
     QPointer<QPushButton> m_newButton;

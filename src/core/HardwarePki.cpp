@@ -267,7 +267,8 @@ bool HardwarePki::certificateFromDer(const QByteArray& der, Certificate* out, QS
         return false;
     }
     if (out) {
-        out->der = der;
+        // the parsed certificate only, never the raw device container (PEM text, PKCS#7 bundle, extra blocks)
+        out->der = info->der;
         out->info = *info;
     }
     return true;

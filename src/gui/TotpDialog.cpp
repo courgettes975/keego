@@ -58,7 +58,7 @@ TotpDialog::~TotpDialog() = default;
 
 void TotpDialog::copyToClipboard()
 {
-    clipboard()->setText(m_entry->totp());
+    clipboard()->setText(m_entry->totp(), true, Clipboard::Kind::Totp);
     if (config()->get(Config::HideWindowOnCopy).toBool()) {
         if (config()->get(Config::MinimizeOnCopy).toBool()) {
             getMainWindow()->minimizeOrHide();

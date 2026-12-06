@@ -20,6 +20,7 @@
 #include "core/Database.h"
 #include "core/Entry.h"
 #include "core/EntryAttachments.h"
+#include "core/Group.h"
 #include "gui/Clipboard.h"
 
 #include <QComboBox>
@@ -126,10 +127,13 @@ namespace
         QSpinBox* m_expiry;
     };
 
+    // Exported keys are readable by the owner only (0600), like attachments saved by KeePassXC: the permissions
+    // are set right after opening, before any byte is written, also when an existing file is overwritten.
     bool writeFile(const QString& path, const QByteArray& data)
     {
         QFile f(path);
-        return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(data) == data.size();
+        return f.open(QIODevice::WriteOnly | QIODevice::Truncate)
+               && f.setPermissions(QFile::ReadOwner | QFile::WriteOwner) && f.write(data) == data.size();
     }
 } // namespace
 
@@ -204,7 +208,16 @@ bool ReportsWidgetSshKeys::currentKey(SshKeyManager::KeyInfo& out) const
     if (index < 0 || index >= m_keys.size()) {
         return false;
     }
+    // the cached Entry* may be stale: look the entry up again in the live tree (an old, released database has an
+    // empty root group, so the lookup fails instead of touching freed memory)
+    Entry* entry = (m_db && m_db->rootGroup() && index < m_keyUuids.size())
+                       ? m_db->rootGroup()->findEntryByUuid(m_keyUuids[index])
+                       : nullptr;
+    if (!entry) {
+        return false;
+    }
     out = m_keys[index];
+    out.entry = entry;
     return true;
 }
 
@@ -224,12 +237,16 @@ void ReportsWidgetSshKeys::refresh()
 {
     m_tree->clear();
     m_keys.clear();
+    m_keyUuids.clear();
     if (!m_db) {
         updateButtons();
         return;
     }
 
     m_keys = SshKeyManager::list(m_db.data());
+    for (const auto& k : m_keys) {
+        m_keyUuids.append(k.entry->uuid());
+    }
     int expired = 0;
     for (int i = 0; i < m_keys.size(); ++i) {
         const auto& k = m_keys[i];
@@ -353,7 +370,11 @@ void ReportsWidgetSshKeys::exportPrivateKey()
         return;
     }
     const QString path = QFileDialog::getSaveFileName(this, tr("Export private key"), key.attachmentName);
-    if (!path.isEmpty() && !writeFile(path, key.entry->attachments()->value(key.attachmentName))) {
+    // the dialogs ran nested event loops: resolve the entry again before reading it
+    if (path.isEmpty() || !currentKey(key) || !key.entry->attachments()->hasKey(key.attachmentName)) {
+        return;
+    }
+    if (!writeFile(path, key.entry->attachments()->value(key.attachmentName))) {
         QMessageBox::warning(this, tr("Export private key"), tr("Cannot write the file."));
     }
 }

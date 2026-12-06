@@ -19,6 +19,7 @@
 #define KEEPASSX_DETAILSWIDGET_H
 
 #include "config-keepassx.h"
+#include "gui/Clipboard.h"
 #include "gui/DatabaseWidget.h"
 
 namespace Ui
@@ -47,6 +48,8 @@ public slots:
 signals:
     void entryUrlActivated(Entry* entry);
     void copyTextRequested(const QString& text);
+    // KEEGO: copy of a secret (TOTP code, protected attribute), so that its clipboard kind is kept
+    void copySecretRequested(const QString& text, Clipboard::Kind kind);
 
 protected:
     bool eventFilter(QObject* object, QEvent* event) override;

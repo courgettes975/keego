@@ -19,6 +19,7 @@
 
 #include "core/Database.h"
 #include "core/Entry.h"
+#include "core/Group.h"
 #include "gui/Clipboard.h"
 
 #include <QCheckBox>
@@ -218,7 +219,16 @@ bool ReportsWidgetDevSecrets::currentItem(DevSecrets::Item& out) const
     if (index < 0 || index >= m_items.size()) {
         return false;
     }
+    // the cached Entry* may be stale (database reloaded, locked or changed by KeeShare): look it up again in the
+    // live tree; an old, released database has an empty root group, so the lookup fails safely
+    Entry* entry = (m_db && m_db->rootGroup() && index < m_itemUuids.size())
+                       ? m_db->rootGroup()->findEntryByUuid(m_itemUuids[index])
+                       : nullptr;
+    if (!entry) {
+        return false;
+    }
     out = m_items[index];
+    out.entry = entry;
     return true;
 }
 
@@ -238,11 +248,15 @@ void ReportsWidgetDevSecrets::refresh()
 {
     m_tree->clear();
     m_items.clear();
+    m_itemUuids.clear();
     if (!m_db) {
         updateButtons();
         return;
     }
     m_items = DevSecrets::list(m_db.data());
+    for (const auto& it : m_items) {
+        m_itemUuids.append(it.entry->uuid());
+    }
     int expired = 0;
     for (int i = 0; i < m_items.size(); ++i) {
         const auto& it = m_items[i];
@@ -368,9 +382,15 @@ void ReportsWidgetDevSecrets::exportEnv()
     if (path.isEmpty()) {
         return;
     }
+    // the dialogs ran nested event loops: resolve the entry again before reading it
+    if (!currentItem(it) || it.kind != DevSecrets::Kind::EnvFile) {
+        return;
+    }
     QFile f(path);
     const QByteArray data = DevSecrets::secretOf(it.entry).toUtf8();
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || f.write(data) != data.size()) {
+    // readable by the owner only (0600), set before any secret byte is written
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || !f.setPermissions(QFile::ReadOwner | QFile::WriteOwner)
+        || f.write(data) != data.size()) {
         QMessageBox::warning(this, tr("Export as .env"), tr("Cannot write the file."));
     }
 }

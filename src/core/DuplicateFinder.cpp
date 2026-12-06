@@ -125,14 +125,14 @@ bool DuplicateFinder::permanentDeletion(const Database* db)
 
 int DuplicateFinder::recycleExtras(Database* db, const Group& group, Entry* keep)
 {
-    if (!db || !keep || !group.entries.contains(keep)) {
+    if (!db || !keep || !group.entries.contains(keep) || keep->database() != db) {
         return 0;
     }
     int count = 0;
     // Copy first: recycling changes the entries' groups
     const auto entries = group.entries;
     for (Entry* entry : entries) {
-        if (entry != keep) {
+        if (entry != keep && entry->database() == db) {
             db->recycleEntry(entry);
             ++count;
         }

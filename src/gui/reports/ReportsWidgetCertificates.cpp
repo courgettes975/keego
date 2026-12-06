@@ -38,6 +38,7 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
+#include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSaveFile>
@@ -143,6 +144,14 @@ bool ReportsWidgetCertificates::exportEntry(QWidget* parent, Entry* entry, QStri
     if (!entry || !CertificateVault::isVaultEntry(entry)) {
         return false;
     }
+    // The dialogs below run nested event loops during which the database can be reloaded, locked or changed by
+    // KeeShare: keep the identity (database + UUID), not the pointer, and look the entry up again after each one.
+    const QUuid uuid = entry->uuid();
+    const QPointer<Database> db = entry->database();
+    const auto relookup = [&db, &uuid]() -> Entry* {
+        Entry* e = (db && db->rootGroup()) ? db->rootGroup()->findEntryByUuid(uuid) : nullptr;
+        return (e && CertificateVault::isVaultEntry(e) && !e->isRecycled()) ? e : nullptr;
+    };
 
     const QString stored = CertificateVault::storedFileName(entry);
     const QString storedSuffix = QFileInfo(stored).suffix().toLower();
@@ -165,6 +174,10 @@ bool ReportsWidgetCertificates::exportEntry(QWidget* parent, Entry* entry, QStri
     QString path = QFileDialog::getSaveFileName(
         parent, tr("Export certificate"), base + QStringLiteral(".pem"), filters.join(QStringLiteral(";;")), &selectedFilter);
     if (path.isEmpty()) {
+        return false;
+    }
+    if (!(entry = relookup())) {
+        QMessageBox::warning(parent, tr("Export certificate"), tr("The database changed: try again."));
         return false;
     }
 
@@ -197,6 +210,10 @@ bool ReportsWidgetCertificates::exportEntry(QWidget* parent, Entry* entry, QStri
         if (box.clickedButton() != exportButton) {
             return false;
         }
+        if (!(entry = relookup())) {
+            QMessageBox::warning(parent, tr("Export certificate"), tr("The database changed: try again."));
+            return false;
+        }
     }
 
     QString error;
@@ -222,7 +239,8 @@ void ReportsWidgetCertificates::deleteCertificate()
     if (!m_db || !item || !m_db->rootGroup()) {
         return;
     }
-    Entry* entry = m_db->rootGroup()->findEntryByUuid(item->data(0, UuidRole).toUuid());
+    const QUuid uuid = item->data(0, UuidRole).toUuid();
+    Entry* entry = m_db->rootGroup()->findEntryByUuid(uuid);
     if (!entry || !CertificateVault::isVaultEntry(entry)) {
         refresh(); // the entry was changed or removed elsewhere
         return;
@@ -246,6 +264,12 @@ void ReportsWidgetCertificates::deleteCertificate()
     box.setDefaultButton(QMessageBox::Cancel);
     box.exec();
     if (box.clickedButton() != deleteButton) {
+        return;
+    }
+    // the dialog ran a nested event loop: look the entry up again instead of reusing the pointer
+    entry = (m_db && m_db->rootGroup()) ? m_db->rootGroup()->findEntryByUuid(uuid) : nullptr;
+    if (!entry) {
+        refresh();
         return;
     }
 

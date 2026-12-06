@@ -9,6 +9,10 @@
     s'appuyer sur la chaine de confiance : Status HashMismatch / NotSigned = ECHEC ; UnknownError (racine non approuvee)
     est accepte uniquement si l'empreinte du signataire est celle attendue.
   - Les DLL de Qt et du runtime MSVC doivent rester valides (signees par leurs editeurs).
+  - Decision de securite : le catalogue KEEGO.cat. Sa signature est verifiee cryptographiquement avec la cle du
+    certificat signataire (SignedCms.CheckSignature, sans dependre du statut renvoye par Windows), ce certificat doit
+    avoir l'empreinte attendue, et le catalogue doit couvrir exactement les fichiers du paquet. Un statut Authenticode
+    « inconnu » ne suffit donc jamais a accepter un fichier ou un catalogue falsifie.
 .EXAMPLE
   .\verify-package.ps1 -Package E:\KEEGO-Portable -ExpectedThumbprint 6CFCC0FA9B8B72A21E51AC360ABDFDA54552B41F
 #>
@@ -58,10 +62,26 @@ $catPath = Join-Path $Package 'KEEGO-fichiers\KEEGO.cat'
 if (-not (Test-Path $catPath)) {
     Fail 'KEEGO.cat absent (catalogue signe)'
 } else {
-    $catSig = Get-AuthenticodeSignature $catPath
-    if ($catSig.Status -in 'HashMismatch', 'NotSigned' -or $catSig.SignerCertificate.Thumbprint -ne $ExpectedThumbprint) {
-        Fail "catalogue non signe par KEEGO ($($catSig.Status))"
-    } else {
+    # Verification cryptographique de la signature du catalogue (PKCS#7) : la signature doit se verifier avec la cle
+    # publique du certificat signataire, et ce certificat doit etre celui attendu. Le statut de Get-AuthenticodeSignature
+    # (UnknownError pour une racine non approuvee) ne distingue pas une signature falsifiee : il n'est pas utilise ici.
+    $catOk = $false
+    try {
+        Add-Type -AssemblyName System.Security -ErrorAction SilentlyContinue
+        $cms = New-Object System.Security.Cryptography.Pkcs.SignedCms
+        $cms.Decode([System.IO.File]::ReadAllBytes($catPath))
+        if ($cms.SignerInfos.Count -ne 1) { throw "nombre de signataires inattendu : $($cms.SignerInfos.Count)" }
+        $signer = $cms.SignerInfos[0]
+        if (-not $signer.Certificate) { throw 'certificat du signataire absent' }
+        if ($signer.Certificate.Thumbprint -ne $ExpectedThumbprint.ToUpperInvariant()) {
+            throw "signataire inattendu ($($signer.Certificate.Thumbprint))"
+        }
+        $signer.CheckSignature($true)   # signature seule (la chaine auto-signee n'est volontairement pas evaluee)
+        $catOk = $true
+    } catch {
+        Fail "catalogue : signature KEEGO invalide ($($_.Exception.Message))"
+    }
+    if ($catOk) {
         $res = Test-FileCatalog -CatalogFilePath $catPath -Path $Package -FilesToSkip 'KEEGO.cat' -Detailed
         if ($res.Status -ne 'Valid') {
             Fail "catalogue : $($res.Status)"
