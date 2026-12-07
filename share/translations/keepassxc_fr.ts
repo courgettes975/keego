@@ -1725,6 +1725,30 @@ La base de données de sauvegarde est située sur %2</translation>
 <context>
     <name>DatabaseOpenWidget</name>
     <message>
+        <source>Use my FIDO2 security key</source>
+        <translation>Utiliser ma clé de sécurité FIDO2</translation>
+    </message>
+    <message>
+        <source>Uncheck to unlock with the recovery password instead.</source>
+        <translation>Décochez pour déverrouiller avec le mot de passe de secours.</translation>
+    </message>
+    <message>
+        <source>This database requires the security key.</source>
+        <translation>Cette base exige la clé de sécurité.</translation>
+    </message>
+    <message>
+        <source>No security key detected: plug it in, then click the refresh button.</source>
+        <translation>Aucune clé de sécurité détectée : branchez-la, puis cliquez sur le bouton d’actualisation.</translation>
+    </message>
+    <message>
+        <source>Detected: %1. Windows will ask you to touch it or use its PIN or fingerprint.</source>
+        <translation>Détectée : %1. Windows vous demandera de la toucher ou d’utiliser son code PIN ou son empreinte.</translation>
+    </message>
+    <message>
+        <source>Enter the recovery password, or check &quot;Use my FIDO2 security key&quot;.</source>
+        <translation>Saisissez le mot de passe de secours, ou cochez « Utiliser ma clé de sécurité FIDO2 ».</translation>
+    </message>
+    <message>
         <source>Unlock KeePassXC Database</source>
         <translation>Déverrouiller la base de données KeePassXC</translation>
     </message>

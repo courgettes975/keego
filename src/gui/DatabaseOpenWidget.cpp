@@ -31,12 +31,16 @@
 #include "keys/fido2/Fido2WindowsBackend.h"
 #endif
 #include "core/AsyncTask.h"
+#include "core/SecurityDevices.h"
 #include "quickunlock/QuickUnlockInterface.h"
 
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QFont>
+#include <QLabel>
+#include <QHBoxLayout>
+#include <QFrame>
 
 namespace
 {
@@ -97,6 +101,27 @@ DatabaseOpenWidget::DatabaseOpenWidget(QWidget* parent)
     });
     connect(m_ui->useHardwareKeyCheckBox, &QCheckBox::toggled, m_ui->hardwareKeyCombo, &QComboBox::setEnabled);
 
+    // KEEGO: a visible choice for the FIDO2 security key (Feitian, YubiKey...), shown only for a database that
+    // is protected with one. The YubiKey challenge-response option above is a different mechanism.
+    m_fido2Row = new QFrame(this);
+    auto* fidoLayout = new QHBoxLayout(m_fido2Row);
+    fidoLayout->setContentsMargins(0, 0, 0, 0);
+    m_fido2Check = new QCheckBox(tr("Use my FIDO2 security key"), m_fido2Row);
+    m_fido2Check->setChecked(true);
+    m_fido2Status = new QLabel(m_fido2Row);
+    m_fido2Status->setWordWrap(true);
+    fidoLayout->addWidget(m_fido2Check);
+    fidoLayout->addWidget(m_fido2Status, 1);
+    m_ui->enterPasswordComponentLayout->addWidget(m_fido2Row);
+    m_fido2Row->setVisible(false);
+    // typing a recovery password means "not the key"; emptying the field means "the key" again
+    connect(m_ui->editPassword, &PasswordWidget::textChanged, this, [this](const QString& text) {
+        if (m_fido2Required && m_fido2Data.keyOnly && m_fido2Data.passwordWrap.isValid() && m_fido2Check) {
+            m_fido2Check->setChecked(text.isEmpty());
+        }
+    });
+    connect(m_ui->refreshHardwareKeys, &QPushButton::clicked, this, &DatabaseOpenWidget::updateFido2Choice);
+
     m_ui->selectKeyFileComponent->setVisible(false);
     toggleHardwareKeyComponent(false);
 
@@ -132,6 +157,45 @@ DatabaseOpenWidget::DatabaseOpenWidget(QWidget* parent)
 }
 
 DatabaseOpenWidget::~DatabaseOpenWidget() = default;
+
+void DatabaseOpenWidget::updateFido2Choice()
+{
+    if (!m_fido2Row) {
+        return;
+    }
+    m_fido2Row->setVisible(m_fido2Required);
+    if (!m_fido2Required) {
+        return;
+    }
+
+    // With a recovery password the user chooses between the key and the password; otherwise the key is required
+    const bool canChoose = m_fido2Data.keyOnly && m_fido2Data.passwordWrap.isValid();
+    m_fido2Check->setEnabled(canChoose);
+    if (!canChoose) {
+        m_fido2Check->setChecked(true);
+    }
+    m_fido2Check->setToolTip(canChoose ? tr("Uncheck to unlock with the recovery password instead.")
+                                       : tr("This database requires the security key."));
+
+#ifdef Q_OS_WIN
+    // Read-only detection of the USB security keys (no PIN, no touch)
+    QStringList found;
+    for (const auto& device : SecurityDevices::scanKeys()) {
+        if (device.fido != SecurityDevices::Cap::Absent) {
+            const QString label = device.name.isEmpty() ? device.vendor : device.name;
+            found << (device.count > 1 ? QStringLiteral("%1 x%2").arg(label).arg(device.count) : label);
+        }
+    }
+    if (found.isEmpty()) {
+        m_fido2Status->setText(tr("No security key detected: plug it in, then click the refresh button."));
+    } else {
+        m_fido2Status->setText(tr("Detected: %1. Windows will ask you to touch it or use its PIN or fingerprint.")
+                                   .arg(found.join(QStringLiteral(", "))));
+    }
+#else
+    m_fido2Status->setText(tr("FIDO2 security keys are only supported on Windows in this version."));
+#endif
+}
 
 void DatabaseOpenWidget::toggleHardwareKeyComponent(bool state)
 {
@@ -291,6 +355,7 @@ void DatabaseOpenWidget::load(const QString& filename)
     m_fido2Required = Fido2KeyData::read(m_db->publicCustomData(), m_fido2Data, nullptr);
 
     toggleQuickUnlockScreen();
+    updateFido2Choice();
 
     if (m_fido2Required && m_fido2Data.keyOnly && !m_fido2Data.passwordWrap.isValid()) {
         m_ui->messageWidget->showMessage(tr("This database opens with your FIDO2 security key only: leave the "
@@ -325,6 +390,9 @@ void DatabaseOpenWidget::clearForms()
     m_ui->hardwareKeyCombo->clear();
     toggleHardwareKeyComponent(false);
     toggleQuickUnlockScreen();
+    if (m_fido2Row) {
+        m_fido2Row->setVisible(false);
+    }
 
     m_db.reset(new Database(m_filename));
 }
@@ -532,6 +600,13 @@ QSharedPointer<CompositeKey> DatabaseOpenWidget::buildDatabaseKey()
         if (keyOnly && !hasRecovery && !m_ui->editPassword->text().isEmpty()) {
             m_ui->messageWidget->showMessage(tr("This database has no recovery password: leave the password empty "
                                                 "and use the security key."),
+                                             MessageWidget::Error);
+            return {};
+        }
+        // the checkbox "Use my FIDO2 security key" decides; a typed recovery password also means "not the key"
+        const bool wantsPassword = keyOnly && hasRecovery && (!m_fido2Check || !m_fido2Check->isChecked());
+        if (wantsPassword && m_ui->editPassword->text().isEmpty()) {
+            m_ui->messageWidget->showMessage(tr("Enter the recovery password, or check \"Use my FIDO2 security key\"."),
                                              MessageWidget::Error);
             return {};
         }

@@ -31,6 +31,9 @@
 class CompositeKey;
 class Database;
 class QFile;
+class QCheckBox;
+class QLabel;
+class QFrame;
 
 namespace Ui
 {
@@ -83,6 +86,7 @@ private slots:
     void closeDatabase();
     void pollHardwareKey(bool manualTrigger = false, int delay = 0);
     void hardwareKeyResponse(bool found);
+    void updateFido2Choice();
 
 private:
     QPointer<DeviceListener> m_deviceListener;
@@ -92,6 +96,10 @@ private:
     // KEEGO: the database requires a FIDO2 security key (read from the public header before unlocking)
     bool m_fido2Required = false;
     Fido2KeyData m_fido2Data;
+    // KEEGO: visible choice of the FIDO2 security key on the unlock screen (checkbox + detection status)
+    QPointer<QFrame> m_fido2Row;
+    QPointer<QCheckBox> m_fido2Check;
+    QPointer<QLabel> m_fido2Status;
     bool m_unlockingDatabase = false;
     bool m_triedToQuit = false;
     QTimer m_hideTimer;
