@@ -483,3 +483,29 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event)
     }
     return QWidget::eventFilter(watched, event);
 }
+
+#ifdef KEEGO_IOS_UI_TEST
+void MainWindow::runTestStep(const QString& dbPath, const QString& password, const QString& step)
+{
+    m_dbPath = dbPath;
+    m_fileLabel->setText(QFileInfo(dbPath).fileName());
+    m_password->setText(password);
+    unlock();
+    qWarning().noquote() << "KEEGO_TEST window" << geometry() << "visible" << isVisible() << "db" << !m_db.isNull()
+                         << "entries" << m_list->count() << "status" << m_status->text();
+    if (!m_db) {
+        return; // the status label shows why
+    }
+    if (step.startsWith(QLatin1String("search:"))) {
+        m_search->setText(step.mid(7));
+    }
+    if (step.startsWith(QLatin1String("detail"))) {
+        if (m_list->count() > 0) {
+            showEntry(m_list->item(step.mid(6).toInt()));
+        }
+    }
+    if (step == QLatin1String("lock")) {
+        lock();
+    }
+}
+#endif

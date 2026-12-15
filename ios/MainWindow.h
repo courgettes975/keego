@@ -39,6 +39,11 @@ public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
+#ifdef KEEGO_IOS_UI_TEST
+    // Test builds only (CMake option KEEGO_IOS_UI_TEST, OFF by default): scripted unlock from the command line
+    void runTestStep(const QString& dbPath, const QString& password, const QString& step);
+#endif
+
 private slots:
     void chooseDatabase();
     void chooseKeyFile();

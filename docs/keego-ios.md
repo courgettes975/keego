@@ -21,7 +21,9 @@ Si l'app OneDrive est installee sur l'appareil, OneDrive apparait dans Fichiers 
 ## Ce qui a ete verifie
 
 - Le code se **compile et se lie** pour iPhone et iPad (arm64, iOS 16 minimum) avec Xcode 27.2 et Qt 6.8.3.
-- **Non verifie** : l'execution. Le Qt pour iOS installe ne contient pas de simulateur arm64, et aucune identite de signature n'etait disponible : l'application n'a donc **jamais ete lancee**, ni sur simulateur ni sur appareil. L'ecran, le selecteur de fichiers, l'ouverture d'une base et le verrouillage restent a tester.
+- Il a ete **lance sur le simulateur iPhone 18 Pro** (Qt 6.8.3 recompile pour le simulateur), avec une base de test KDBX 4 (Argon2) : ouverture avec le bon mot de passe (3 entrees listees), recherche, detail d'une entree (mot de passe masque, adresse, notes), mot de passe errone (message d'erreur, base non ouverte), verrouillage (retour a l'ecran de saisie, mot de passe efface).
+- **Non verifie** : le selecteur de fichiers et l'acces OneDrive via l'app Fichiers, la copie dans le presse-papiers et son effacement apres 30 s, le verrouillage a l'arriere-plan et apres 5 min, l'ouverture d'une base FIDO2 avec mot de passe de secours, TOTP, l'iPad, et l'execution sur un vrai appareil (signature requise).
+- Les tests du simulateur utilisent l'option CMake `KEEGO_IOS_UI_TEST` (desactivee par defaut, jamais pour une version a installer) qui deverrouille la base depuis des variables d'environnement.
 
 ## Compiler et installer (sur un Mac)
 

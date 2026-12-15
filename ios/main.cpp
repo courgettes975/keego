@@ -26,5 +26,12 @@ int main(int argc, char* argv[])
 
     MainWindow window;
     window.show();
+#ifdef KEEGO_IOS_UI_TEST
+    // KEEGO_TEST_DB / KEEGO_TEST_PASSWORD / KEEGO_TEST_STEP: test builds only
+    if (qEnvironmentVariableIsSet("KEEGO_TEST_DB")) {
+        window.runTestStep(qEnvironmentVariable("KEEGO_TEST_DB"), qEnvironmentVariable("KEEGO_TEST_PASSWORD"),
+                           qEnvironmentVariable("KEEGO_TEST_STEP"));
+    }
+#endif
     return app.exec();
 }

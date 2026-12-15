@@ -48,8 +48,16 @@ target_link_libraries(keego_core PUBLIC Qt6::Core Qt6::Concurrent Qt6::Gui
     "${BOTAN_LIBRARY}" "${MINIZIP_LIBRARY}" ZLIB::ZLIB)
 
 # The app itself
-qt_add_executable(keego-ios MACOSX_BUNDLE main.cpp MainWindow.cpp MainWindow.h)
+option(KEEGO_IOS_UI_TEST "Test build: scripted unlock through environment variables (never for releases)" OFF)
+# App icon: asset catalog (1024 px, opaque, square; iOS rounds the corners itself)
+set(KEEGO_ICON_CATALOG "${CMAKE_CURRENT_SOURCE_DIR}/Assets.xcassets")
+set_source_files_properties(${KEEGO_ICON_CATALOG} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+
+qt_add_executable(keego-ios MACOSX_BUNDLE main.cpp MainWindow.cpp MainWindow.h ${KEEGO_ICON_CATALOG})
 target_link_libraries(keego-ios PRIVATE keego_core Qt6::Widgets)
+if(KEEGO_IOS_UI_TEST)
+    target_compile_definitions(keego-ios PRIVATE KEEGO_IOS_UI_TEST)
+endif()
 set_target_properties(keego-ios PROPERTIES
     OUTPUT_NAME "KEEGO"
     MACOSX_BUNDLE_GUI_IDENTIFIER "com.keego.mobile"
@@ -57,5 +65,6 @@ set_target_properties(keego-ios PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION "1"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "0.1.0"
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "com.keego.mobile"
+    XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
     XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
     XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET "16.0")
