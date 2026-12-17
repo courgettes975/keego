@@ -1,30 +1,84 @@
 # KEEGO pour iPhone et iPad (version 0.1, experimentale)
 
-Application tactile **en lecture seule** qui ouvre une base KeePass (.kdbx) choisie dans l'app **Fichiers** d'iOS.
+Application tactile qui ouvre une base KeePass (.kdbx) choisie dans l'app **Fichiers** d'iOS, l'affiche et permet de **creer et modifier des fiches**.
 Si l'app OneDrive est installee sur l'appareil, OneDrive apparait dans Fichiers : la base s'ouvre donc depuis OneDrive.
 
 ## Ce que fait l'application
 
 - Ouvre une base KDBX 3 / 4 avec mot de passe et, en option, un fichier cle.
-- Liste les entrees (recherche), affiche le detail, copie le nom d'utilisateur, le mot de passe et le code TOTP.
 - Ouvre aussi une base protegee par une cle FIDO2 KEEGO **si elle a un mot de passe de secours** : le mot de passe de secours deverrouille alors la base.
+- **Coffre** : navigation par groupes, recherche dans toute la base, fiche d'entree en cartes ou l'on touche un champ pour le copier.
+- **Creation et edition de fiches** : titre, identifiant, mot de passe (bouton « Generate »), site, code a usage unique (secret Base32 ou lien `otpauth://`), groupe, notes ; mise a la corbeille. L'edition garde l'ancienne version dans l'historique de l'entree.
+- **Codes** : tous les codes TOTP de la base, avec un anneau de compte a rebours (vert, orange, puis rouge les dernieres secondes) ; toucher un code le copie.
+- **Generateur** : longueur 8 a 64, majuscules, minuscules, chiffres, symboles, option « eviter les caracteres ambigus » ; affichage colore (chiffres en bleu, symboles en orange) et estimation de robustesse en bits. Tirage uniforme avec le generateur aleatoire du noyau KEEGO, au moins un caractere de chaque famille choisie.
+- **Face ID / Touch ID** (option, par base) : voir « Securite ».
+- **Logos des sites** (option, desactivee par defaut) : voir « Securite ».
 - Verrouille a l'instant ou l'app passe en arriere-plan, et apres 5 minutes sans toucher l'ecran.
 - Efface le presse-papiers 30 secondes apres une copie (si le contenu n'a pas change).
 
+## Interface
+
+Inspiree de Strongbox et Bitwarden : barre d'onglets en bas (**Coffre**, **Codes**, **Generateur**, **Reglages**, chacun avec sa couleur), listes groupees avec icones colorees (ou logo du site), bouton « + » flottant pour creer une fiche, interrupteurs facon iOS, apparence **claire et sombre** suivant le reglage d'iOS.
+
+## Remplissage automatique (AutoFill)
+
+KEEGO peut servir de **gestionnaire de mots de passe d'iOS** (Reglages > General > Remplissage auto et mots de passe) grace a une extension AutoFill (`ios/autofill/`).
+
+- **Compte payant obligatoire** : la capacite « AutoFill credential provider » n'est accordee qu'aux membres de l'Apple Developer Program (table officielle d'Apple « Supported capabilities (iOS) » : cochee pour ADP et Enterprise, pas pour le compte gratuit). Le build AutoFill (`-DKEEGO_IOS_AUTOFILL=ON`) utilise l'identifiant `com.richardlavallee.keego` et l'App Group `group.com.richardlavallee.keego` ; c'est une app distincte de la version gratuite (`com.keego.mobile`).
+- **Activation** (opt-in) : dans KEEGO, Reglages > « Use for AutoFill ». KEEGO garde alors une **copie chiffree** de la base (le fichier .kdbx, jamais des donnees dechiffrees) dans le conteneur partage de l'App Group, protegee comme les autres copies, rafraichie a chaque deverrouillage ou enregistrement dans l'app, et supprimee quand on desactive l'option.
+- **Utilisation** : sur un champ de connexion, iOS propose KEEGO. On deverrouille par Face ID (si active dans l'app : l'element du Trousseau est range dans l'App Group pour que l'extension puisse le lire) ou par le mot de passe. Les fiches dont le site correspond viennent en premier (`github.com` correspond a `accounts.github.com`, et inversement), puis toutes les autres, avec recherche. Toucher une fiche transmet l'identifiant et le mot de passe a iOS ; si la fiche a un code a usage unique, il est place dans le presse-papiers pour 60 secondes, sur cet appareil seulement.
+- **Lecture seule** : l'extension ne modifie jamais la base et la libere des que l'ecran se ferme. Rien n'est rempli sans deverrouillage (pas de remplissage silencieux).
+- **Limites** : l'extension voit la base telle qu'elle etait a la derniere ouverture dans l'app. Pas de fichier cle dans l'extension. iOS limite la memoire des extensions : une base reglee avec un Argon2 tres gourmand en memoire peut refuser de s'ouvrir dans l'extension.
+- **Installation** : `Installer-KEEGO-AutoFill.command` (bureau du Mac, a lancer dans le Terminal) compile, signe avec l'equipe `ES4YP8B6LY` (adhesion payante) et installe sur l'iPhone et l'iPad branches. Les journaux sont dans `~/keego-build/af-run.log` et `af-build-<appareil>.log`.
+- **Verifie** : sur le simulateur, la logique de l'extension (ouverture de la base, correspondance des sites, mot de passe et code a usage unique) ; la signature d'Apple accorde a l'extension le droit AutoFill et l'App Group ; **sur l'iPhone 16 Pro, le remplissage automatique fonctionne** (essai de l'utilisateur).
+- **Non verifie** : le remplissage sur l'iPad, une base reglee avec un Argon2 tres gourmand en memoire dans l'extension.
+
+## Enregistrement des modifications (important)
+
+La base de OneDrive n'est **jamais ecrasee en silence** :
+
+1. Chaque modification est enregistree tout de suite dans une **copie locale protegee** (dossier prive de l'app, chiffree comme la base, illisible quand l'appareil est verrouille, exclue des sauvegardes de l'appareil).
+2. Un bandeau orange « Not sent yet » rappelle que la base de OneDrive n'a pas encore les modifications.
+3. En touchant le bandeau (ou « Send changes » dans Reglages), KEEGO **rouvre d'abord la copie locale avec la meme cle** et verifie qu'elle contient le meme nombre d'entrees ; si ce n'est pas le cas, rien n'est envoye.
+4. KEEGO ouvre ensuite le selecteur d'iOS : on choisit le dossier de la base dans OneDrive, puis « Remplacer ».
+
+Si l'app est fermee avant l'envoi, les modifications sont conservees et proposees au lancement suivant. « Discard unsent changes » dans Reglages les abandonne.
+
+**Limite** : KEEGO travaille sur la copie prise a l'ouverture. Si la base a ete modifiee ailleurs (sur le PC) entre-temps, l'envoi remplace ces changements. KEEGO le rappelle avant l'envoi ; dans le doute, rouvrez la base depuis OneDrive avant de modifier.
+
 ## Ce qu'elle ne fait pas (version 0.1)
 
-- **Aucune ecriture** : la base n'est jamais modifiee ni renvoyee dans OneDrive. Pas de creation ni d'edition d'entrees.
 - **Pas de cle FIDO2 ni de YubiKey** : une base qui exige la cle sans mot de passe de secours ne peut pas s'ouvrir.
-- Pas de saisie automatique dans d'autres apps, pas d'extension navigateur, pas de reseau.
-- Pas de Touch ID / Face ID pour l'instant.
+- Pas d'ecriture directe dans OneDrive (voir ci-dessus), pas de fusion avec une version modifiee ailleurs.
+- Pas de saisie automatique dans d'autres apps (extension AutoFill), pas de pieces jointes, pas d'edition des groupes.
+- Face ID n'est pas propose pour une base qui demande un fichier cle.
 
 ## Ce qui a ete verifie
 
-- Le code se **compile et se lie** pour iPhone et iPad (arm64, iOS 16 minimum) avec Xcode 27.2 et Qt 6.8.3.
-- Il a ete **lance sur le simulateur iPhone 18 Pro** (Qt 6.8.3 recompile pour le simulateur), avec une base de test KDBX 4 (Argon2) : ouverture avec le bon mot de passe (3 entrees listees), recherche, detail d'une entree (mot de passe masque, adresse, notes), mot de passe errone (message d'erreur, base non ouverte), verrouillage (retour a l'ecran de saisie, mot de passe efface).
-- **Verifie sur un iPad Pro 11 pouces (M4)** (installation signee avec un compte Apple gratuit) : l'icone s'affiche, et une vraie base `.kdbx` s'ouvre depuis OneDrive via l'app Fichiers.
-- **Non verifie** : la copie dans le presse-papiers et son effacement apres 30 s, le verrouillage a l'arriere-plan et apres 5 min, l'ouverture d'une base FIDO2 avec mot de passe de secours, le code TOTP, l'iPhone (simulateur seulement).
-- Les tests du simulateur utilisent l'option CMake `KEEGO_IOS_UI_TEST` (desactivee par defaut, jamais pour une version a installer) qui deverrouille la base depuis des variables d'environnement.
+- Le code se **compile et se lie** pour iPhone et iPad (arm64, iOS 16 minimum) avec Xcode 27.2 et Qt 6.8.3, en version simulateur et en version appareil (non signee).
+- **Simulateur iPhone 17**, base de test KDBX 4 (Argon2) :
+  - ouverture, groupes, recherche, detail, mot de passe errone, verrouillage, mode sombre ;
+  - les quatre onglets ; codes TOTP avec compte a rebours ; generateur colore ;
+  - **creation de fiches** (avec code TOTP), enregistrement dans la copie locale, **verification de la copie** (« verify ok »), puis **reouverture de la copie** avec le mot de passe : les nouvelles fiches sont presentes ;
+  - proposition « Unlock with Face ID? » apres un deverrouillage par mot de passe (avec un visage inscrit sur le simulateur) ;
+  - **logos reels** telecharges depuis amazon.fr, github.com, proton.me et fr.wikipedia.org ; desactivation de l'option.
+- **iPad Pro 11 pouces (M4)** et **iPhone 16 Pro** (version precedente, signee avec un compte Apple gratuit) : l'icone s'affiche, une vraie base `.kdbx` s'ouvre depuis OneDrive.
+- **iPhone 16 Pro, version actuelle** (signee avec un compte Apple gratuit), essais faits a la main par l'utilisateur : ouverture de la vraie base, **Face ID** (proposition, puis deverrouillage), les quatre onglets, creation d'une fiche avec le bandeau « Not sent yet », logos des sites. L'envoi vers OneDrive etait facultatif dans ces essais : son resultat n'est pas consigne ici.
+- **Non verifie** :
+  - l'**envoi vers OneDrive** (selecteur d'export et « Remplacer ») : impossible a piloter sur le simulateur, non consigne sur l'iPhone ;
+  - Face ID sur le simulateur : il refuse l'acces au Trousseau sans signature Xcode (erreur -34018) ; verifie a la place sur l'iPhone ;
+  - la modification d'une fiche existante et la mise a la corbeille au toucher, le presse-papiers et son effacement, le verrouillage a l'arriere-plan, une base FIDO2 avec mot de passe de secours, le clavier a l'ecran dans le formulaire.
+- Les tests du simulateur utilisent l'option CMake `KEEGO_IOS_UI_TEST` (desactivee par defaut, jamais pour une version a installer) qui pilote l'app depuis des variables d'environnement.
+
+## Choix du fichier (important sur iOS)
+
+- Le selecteur de fichiers standard de Qt ne donne qu'un acces temporaire au fichier : la lecture echouait ensuite avec « Operation not permitted ».
+- Le mode « copie » du selecteur d'iOS a ensuite echoue sur iPad : l'extension OneDrive refusait de livrer une copie de la base (erreur Cocoa 3328, « la fonctionnalite n'est pas prise en charge »), et le selecteur restait ouvert sans rien dire.
+- KEEGO ouvre donc le fichier **sur place** (`ios/FilePicker.mm`) et le copie lui-meme, pendant l'acces accorde par iOS, par une lecture coordonnee (le fournisseur telecharge le fichier d'abord si besoin), dans un dossier prive. Si la lecture echoue, la raison donnee par iOS s'affiche en rouge.
+- Le selecteur accepte le type « donnees » et tous les types qu'iOS associe aux extensions `.kdbx`, `.kdb`, `.keyx` et `.key` sur l'appareil (une autre app peut declarer son propre type pour `.kdbx`).
+- **Sur l'iPad**, le refus venait des droits d'acces de l'app OneDrive : apres les avoir retablis dans OneDrive, la base s'ouvre (verifie par l'utilisateur). Si l'erreur « la fonctionnalite n'est pas prise en charge » apparait, verifier d'abord les droits d'acces de OneDrive sur l'appareil.
+- La nouvelle methode (ouverture sur place) n'a ete essayee que sur l'iPad ; l'iPhone l'aura a sa prochaine installation.
+- Ces copies ne contiennent que des donnees chiffrees (base ou fichier cle) et sont supprimees quand on change de fichier, et au demarrage suivant.
 
 ## Compiler et installer (sur un Mac)
 
@@ -37,6 +91,8 @@ L'identifiant de paquet `com.keego.mobile` est provisoire : a remplacer par le v
 
 ## Securite
 
-- Aucun reseau, aucune telemetrie, aucun secret dans les journaux.
+- Pas de telemetrie, aucun secret dans les journaux. **Aucun reseau par defaut.**
 - La base dechiffree reste en memoire uniquement et est liberee au verrouillage.
-- Si le selecteur de fichiers fournit une copie dans le dossier temporaire de l'app, elle est supprimee quand on choisit une autre base.
+- **Face ID / Touch ID** (`ios/Biometrics.mm`) : desactive tant que l'utilisateur n'a pas accepte. Le mot de passe de la base est alors range dans le **Trousseau iOS**, dans un element que seul le capteur biometrique peut liberer (« cet appareil uniquement », code de l'appareil obligatoire, invalide si les visages ou empreintes inscrits changent). Si le mot de passe stocke ne deverrouille plus la base (change ailleurs), il est efface. Reglages permet de le retirer a tout moment.
+- **Logos des sites** (`ios/SiteIcons.cpp`) : desactive par defaut. Active, l'icone est demandee **directement au site de l'entree**, en HTTPS uniquement, sans service tiers ; seul ce site voit la demande, rien de la base n'est envoye. Les icones sont mises en cache sur l'appareil ; desactiver l'option efface le cache.
+- Copie locale des modifications : voir « Enregistrement des modifications ».

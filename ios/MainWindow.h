@@ -18,24 +18,37 @@
 #include <QWidget>
 
 class Database;
-class QCheckBox;
+class Entry;
+class Group;
+class QAbstractButton;
+class QComboBox;
+class QPlainTextEdit;
 class QLabel;
 class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
-class QPlainTextEdit;
 class QPushButton;
+class QScrollArea;
+class QSlider;
 class QStackedWidget;
+class QToolButton;
+class QVBoxLayout;
 
 /**
  * KEEGO for iOS: read-only viewer for a KDBX database (opened from the Files app, so from OneDrive too).
- * The database is never written back and the key never leaves memory.
+ * Changes are saved on this device only; sending them back to the cloud is a separate step the user confirms.
+ * The key never leaves memory.
+ *
+ * Look and feel follow the iOS conventions (grouped lists, navigation bar with a back button, cards, tap a field
+ * to copy it, light and dark appearance).
  */
 class MainWindow : public QWidget
 {
     Q_OBJECT
 
 public:
+    static QString pendingDir();
+
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
 
@@ -50,18 +63,63 @@ private slots:
     void unlock();
     void lock();
     void refreshList();
-    void showEntry(QListWidgetItem* item);
+    void openItem(QListWidgetItem* item);
+    void goBack();
     void copyField(const QString& value, const QString& what);
     void clearClipboardIfUnchanged();
+    void updateTotp();
+    void regeneratePassword();
+    void selectTab(int tab);
+    void onPageChanged(int index);
     void onApplicationStateChanged(Qt::ApplicationState state);
 
 private:
+    enum Page
+    {
+        PageUnlock = 0,
+        PageVault,
+        PageDetail,
+        PageCodes,
+        PageGenerator,
+        PageSettings,
+        PageEditor
+    };
+
+    QWidget* buildEditorPage();
+    void openEditor(const QUuid& entryUuid);
+    void leaveEditor();
+    void saveEditor();
+    void trashEntry();
+    bool persistChanges(QString* error);
+    bool verifySavedCopy(QString* error);
+    void sendToCloud();
+    void discardLocalChanges();
+    void restorePending();
+    void updateDirtyUi();
+    void positionAddButton();
+    QString biometricId() const;
+    void unlockWithBiometrics();
+    void updateBiometricUi();
+    void publishForAutofill();
+    void offerBiometrics(const QString& password);
+    void setBiometricEnabled(bool on);
+    QWidget* buildCodesPage();
+    QWidget* buildGeneratorPage();
+    QWidget* buildSettingsPage();
+    void refreshCodes();
+    void updateCodeItems();
+    void refreshSettings();
     QWidget* buildUnlockPage();
-    QWidget* buildListPage();
+    QWidget* buildBrowsePage();
     QWidget* buildDetailPage();
     void setStatus(const QString& text, bool error);
+    void showToast(const QString& text);
+    void showEntryDetail(Entry* entry);
+    void clearDetail();
+    Group* currentGroup() const;
     void restartIdleTimer();
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
     void removeImportedCopy();
 
     QStackedWidget* m_pages = nullptr;
@@ -73,19 +131,70 @@ private:
     QLabel* m_status = nullptr;
     QPushButton* m_unlockButton = nullptr;
 
-    // list page
+    // browse page
+    QLabel* m_browseTitle = nullptr;
+    QPushButton* m_backButton = nullptr;
     QLineEdit* m_search = nullptr;
     QListWidget* m_list = nullptr;
+    QUuid m_currentGroup;
 
     // detail page
-    QLabel* m_detailTitle = nullptr;
-    QLabel* m_detailUser = nullptr;
-    QLineEdit* m_detailPassword = nullptr;
-    QLabel* m_detailUrl = nullptr;
-    QLabel* m_detailTotp = nullptr;
-    QPlainTextEdit* m_detailNotes = nullptr;
-    QPushButton* m_copyTotp = nullptr;
+    QPushButton* m_detailBack = nullptr;
+    QWidget* m_detailContent = nullptr;
+    QVBoxLayout* m_detailLayout = nullptr;
+    QLabel* m_totpCode = nullptr;
+    QLabel* m_totpRemaining = nullptr;
     QUuid m_currentEntry;
+
+    // tab bar and the other main pages
+    QWidget* m_tabBar = nullptr;
+    QList<QToolButton*> m_tabButtons;
+    QListWidget* m_codesList = nullptr;
+    QLabel* m_codesEmpty = nullptr;
+    QLabel* m_genOutput = nullptr;
+    QLabel* m_genStrength = nullptr;
+    QLabel* m_genLengthLabel = nullptr;
+    QSlider* m_genLength = nullptr;
+    QAbstractButton* m_genUpper = nullptr;
+    QAbstractButton* m_genLower = nullptr;
+    QAbstractButton* m_genDigits = nullptr;
+    QAbstractButton* m_genSymbols = nullptr;
+    QAbstractButton* m_genAmbiguous = nullptr;
+    QString m_generated;
+    QVBoxLayout* m_settingsLayout = nullptr;
+    QLabel* m_settingsDb = nullptr;
+    QLabel* m_settingsCount = nullptr;
+
+    // entry editor
+    QLabel* m_edHeading = nullptr;
+    QLabel* m_edError = nullptr;
+    QLineEdit* m_edTitle = nullptr;
+    QLineEdit* m_edUser = nullptr;
+    QLineEdit* m_edPassword = nullptr;
+    QLineEdit* m_edUrl = nullptr;
+    QLineEdit* m_edTotp = nullptr;
+    QPlainTextEdit* m_edNotes = nullptr;
+    QComboBox* m_edGroup = nullptr;
+    QPushButton* m_edDelete = nullptr;
+    QUuid m_editingEntry;
+    QPushButton* m_detailEdit = nullptr;
+    QPushButton* m_addButton = nullptr;
+    QPushButton* m_banner = nullptr;
+    QPushButton* m_sendButton = nullptr;
+    QPushButton* m_discardButton = nullptr;
+    QPushButton* m_faceIdButton = nullptr; // unlock page
+    QWidget* m_faceIdCard = nullptr; // settings page
+    QAbstractButton* m_faceIdSwitch = nullptr;
+    QAbstractButton* m_iconsSwitch = nullptr;
+    QWidget* m_autofillCard = nullptr;
+    QAbstractButton* m_autofillSwitch = nullptr;
+    bool m_unlockViaBiometrics = false;
+    bool m_dirty = false; // changes saved on this device and not sent to the cloud yet
+    QString m_displayName; // file name of the database as chosen in Files
+
+    QLabel* m_toast = nullptr;
+    QTimer m_toastTimer;
+    QTimer m_totpTimer;
 
     QString m_dbPath;
     QString m_keyFilePath;
