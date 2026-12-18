@@ -101,6 +101,9 @@ private:
     void unlockWithBiometrics();
     void updateBiometricUi();
     void publishForAutofill();
+    void scanOtp(bool newEntry);
+    void handleScannedOtp(const QString& text, bool newEntry);
+    void scanProblem(const QString& text, bool newEntry);
     void offerBiometrics(const QString& password);
     void setBiometricEnabled(bool on);
     QWidget* buildCodesPage();

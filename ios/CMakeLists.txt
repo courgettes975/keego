@@ -58,14 +58,17 @@ set(KEEGO_ICON_CATALOG "${CMAKE_CURRENT_SOURCE_DIR}/Assets.xcassets")
 set_source_files_properties(${KEEGO_ICON_CATALOG} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
 qt_add_executable(keego-ios MACOSX_BUNDLE main.cpp MainWindow.cpp MainWindow.h FilePicker.h FilePicker.mm Biometrics.h Biometrics.mm SiteIcons.h SiteIcons.cpp
-    SharedStore.h SharedStore.mm
+    SharedStore.h SharedStore.mm OtpQr.h OtpQr.cpp QrScanner.h QrScanner.mm
     ${KEEGO_ICON_CATALOG})
 target_link_libraries(keego-ios PRIVATE keego_core Qt6::Widgets Qt6::Network "-framework UIKit" "-framework UniformTypeIdentifiers"
-    "-framework LocalAuthentication" "-framework Security")
+    "-framework LocalAuthentication" "-framework Security"
+    "-framework AVFoundation" "-framework CoreImage" "-framework PhotosUI")
 if(KEEGO_IOS_UI_TEST)
     target_compile_definitions(keego-ios PRIVATE KEEGO_IOS_UI_TEST)
     target_sources(keego-ios PRIVATE autofill/AutoFillVault.cpp) # scripted test of the AutoFill matching
 endif()
+# QrScanner.mm uses ARC (Objective-C automatic memory management); the other Objective-C++ files do not
+set_source_files_properties(QrScanner.mm PROPERTIES COMPILE_FLAGS "-fobjc-arc")
 qt_add_resources(keego-ios keego_res PREFIX "/" FILES keego-icon.png)
 
 set_target_properties(keego-ios PROPERTIES
@@ -77,6 +80,7 @@ set_target_properties(keego-ios PROPERTIES
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${KEEGO_BUNDLE_ID}"
     XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
     XCODE_ATTRIBUTE_GENERATE_INFOPLIST_FILE "YES"
+    XCODE_ATTRIBUTE_INFOPLIST_KEY_NSCameraUsageDescription "KEEGO uses the camera to scan the QR code of a one-time code. The images are analysed on the device and never stored or sent."
     XCODE_ATTRIBUTE_INFOPLIST_KEY_NSFaceIDUsageDescription "KEEGO unlocks your database with Face ID so that you do not have to type the password."
     XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
     XCODE_ATTRIBUTE_IPHONEOS_DEPLOYMENT_TARGET "16.0")

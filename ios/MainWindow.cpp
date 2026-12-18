@@ -11,6 +11,8 @@
 
 #include "Biometrics.h"
 #include "FilePicker.h"
+#include "OtpQr.h"
+#include "QrScanner.h"
 #include "SharedStore.h"
 #include "SiteIcons.h"
 #include "core/Database.h"
@@ -401,6 +403,7 @@ public:
         m_column->setSpacing(2);
         auto* captionLabel = new QLabel(caption, this);
         captionLabel->setObjectName(QStringLiteral("caption"));
+        captionLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); // a long caption never widens the page
         m_value = new QLabel(value, this);
         m_value->setWordWrap(true);
         m_value->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
@@ -1013,9 +1016,11 @@ QWidget* MainWindow::buildCodesPage()
     layout->setSpacing(0);
     QPushButton* back = nullptr;
     QLabel* title = nullptr;
-    layout->addWidget(buildNavBar(page, &back, &title, nullptr, QString()));
+    QPushButton* scan = nullptr;
+    layout->addWidget(buildNavBar(page, &back, &title, &scan, tr("Scan")));
     back->setEnabled(false);
     title->setText(tr("One-time codes"));
+    connect(scan, &QPushButton::clicked, this, [this] { scanOtp(true); });
 
     auto* body = new QWidget(page);
     auto* bodyLayout = new QVBoxLayout(body);
@@ -1030,7 +1035,7 @@ QWidget* MainWindow::buildCodesPage()
     connect(m_codesList, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
         copyField(item->data(RoleCode).toString(), tr("One-time code"));
     });
-    m_codesEmpty = new QLabel(tr("No one-time codes yet.\nAdd a one-time code secret to an entry."), body);
+    m_codesEmpty = new QLabel(tr("No one-time codes yet.\nTap Scan to add one from a QR code."), body);
     m_codesEmpty->setObjectName(QStringLiteral("caption"));
     m_codesEmpty->setAlignment(Qt::AlignCenter);
     m_codesEmpty->setWordWrap(true);
@@ -1484,8 +1489,12 @@ QWidget* MainWindow::buildEditorPage()
     m_edUrl->setPlaceholderText(QStringLiteral("https://"));
     bodyLayout->addWidget(makeCard({titleRow, userRow, passwordRow, urlRow}, body));
 
-    auto* totpRow = field(tr("One-time code (secret key or otpauth:// link)"), &m_edTotp, true);
-    m_edTotp->setPlaceholderText(QStringLiteral("JBSWY3DPEHPK3PXP"));
+    auto* totpRow = field(tr("One-time code"), &m_edTotp, true);
+    m_edTotp->setPlaceholderText(tr("Secret key or otpauth:// link"));
+    auto* scanButton = new QPushButton(tr("Scan"), totpRow);
+    scanButton->setObjectName(QStringLiteral("reveal"));
+    connect(scanButton, &QPushButton::clicked, this, [this] { scanOtp(false); });
+    totpRow->addTrailing(scanButton);
     bodyLayout->addWidget(makeCard({totpRow}, body));
 
     auto* groupRow = new FieldRow(tr("Group"), QString(), body);
@@ -1990,6 +1999,100 @@ void MainWindow::setBiometricEnabled(bool on)
     }
     QFile::remove(declinedMarker(id));
     showToast(tr("%1 enabled").arg(Biometrics::kindName()));
+}
+
+void MainWindow::scanProblem(const QString& text, bool newEntry)
+{
+    if (newEntry) {
+        QMessageBox::warning(this, tr("Scan"), text);
+    } else {
+        m_edError->setText(text);
+        m_edError->show();
+    }
+}
+
+// Scan: from the editor it fills the one-time code of the entry; from the Codes tab it creates a new entry (or
+// imports every account of a Google Authenticator export).
+void MainWindow::scanOtp(bool newEntry)
+{
+    if (!m_db) {
+        return;
+    }
+    QPointer<MainWindow> self(this);
+    QrScanner::scan(this, [self, newEntry](const QString& text, const QString& error) {
+        if (!self) {
+            return;
+        }
+        if (!error.isEmpty()) {
+            self->scanProblem(error, newEntry);
+            return;
+        }
+        if (text.isEmpty()) {
+            return; // cancelled
+        }
+        self->handleScannedOtp(text, newEntry);
+    });
+}
+
+void MainWindow::handleScannedOtp(const QString& text, bool newEntry)
+{
+    QString problem;
+    const QList<OtpQr::Account> found = OtpQr::parse(text, &problem);
+    if (found.isEmpty()) {
+        scanProblem(problem, newEntry);
+        return;
+    }
+
+    if (found.size() == 1) {
+        const OtpQr::Account& one = found.first();
+        if (newEntry) {
+            openEditor(QUuid());
+        }
+        m_edTotp->setText(one.uri);
+        if (m_edTitle->text().trimmed().isEmpty()) {
+            m_edTitle->setText(one.issuer.isEmpty() ? one.account : one.issuer);
+        }
+        if (m_edUser->text().trimmed().isEmpty()) {
+            m_edUser->setText(one.account);
+        }
+        m_edError->hide();
+        showToast(tr("One-time code scanned"));
+        return;
+    }
+
+    if (!newEntry) {
+        scanProblem(tr("This QR code holds %1 accounts. Use Scan in the Codes tab to import them all.").arg(found.size()),
+                    false);
+        return;
+    }
+    if (QMessageBox::question(this, tr("Import codes"), tr("Import %1 one-time codes as new entries?").arg(found.size()))
+        != QMessageBox::Yes) {
+        return;
+    }
+    Group* group = currentGroup();
+    int created = 0;
+    for (const OtpQr::Account& one : found) {
+        const auto totp = Totp::parseSettings(one.uri);
+        if (!totp || !Totp::checkValidSettings(totp).isEmpty()) {
+            continue;
+        }
+        auto* entry = new Entry();
+        entry->setUuid(QUuid::createUuid());
+        entry->setGroup(group);
+        entry->setTitle(one.issuer.isEmpty() ? one.account : one.issuer);
+        entry->setUsername(one.account);
+        entry->setTotp(totp);
+        ++created;
+    }
+    QString error;
+    if (created == 0 || !persistChanges(&error)) {
+        scanProblem(created == 0 ? tr("No usable code in this QR code.") : tr("Cannot save: %1").arg(error), true);
+        return;
+    }
+    refreshList();
+    refreshCodes();
+    refreshSettings();
+    showToast(tr("%1 one-time codes imported").arg(created));
 }
 
 void MainWindow::setStatus(const QString& text, bool error)
@@ -2589,6 +2692,24 @@ void MainWindow::runTestStep(const QString& dbPath, const QString& password, con
             }
             testLog(QStringLiteral("af %1: opened=%2 %3 entries=%4 matches=[%5]")
                         .arg(step.mid(3)).arg(opened).arg(problem).arg(vault.entries().size()).arg(matched.join(QStringLiteral("; "))));
+        } else if (step.startsWith(QLatin1String("qr:")) || step.startsWith(QLatin1String("qrnew:"))) {
+            const bool isNew = step.startsWith(QLatin1String("qrnew:"));
+            const QString text = QrScanner::decodeImageFile(step.mid(step.indexOf(QLatin1Char(':')) + 1));
+            QString problem;
+            const QList<OtpQr::Account> found = OtpQr::parse(text, &problem);
+            QStringList described;
+            for (const OtpQr::Account& one : found) {
+                described << one.issuer + QStringLiteral("|") + one.account + QStringLiteral("|") + one.uri;
+            }
+            testLog(QStringLiteral("qr decoded=%1 accounts=%2 problem='%3' [%4]")
+                        .arg(!text.isEmpty()).arg(found.size()).arg(problem, described.join(QStringLiteral(" ; "))));
+            if (found.size() == 1) {
+                handleScannedOtp(text, isNew);
+                testLog(QStringLiteral("qr editor: title='%1' user='%2' totp='%3'").arg(m_edTitle->text(), m_edUser->text(), m_edTotp->text()));
+            }
+        } else if (step == QLatin1String("save")) {
+            saveEditor();
+            testLog(QStringLiteral("save: dirty=%1 error='%2'").arg(m_dirty).arg(m_edError->isVisible() ? m_edError->text() : QString()));
         } else if (step == QLatin1String("bio:status")) {
             testLog(QStringLiteral("bio available=%1 kind=%2 has=%3 id=%4")
                         .arg(Biometrics::available()).arg(Biometrics::kindName()).arg(Biometrics::hasSecret(biometricId())).arg(biometricId()));
