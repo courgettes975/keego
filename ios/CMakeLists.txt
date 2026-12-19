@@ -58,11 +58,11 @@ set(KEEGO_ICON_CATALOG "${CMAKE_CURRENT_SOURCE_DIR}/Assets.xcassets")
 set_source_files_properties(${KEEGO_ICON_CATALOG} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
 qt_add_executable(keego-ios MACOSX_BUNDLE main.cpp MainWindow.cpp MainWindow.h FilePicker.h FilePicker.mm Biometrics.h Biometrics.mm SiteIcons.h SiteIcons.cpp
-    SharedStore.h SharedStore.mm OtpQr.h OtpQr.cpp QrScanner.h QrScanner.mm
+    SharedStore.h SharedStore.mm OtpQr.h OtpQr.cpp QrScanner.h QrScanner.mm WatchSync.h WatchSync.mm
     ${KEEGO_ICON_CATALOG})
 target_link_libraries(keego-ios PRIVATE keego_core Qt6::Widgets Qt6::Network "-framework UIKit" "-framework UniformTypeIdentifiers"
     "-framework LocalAuthentication" "-framework Security"
-    "-framework AVFoundation" "-framework CoreImage" "-framework PhotosUI")
+    "-framework AVFoundation" "-framework CoreImage" "-framework PhotosUI" "-framework WatchConnectivity")
 if(KEEGO_IOS_UI_TEST)
     target_compile_definitions(keego-ios PRIVATE KEEGO_IOS_UI_TEST)
     target_sources(keego-ios PRIVATE autofill/AutoFillVault.cpp) # scripted test of the AutoFill matching

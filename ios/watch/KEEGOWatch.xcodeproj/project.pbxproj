@@ -1,0 +1,240 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D25E8D1A445614742D313108 /* KEEGOWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4038978EDFDBB17244AFAB8 /* KEEGOWatchApp.swift */; };
+		08273ED159C1AF80F6954EBA /* CodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D527794F9714E7255D4F47D /* CodeStore.swift */; };
+		3D4A0FEB16060150BBD7C1F9 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3EA6C23764010A85F906C4D /* ContentView.swift */; };
+		695F7E1773FAF1DBE9555193 /* Totp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D937BD4E0CF5EF3862A50BD5 /* Totp.swift */; };
+		B09FA1D107EDD9357D618EDC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 89EFA2A972DD69632EC339FF /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F5BF48AA40CAD7891EB709FC /* KEEGOWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KEEGOWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4038978EDFDBB17244AFAB8 /* KEEGOWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KEEGOWatchApp.swift; sourceTree = "<group>"; };
+		1D527794F9714E7255D4F47D /* CodeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeStore.swift; sourceTree = "<group>"; };
+		A3EA6C23764010A85F906C4D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		D937BD4E0CF5EF3862A50BD5 /* Totp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Totp.swift; sourceTree = "<group>"; };
+		89EFA2A972DD69632EC339FF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BCF323911F798867CD486702 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8FD712CB9DF176001FAF75A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4A9E7ECAD1E41B9097B2C9DC = {
+			isa = PBXGroup;
+			children = (
+				0FE3C73F02347A26360D82EF /* KEEGOWatch */,
+				4688211A81A62493654CF8D7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		0FE3C73F02347A26360D82EF /* KEEGOWatch */ = {
+			isa = PBXGroup;
+			children = (
+				C4038978EDFDBB17244AFAB8 /* KEEGOWatchApp.swift */,
+				1D527794F9714E7255D4F47D /* CodeStore.swift */,
+				A3EA6C23764010A85F906C4D /* ContentView.swift */,
+				D937BD4E0CF5EF3862A50BD5 /* Totp.swift */,
+				89EFA2A972DD69632EC339FF /* Assets.xcassets */,
+				BCF323911F798867CD486702 /* Info.plist */,
+			);
+			path = KEEGOWatch;
+			sourceTree = "<group>";
+		};
+		4688211A81A62493654CF8D7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF48AA40CAD7891EB709FC /* KEEGOWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* KEEGOWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0C42E992F8137C5B02B02528 /* Build configuration list for PBXNativeTarget "KEEGOWatch" */;
+			buildPhases = (
+				47FB6E1697AB2EF2F3DBAD46 /* Sources */,
+				8FD712CB9DF176001FAF75A5 /* Frameworks */,
+				80AC1B9B294EAEA0EE94013F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KEEGOWatch;
+			productName = KEEGOWatch;
+			productReference = F5BF48AA40CAD7891EB709FC /* KEEGOWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+			};
+			buildConfigurationList = 24DF83E70DFC898B71CD8E2E /* Build configuration list for PBXProject "KEEGOWatch" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 4A9E7ECAD1E41B9097B2C9DC;
+			productRefGroup = 4688211A81A62493654CF8D7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* KEEGOWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		80AC1B9B294EAEA0EE94013F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B09FA1D107EDD9357D618EDC /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		47FB6E1697AB2EF2F3DBAD46 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D25E8D1A445614742D313108 /* KEEGOWatchApp.swift in Sources */,
+				08273ED159C1AF80F6954EBA /* CodeStore.swift in Sources */,
+				3D4A0FEB16060150BBD7C1F9 /* ContentView.swift in Sources */,
+				695F7E1773FAF1DBE9555193 /* Totp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6491CFB68F1E874022887852 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = watchos;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		2A147A3AE087D4A96C232137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				SDKROOT = watchos;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		EE8A104B7DBDD17159DD623F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = KEEGOWatch/Info.plist;
+				KEEGO_COMPANION_BUNDLE_ID = com.richardlavallee.keego;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.richardlavallee.keego.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILER_FLAGS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		B7CC37230578BAFCDCB847BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = KEEGOWatch/Info.plist;
+				KEEGO_COMPANION_BUNDLE_ID = com.richardlavallee.keego;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.richardlavallee.keego.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		24DF83E70DFC898B71CD8E2E /* Build configuration list for PBXProject "KEEGOWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6491CFB68F1E874022887852 /* Debug */,
+				2A147A3AE087D4A96C232137 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0C42E992F8137C5B02B02528 /* Build configuration list for PBXNativeTarget "KEEGOWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE8A104B7DBDD17159DD623F /* Debug */,
+				B7CC37230578BAFCDCB847BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

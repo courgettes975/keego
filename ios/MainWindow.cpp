@@ -15,7 +15,9 @@
 #include "QrScanner.h"
 #include "SharedStore.h"
 #include "SiteIcons.h"
+#include "WatchSync.h"
 #include "core/Database.h"
+#include "core/Base32.h"
 #include "core/Entry.h"
 #include "core/Group.h"
 #include "core/Totp.h"
@@ -26,6 +28,9 @@
 #include "keys/fido2/Fido2Keyring.h"
 
 #include <QApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QAbstractButton>
 #include <QPaintEvent>
 #include <QSignalBlocker>
@@ -757,6 +762,16 @@ QString formatCode(const QString& code)
 MainWindow::MainWindow(QWidget* parent)
     : QWidget(parent)
 {
+    // link to the Apple Watch: when the watch state changes, refresh the Settings text and send the codes again
+    {
+        QPointer<MainWindow> self(this);
+        WatchSync::start([self]() {
+            if (self) {
+                self->updateWatchUi();
+                self->publishForWatch();
+            }
+        });
+    }
     // remove copies of chosen files left over by a previous run (for example after the app was killed)
     const QDir tempDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation));
     const auto leftovers = tempDir.entryList({kImportPrefix + QLatin1Char('*')}, QDir::Dirs | QDir::NoDotAndDotDot);
@@ -1221,6 +1236,40 @@ QWidget* MainWindow::buildSettingsPage()
         }
     });
 
+    // Apple Watch: opt-in, sends only the one-time codes
+    ToggleSwitch* watchSwitch = nullptr;
+    auto* watchRow = toggleRow(tr("Send codes to Apple Watch"), false, &watchSwitch, body);
+    m_watchSwitch = watchSwitch;
+    auto* watchNote = new QLabel(tr("Shows your one-time codes on your Apple Watch. Only the title, user name and secret "
+                                    "key of each code are sent, never a password. Off by default. Turning it off erases "
+                                    "them from the watch."),
+                                 body);
+    watchNote->setObjectName(QStringLiteral("caption"));
+    watchNote->setWordWrap(true);
+    watchNote->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_watchStatus = new QLabel(body);
+    m_watchStatus->setObjectName(QStringLiteral("caption"));
+    m_watchStatus->setWordWrap(true);
+    m_watchStatus->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    auto* watchBox = new QWidget(body);
+    auto* watchLayout = new QVBoxLayout(watchBox);
+    watchLayout->setContentsMargins(0, 0, 0, 0);
+    watchLayout->setSpacing(8);
+    watchLayout->addWidget(makeCard({watchRow}, watchBox));
+    watchLayout->addWidget(watchNote);
+    watchLayout->addWidget(m_watchStatus);
+    m_watchCard = watchBox;
+    m_settingsLayout->addWidget(watchBox);
+    connect(m_watchSwitch, &QAbstractButton::toggled, this, [this](bool on) {
+        WatchSync::setEnabled(on);
+        if (on) {
+            publishForWatch();
+        } else {
+            WatchSync::push(QByteArrayLiteral("[]")); // erases the codes on the watch
+        }
+        updateWatchUi();
+    });
+
     ToggleSwitch* icons = nullptr;
     auto* iconsRow = toggleRow(tr("Show website icons"), false, &icons, body);
     m_iconsSwitch = icons;
@@ -1391,6 +1440,7 @@ void MainWindow::refreshSettings()
         m_iconsSwitch->setChecked(SiteIcons::instance()->enabled());
     }
     m_autofillCard->setVisible(SharedStore::available());
+    updateWatchUi();
     {
         QSignalBlocker blocker(m_autofillSwitch);
         m_autofillSwitch->setChecked(SharedStore::autofillEnabled());
@@ -1726,6 +1776,7 @@ bool MainWindow::persistChanges(QString* error)
     m_dirty = true;
     updateDirtyUi();
     publishForAutofill();
+    publishForWatch();
     return true;
 }
 
@@ -1888,6 +1939,69 @@ void MainWindow::publishForAutofill()
     if (!SharedStore::publishDatabase(m_dbPath, m_displayName, &error)) {
         showToast(tr("AutoFill: %1").arg(error));
     }
+}
+
+QByteArray MainWindow::watchPayload() const
+{
+    if (!m_db || !m_db->rootGroup()) {
+        return QByteArrayLiteral("[]");
+    }
+    QJsonArray accounts;
+    const QList<Entry*> entries = m_db->rootGroup()->entriesRecursive(false);
+    for (Entry* entry : entries) {
+        if (entry->isRecycled() || !entry->hasTotp()) {
+            continue;
+        }
+        const auto settings = entry->totpSettings();
+        if (!settings || settings->key.isEmpty()) {
+            continue;
+        }
+        QString algorithm = QStringLiteral("SHA1");
+        if (settings->algorithm == Totp::Sha256) {
+            algorithm = QStringLiteral("SHA256");
+        } else if (settings->algorithm == Totp::Sha512) {
+            algorithm = QStringLiteral("SHA512");
+        }
+        const bool steam = settings->encoder.shortName == Totp::STEAM_SHORTNAME;
+        QJsonObject account;
+        account[QStringLiteral("id")] = entry->uuid().toString(QUuid::WithoutBraces);
+        account[QStringLiteral("issuer")] = entry->title();
+        account[QStringLiteral("name")] = entry->username();
+        account[QStringLiteral("key")] = QString::fromLatin1(Base32::sanitizeInput(settings->key.toLatin1()));
+        account[QStringLiteral("digits")] = int(settings->digits);
+        account[QStringLiteral("step")] = int(settings->step);
+        account[QStringLiteral("algorithm")] = algorithm;
+        account[QStringLiteral("steam")] = steam;
+        accounts.append(account);
+    }
+    return QJsonDocument(accounts).toJson(QJsonDocument::Compact);
+}
+
+void MainWindow::publishForWatch()
+{
+    if (!WatchSync::enabled() || !m_db || !m_db->rootGroup()) {
+        return;
+    }
+    QString error;
+    if (!WatchSync::push(watchPayload(), &error)) {
+        // not an error to shout about: the watch may be away or KEEGO not installed there yet; the Settings
+        // screen says so
+        Q_UNUSED(error);
+    }
+}
+
+void MainWindow::updateWatchUi()
+{
+    if (!m_watchCard) {
+        return;
+    }
+    const WatchSync::State state = WatchSync::state();
+    m_watchCard->setVisible(state.supported);
+    {
+        QSignalBlocker blocker(m_watchSwitch);
+        m_watchSwitch->setChecked(WatchSync::enabled());
+    }
+    m_watchStatus->setText(WatchSync::describe(state));
 }
 
 void MainWindow::updateBiometricUi()
@@ -2266,6 +2380,7 @@ void MainWindow::unlock()
     refreshSettings();
     updateDirtyUi();
     publishForAutofill();
+    publishForWatch();
     m_totpTimer.start();
     m_pages->setCurrentIndex(PageVault);
     restartIdleTimer();
@@ -2710,6 +2825,34 @@ void MainWindow::runTestStep(const QString& dbPath, const QString& password, con
         } else if (step == QLatin1String("save")) {
             saveEditor();
             testLog(QStringLiteral("save: dirty=%1 error='%2'").arg(m_dirty).arg(m_edError->isVisible() ? m_edError->text() : QString()));
+        } else if (step == QLatin1String("watch:status")) {
+            const WatchSync::State s = WatchSync::state();
+            testLog(QStringLiteral("watch supported=%1 activated=%2 paired=%3 installed=%4 enabled=%5")
+                        .arg(s.supported).arg(s.activated).arg(s.paired).arg(s.installed).arg(WatchSync::enabled()));
+        } else if (step == QLatin1String("watch:payload")) {
+            // test only: what would be sent, and the code of the KEEGO core for each account at a fixed time
+            QFile out(qEnvironmentVariable("KEEGO_TEST_PAYLOAD"));
+            if (out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                out.write(watchPayload());
+            }
+            QStringList codes;
+            for (Entry* entry : m_db->rootGroup()->entriesRecursive(false)) {
+                if (!entry->isRecycled() && entry->hasTotp() && entry->totpSettings()) {
+                    codes << entry->uuid().toString(QUuid::WithoutBraces) + QLatin1Char('=')
+                                 + Totp::generateTotp(entry->totpSettings(), nullptr, 1700000000);
+                }
+            }
+            testLog(QStringLiteral("core codes at 1700000000: %1").arg(codes.join(QLatin1Char(' '))));
+        } else if (step == QLatin1String("watch:on")) {
+            WatchSync::setEnabled(true);
+            publishForWatch();
+            updateWatchUi();
+            testLog(QStringLiteral("watch on"));
+        } else if (step == QLatin1String("watch:off")) {
+            WatchSync::setEnabled(false);
+            WatchSync::push(QByteArrayLiteral("[]"));
+            updateWatchUi();
+            testLog(QStringLiteral("watch off"));
         } else if (step == QLatin1String("bio:status")) {
             testLog(QStringLiteral("bio available=%1 kind=%2 has=%3 id=%4")
                         .arg(Biometrics::available()).arg(Biometrics::kindName()).arg(Biometrics::hasSecret(biometricId())).arg(biometricId()));

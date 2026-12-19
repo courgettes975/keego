@@ -82,6 +82,28 @@ Si l'app est fermee avant l'envoi, les modifications sont conservees et proposee
 - La nouvelle methode (ouverture sur place) n'a ete essayee que sur l'iPad ; l'iPhone l'aura a sa prochaine installation.
 - Ces copies ne contiennent que des donnees chiffrees (base ou fichier cle) et sont supprimees quand on change de fichier, et au demarrage suivant.
 
+## Apple Watch (experimental)
+
+Une petite app Apple Watch, native (SwiftUI, `ios/watch/`), affiche les **codes a usage unique** de votre base. Qt n'existe pas pour watchOS : c'est une app separee qui ne contient aucun code du noyau KEEGO, seulement le calcul des codes (RFC 6238 : SHA-1, SHA-256, SHA-512 et Steam).
+
+- **Ce qui est envoye a la Watch** : seulement, pour chaque entree qui a un code, le titre, l'identifiant et la **cle secrete** du code. Jamais un mot de passe, jamais la base. C'est **desactive par defaut** : Reglages > « Send codes to Apple Watch ». Le fait de couper l'option efface les codes de la Watch. La carte n'apparait pas sur iPad.
+- **Comment** : WatchConnectivity (`ios/WatchSync.mm`), le lien chiffre du systeme entre l'iPhone et sa Watch. KEEGO n'utilise aucun reseau. La liste est renvoyee a chaque deverrouillage et a chaque enregistrement.
+- **Sur la Watch** : les codes sont ranges dans le Trousseau de la Watch (disponibles apres le premier deverrouillage, sur cette Watch seulement, ni sauvegardes ni synchronises). « Erase from this watch » les efface. Quand l'ecran est en veille (poignet baisse), les chiffres sont masques.
+- **Limite a connaitre** : une Watch deverrouillee montre les codes a qui la porte. Son code de verrouillage est la seule protection. N'activez l'option que si cela vous convient.
+
+**Verifie (simulateur)** : l'app compile pour le simulateur et pour une vraie Watch (arm64 et arm64_32) ; les codes calcules par la Watch sont identiques aux 18 valeurs de reference de la RFC 6238 et a ceux du noyau KEEGO pour 4 comptes (SHA-1 a 6 chiffres, SHA-256 a 8 chiffres et 60 s, SHA-512 a 7 chiffres et 45 s, Steam) ; la liste et la vue d'un code s'affichent comme prevu ; le contenu envoye par l'iPhone se decode cote Watch.
+
+**Non verifie** : l'envoi iPhone vers Watch **de bout en bout**. Sur le simulateur, la Watch repond « Companion app is not installed » (l'installation simulee ne declare pas l'app compagnon), donc ce lien n'a pas pu etre essaye. L'installation sur une vraie Watch (`ios/watch/install-watch.sh`), le masquage en veille et l'effacement sont aussi a essayer sur la Watch.
+
+**Installer sur la Watch** (sur le Mac, dans le Terminal, pas par SSH) :
+
+1. Mettre a jour l'app iPhone avec `Installer-KEEGO-AutoFill.command` (elle contient la carte Apple Watch).
+2. iPhone branche et deverrouille ; Watch deverrouillee, au poignet, **Mode developpeur actif** (Reglages > Confidentialite et securite). Dans Xcode, Window > Devices and Simulators doit montrer la Watch.
+3. Lancer `ios/watch/install-watch.sh` (copie sur le bureau du Mac : `Installer-KEEGO-Watch.command`). Il compile l'app Watch, la signe avec votre equipe et l'installe sur la Watch. Si la Watch n'est pas visible, il le dit et s'arrete.
+4. Sur l'iPhone : KEEGO > Reglages > « Send codes to Apple Watch ». Le texte sous le bouton dit si KEEGO est reconnu sur la Watch.
+
+Le projet Xcode de la Watch se regenere avec `python3 ios/watch/gen-project.py`. Une variante de test (`-DKEEGO_WATCH_DEMO`) existe pour voir les ecrans avec des comptes d'exemple ; elle ne sert jamais aux versions installees.
+
 ## Compiler et installer (sur un Mac)
 
 1. Installer Xcode, Qt 6.8.3 pour macOS **et** pour iOS (`aqt install-qt mac ios 6.8.3 ios`), puis les dependances vcpkg pour le triplet `arm64-ios` : `botan`, `minizip`, `zlib` (le port botan de KEEGO force `--os=ios` et desactive `getentropy`).

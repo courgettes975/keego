@@ -101,6 +101,9 @@ private:
     void unlockWithBiometrics();
     void updateBiometricUi();
     void publishForAutofill();
+    void publishForWatch();
+    QByteArray watchPayload() const;
+    void updateWatchUi();
     void scanOtp(bool newEntry);
     void handleScannedOtp(const QString& text, bool newEntry);
     void scanProblem(const QString& text, bool newEntry);
@@ -190,6 +193,9 @@ private:
     QAbstractButton* m_faceIdSwitch = nullptr;
     QAbstractButton* m_iconsSwitch = nullptr;
     QWidget* m_autofillCard = nullptr;
+    QWidget* m_watchCard = nullptr;
+    QAbstractButton* m_watchSwitch = nullptr;
+    QLabel* m_watchStatus = nullptr;
     QAbstractButton* m_autofillSwitch = nullptr;
     bool m_unlockViaBiometrics = false;
     bool m_dirty = false; // changes saved on this device and not sent to the cloud yet
