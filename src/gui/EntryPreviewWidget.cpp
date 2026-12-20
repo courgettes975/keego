@@ -302,9 +302,18 @@ void EntryPreviewWidget::setPasswordVisible(bool state)
             m_ui->entryPasswordLabel->setTextFormat(Qt::RichText);
             m_ui->entryPasswordLabel->setText(html);
         } else {
-            // No color
-            m_ui->entryPasswordLabel->setTextFormat(Qt::PlainText);
-            m_ui->entryPasswordLabel->setText(password);
+            // KEEGO: only the digits are shown in color, the rest stays in the normal text color
+            const QString digitColor = kpxcApp->isDarkTheme() ? QStringLiteral("lightblue") : QStringLiteral("blue");
+            QString html;
+            for (const auto c : password) {
+                if (c.isDigit()) {
+                    html += "<span style=\"color: " + digitColor + ";\">" + QString(c) + "</span>";
+                } else {
+                    html += QString(c).toHtmlEscaped();
+                }
+            }
+            m_ui->entryPasswordLabel->setTextFormat(Qt::RichText);
+            m_ui->entryPasswordLabel->setText(html);
         }
     } else if (password.isEmpty() && !config()->get(Config::Security_PasswordEmptyPlaceholder).toBool()) {
         m_ui->entryPasswordLabel->setText("");
