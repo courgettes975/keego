@@ -81,6 +81,7 @@ private slots:
     void testExportOriginal();
     void testExportPkcs12CertificateOnly();
     void testExportErrors();
+    void testNameAndDescription();
 };
 
 QTEST_GUILESS_MAIN(TestCertificateVault)
@@ -545,6 +546,52 @@ void TestCertificateVault::testExportErrors()
     error.clear();
     QVERIFY(CertificateVault::exportData(entry, CertificateVault::ExportFormat::Der, &error).isEmpty());
     QVERIFY(!error.isEmpty());
+}
+
+void TestCertificateVault::testNameAndDescription()
+{
+    Database db;
+    auto* entry = CertificateVault::importData(&db, nullptr, "a.pem", file("test-valid.pem"), {}, nullptr);
+    QVERIFY(entry);
+    QCOMPARE(CertificateVault::defaultName(entry), QString("KEEGO Test Valid"));
+    QVERIFY(CertificateVault::items(&db).first().description.isEmpty());
+
+    // own name and description (an ordinary title and notes: nothing added to the file format)
+    QVERIFY(CertificateVault::setNameAndDescription(entry, "  VPN siege  ", "Certificat du VPN\nrenouveler en mars"));
+    QCOMPARE(entry->title(), QString("VPN siege"));
+    QCOMPARE(entry->notes(), QString("Certificat du VPN\nrenouveler en mars"));
+    QCOMPARE(entry->historyItems().size(), 1);
+    auto items = CertificateVault::items(&db);
+    QCOMPARE(items.size(), 1);
+    QCOMPARE(items[0].info.commonName, QString("VPN siege"));
+    QCOMPARE(items[0].description, QString("Certificat du VPN\nrenouveler en mars"));
+    // the certificate itself is untouched
+    QCOMPARE(items[0].info.sha256, ValidSha256);
+    QVERIFY(CertificateVault::isVaultEntry(entry));
+
+    // same values again: no new history version
+    QVERIFY(CertificateVault::setNameAndDescription(entry, "VPN siege", "Certificat du VPN\nrenouveler en mars\n"));
+    QCOMPARE(entry->historyItems().size(), 1);
+
+    // a name on several lines becomes one line; an empty name goes back to the certificate name
+    QVERIFY(CertificateVault::setNameAndDescription(entry, "a\nb", {}));
+    QCOMPARE(entry->title(), QString("a b"));
+    QVERIFY(entry->notes().isEmpty());
+    QVERIFY(CertificateVault::setNameAndDescription(entry, "   ", "x"));
+    QCOMPARE(entry->title(), QString("KEEGO Test Valid"));
+
+    // refused: an entry outside the vault, a null entry, a recycled entry
+    auto* normal = new Entry();
+    normal->setGroup(db.rootGroup());
+    normal->setTitle("normal");
+    QVERIFY(!CertificateVault::setNameAndDescription(normal, "x", "y"));
+    QCOMPARE(normal->title(), QString("normal"));
+    QVERIFY(!CertificateVault::setNameAndDescription(nullptr, "x", "y"));
+    QVERIFY(CertificateVault::defaultName(normal).isEmpty());
+    db.metadata()->setRecycleBinEnabled(true);
+    QVERIFY(CertificateVault::remove(&db, entry));
+    QVERIFY(!CertificateVault::setNameAndDescription(entry, "late", "late"));
+    QCOMPARE(entry->title(), QString("KEEGO Test Valid"));
 }
 
 #include "TestCertificateVault.moc"

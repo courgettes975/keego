@@ -228,6 +228,50 @@ CertificateVault::BundleResult CertificateVault::importBundle(Database* db,
     return result;
 }
 
+QString CertificateVault::defaultName(const Entry* entry)
+{
+    if (!isVaultEntry(entry)) {
+        return {};
+    }
+    static const QRegularExpression commonName(QStringLiteral("(?:^|,)\\s*CN=([^,]+)"),
+                                               QRegularExpression::CaseInsensitiveOption);
+    const auto match = commonName.match(entry->attributes()->value(attribute("Subject")));
+    if (match.hasMatch()) {
+        QString cn = match.captured(1).trimmed();
+        if (cn.size() >= 2 && cn.startsWith(QLatin1Char('"')) && cn.endsWith(QLatin1Char('"'))) {
+            cn = cn.mid(1, cn.size() - 2).trimmed(); // the subject stores a CN with spaces between quotes
+        }
+        if (!cn.isEmpty()) {
+            return cn;
+        }
+    }
+    const QString fileName = entry->attributes()->value(attribute("File"));
+    return fileName.isEmpty() ? tr("Certificate") : fileName;
+}
+
+bool CertificateVault::setNameAndDescription(Entry* entry, const QString& name, const QString& description)
+{
+    if (!isVaultEntry(entry) || entry->isRecycled()) {
+        return false;
+    }
+    // a title is one line
+    QString newName = name;
+    newName.replace(QRegularExpression(QStringLiteral("[\\r\\n]+")), QStringLiteral(" "));
+    newName = newName.trimmed();
+    if (newName.isEmpty()) {
+        newName = defaultName(entry);
+    }
+    const QString newDescription = description.trimmed();
+    if (entry->title() == newName && entry->notes().trimmed() == newDescription) {
+        return true; // nothing to change: no new history version
+    }
+    entry->beginUpdate();
+    entry->setTitle(newName);
+    entry->setNotes(newDescription);
+    entry->endUpdate();
+    return true;
+}
+
 QList<CertificateVault::Item> CertificateVault::items(const Database* db)
 {
     QList<Item> result;
@@ -250,6 +294,7 @@ QList<CertificateVault::Item> CertificateVault::items(const Database* db)
         item.info.format = a->value(attribute("Format"));
         item.info.hasPrivateKey = a->value(attribute("HasPrivateKey")) == QLatin1String("1");
         item.info.commonName = entry->title();
+        item.description = entry->notes();
         if (item.info.isValid()) {
             result << item;
         }

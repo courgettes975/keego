@@ -25,9 +25,12 @@
 #include "gui/Clipboard.h"
 
 #include <QBrush>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QFileInfo>
+#include <QFormLayout>
 #include <QMimeData>
 #include <QFile>
 #include <QFileDialog>
@@ -38,6 +41,7 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -60,6 +64,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     , m_copyButton(new QPushButton(tr("Copy SHA-256 fingerprint"), this))
     , m_deleteButton(new QPushButton(tr("Delete certificate…"), this))
     , m_exportButton(new QPushButton(tr("Export…"), this))
+    , m_editButton(new QPushButton(tr("Name and description…"), this))
 {
     setAcceptDrops(true);
     auto* layout = new QVBoxLayout(this);
@@ -71,8 +76,14 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     intro->setWordWrap(true);
     layout->addWidget(intro);
 
-    m_tree->setColumnCount(6);
-    m_tree->setHeaderLabels({tr("Name"), tr("Issuer"), tr("SHA-256"), tr("Expires"), tr("Days left"), tr("Key")});
+    m_tree->setColumnCount(7);
+    m_tree->setHeaderLabels({tr("Name"),
+                             tr("Description"),
+                             tr("Issuer"),
+                             tr("SHA-256"),
+                             tr("Expires"),
+                             tr("Days left"),
+                             tr("Key")});
     m_tree->setRootIsDecorated(false);
     m_tree->setSelectionMode(QAbstractItemView::SingleSelection);
     m_tree->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
@@ -84,6 +95,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     auto* bottom = new QHBoxLayout();
     bottom->addWidget(m_deleteButton);
     bottom->addStretch();
+    bottom->addWidget(m_editButton);
     bottom->addWidget(m_copyButton);
     bottom->addWidget(m_exportButton);
     bottom->addWidget(m_importButton);
@@ -93,6 +105,8 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     connect(m_copyButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::copyFingerprint);
     connect(m_deleteButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::deleteCertificate);
     connect(m_exportButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::exportCertificate);
+    connect(m_editButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::editNameAndDescription);
+    connect(m_tree, &QTreeWidget::itemDoubleClicked, this, [this]() { editNameAndDescription(); });
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &ReportsWidgetCertificates::updateButtons);
     updateButtons();
 }
@@ -113,6 +127,7 @@ void ReportsWidgetCertificates::updateButtons()
     m_copyButton->setEnabled(selected);
     m_deleteButton->setEnabled(selected && m_db);
     m_exportButton->setEnabled(selected && m_db);
+    m_editButton->setEnabled(selected && m_db);
     m_importButton->setEnabled(static_cast<bool>(m_db));
 }
 
@@ -128,6 +143,49 @@ Entry* ReportsWidgetCertificates::selectedEntry()
         return nullptr;
     }
     return entry;
+}
+
+void ReportsWidgetCertificates::editNameAndDescription()
+{
+    Entry* entry = selectedEntry();
+    if (!entry) {
+        return;
+    }
+    const QUuid uuid = entry->uuid();
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Name and description"));
+    auto* form = new QFormLayout(&dialog);
+    auto* nameEdit = new QLineEdit(entry->title(), &dialog);
+    nameEdit->setPlaceholderText(CertificateVault::defaultName(entry));
+    nameEdit->setToolTip(tr("Leave empty to use the name of the certificate."));
+    auto* descriptionEdit = new QPlainTextEdit(entry->notes(), &dialog);
+    descriptionEdit->setMinimumSize(420, 120);
+    form->addRow(tr("Name:"), nameEdit);
+    form->addRow(tr("Description:"), descriptionEdit);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    form->addRow(buttons);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    nameEdit->setFocus();
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    // the dialog ran a nested event loop: look the entry up again instead of reusing the pointer
+    entry = (m_db && m_db->rootGroup()) ? m_db->rootGroup()->findEntryByUuid(uuid) : nullptr;
+    if (!entry || !CertificateVault::setNameAndDescription(entry, nameEdit->text(), descriptionEdit->toPlainText())) {
+        QMessageBox::warning(this, tr("Name and description"), tr("The database changed: try again."));
+        refresh();
+        return;
+    }
+    refresh();
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+        if (m_tree->topLevelItem(i)->data(0, UuidRole).toUuid() == uuid) {
+            m_tree->setCurrentItem(m_tree->topLevelItem(i));
+            break;
+        }
+    }
 }
 
 void ReportsWidgetCertificates::exportCertificate()
@@ -292,14 +350,19 @@ void ReportsWidgetCertificates::refresh()
         const qint64 days = item.info.daysLeft();
         auto* row = new QTreeWidgetItem(m_tree);
         row->setText(0, item.info.commonName);
-        row->setText(1, item.info.issuer);
+        // the first line of the description in the list, the whole text in the tooltip
+        const QString description = item.description.trimmed();
+        const QString firstLine = description.section(QLatin1Char('\n'), 0, 0).trimmed();
+        row->setText(1, description.contains(QLatin1Char('\n')) ? firstLine + QStringLiteral("…") : firstLine);
+        row->setToolTip(1, description);
+        row->setText(2, item.info.issuer);
         // Shortened for display (first and last bytes); the full value is in the tooltip and is what gets copied
         const QString& fp = item.info.sha256;
-        row->setText(2, fp.size() > 35 ? fp.left(11) + QStringLiteral("…") + fp.right(11) : fp);
-        row->setToolTip(2, fp);
-        row->setText(3, QLocale().toString(item.info.notAfter.toLocalTime(), QLocale::ShortFormat));
-        row->setText(4, item.info.isExpired() ? tr("Expired") : QString::number(days));
-        row->setText(5, item.info.hasPrivateKey ? tr("Yes") : tr("No"));
+        row->setText(3, fp.size() > 35 ? fp.left(11) + QStringLiteral("…") + fp.right(11) : fp);
+        row->setToolTip(3, fp);
+        row->setText(4, QLocale().toString(item.info.notAfter.toLocalTime(), QLocale::ShortFormat));
+        row->setText(5, item.info.isExpired() ? tr("Expired") : QString::number(days));
+        row->setText(6, item.info.hasPrivateKey ? tr("Yes") : tr("No"));
         row->setData(0, FingerprintRole, item.info.sha256);
         row->setData(0, UuidRole, item.entry->uuid());
         row->setToolTip(0, item.info.subject);

@@ -40,7 +40,8 @@ namespace CertificateVault
     struct Item
     {
         Entry* entry = nullptr;
-        CertificateInfo info; // rebuilt from the entry attributes
+        CertificateInfo info; // rebuilt from the entry attributes (info.commonName is the entry title, i.e. the name)
+        QString description;  // the entry notes
     };
 
     /** Imports a file into `target` (default: a "Certificates" group at the root). Returns null on error. */
@@ -92,6 +93,18 @@ namespace CertificateVault
      * Returns an empty array on error, with a message in `error`.
      */
     QByteArray exportData(const Entry* entry, ExportFormat format, QString* error);
+    /**
+     * Name proposed for a vault entry when none was given: the CN of the certificate subject, else the stored file
+     * name. Empty for an entry that is not a vault item.
+     */
+    QString defaultName(const Entry* entry);
+    /**
+     * Gives a vault entry its own name (the entry title) and a free description (the entry notes). Both are ordinary
+     * entry fields, so nothing is added to the file format and a KeePassXC without this fork shows them too.
+     * An empty name goes back to defaultName(). The previous version is kept in the entry history. Returns false,
+     * and changes nothing, for an entry that is not a vault item or is in the recycle bin.
+     */
+    bool setNameAndDescription(Entry* entry, const QString& name, const QString& description);
     /** All vault items of a database (recycle bin excluded), soonest expiry first. */
     QList<Item> items(const Database* db);
     /** Items expired or expiring within `days` days. */

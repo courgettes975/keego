@@ -11399,6 +11399,10 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
 <context>
     <name>CertificateVault</name>
     <message>
+        <source>Certificate</source>
+        <translation>Certificat</translation>
+    </message>
+    <message>
         <source>No database.</source>
         <translation>Aucune base de données.</translation>
     </message>
@@ -11452,6 +11456,30 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
 </context>
 <context>
     <name>ReportsWidgetCertificates</name>
+    <message>
+        <source>Name and description…</source>
+        <translation>Nom et description…</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Description</translation>
+    </message>
+    <message>
+        <source>Name and description</source>
+        <translation>Nom et description</translation>
+    </message>
+    <message>
+        <source>Leave empty to use the name of the certificate.</source>
+        <translation>Laissez vide pour reprendre le nom du certificat.</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nom :</translation>
+    </message>
+    <message>
+        <source>Description:</source>
+        <translation>Description :</translation>
+    </message>
     <message>
         <source>The database changed: try again.</source>
         <translation>La base de données a changé : recommencez.</translation>
