@@ -67,6 +67,9 @@ namespace WatchSync
     void start(std::function<void()> onChange)
     {
         g_onChange = std::move(onChange);
+#ifndef KEEGO_WATCH_CARD
+        return; // this build has no Apple Watch feature (App Store build)
+#endif
         if (![WCSession isSupported]) {
             return;
         }
@@ -78,6 +81,9 @@ namespace WatchSync
     State state()
     {
         State s;
+#ifndef KEEGO_WATCH_CARD
+        return s; // not supported: the Settings card stays hidden
+#endif
         if (![WCSession isSupported]) {
             return s;
         }

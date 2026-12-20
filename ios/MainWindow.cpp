@@ -11,6 +11,7 @@
 
 #include "Biometrics.h"
 #include "FilePicker.h"
+#include "ExtraScreens.h"
 #include "OtpQr.h"
 #include "QrScanner.h"
 #include "SharedStore.h"
@@ -44,6 +45,9 @@
 #include <QComboBox>
 #include <QMessageBox>
 #include <QClipboard>
+#include <QInputDialog>
+#include <QSettings>
+#include <QStyleHints>
 #include <QDir>
 #include <QDateTime>
 #include <QFrame>
@@ -81,6 +85,16 @@ namespace
     constexpr int IdleLockMs = 5 * 60 * 1000; // lock after 5 minutes without touch
     constexpr int ClipboardClearMs = 30 * 1000; // copied secrets leave the clipboard after 30 seconds
     constexpr int ControlHeight = 52; // comfortable touch target
+
+    // user preferences kept on this device only
+    QSettings& prefs()
+    {
+        static QSettings settings(QStringLiteral("KEEGO"), QStringLiteral("KEEGO-iOS"));
+        return settings;
+    }
+    int prefLockSeconds() { return prefs().value(QStringLiteral("lockSeconds"), IdleLockMs / 1000).toInt(); }
+    int prefClipboardSeconds() { return prefs().value(QStringLiteral("clipboardSeconds"), ClipboardClearMs / 1000).toInt(); }
+    int prefAppearance() { return prefs().value(QStringLiteral("appearance"), 0).toInt(); } // 0 system, 1 light, 2 dark
 
     QPushButton* bigButton(const QString& text, QWidget* parent)
     {
@@ -860,6 +874,7 @@ MainWindow::MainWindow(QWidget* parent)
 
     connect(qApp, &QGuiApplication::applicationStateChanged, this, &MainWindow::onApplicationStateChanged);
     qApp->installEventFilter(this);
+    applyPreferences();
 }
 
 MainWindow::~MainWindow()
@@ -1287,6 +1302,45 @@ QWidget* MainWindow::buildSettingsPage()
         refreshCodes();
     });
 
+    // preferences: auto-lock delay, clipboard delay, appearance
+    auto makeChoice = [this, body](const QString& caption, const QStringList& labels, const QList<int>& values,
+                                   const QString& key, int fallback) {
+        auto* row = new FieldRow(caption, QString(), body);
+        QLabel* valueLabel = row->valueLabel();
+        auto show = [labels, values, key, fallback, valueLabel] {
+            const int index = values.indexOf(prefs().value(key, fallback).toInt());
+            valueLabel->setText(index >= 0 ? labels.at(index) : QString::number(prefs().value(key, fallback).toInt()));
+        };
+        show();
+        row->onTap = [this, caption, labels, values, key, fallback, show] {
+            bool ok = false;
+            const int current = qMax(0, values.indexOf(prefs().value(key, fallback).toInt()));
+            const QString chosen = QInputDialog::getItem(this, caption, caption, labels, current, false, &ok);
+            if (ok && labels.contains(chosen)) {
+                prefs().setValue(key, values.at(labels.indexOf(chosen)));
+                prefs().sync();
+                show();
+                applyPreferences();
+            }
+        };
+        return row;
+    };
+    m_settingsLayout->addWidget(makeCard(
+        {makeChoice(tr("Lock after"), {tr("1 minute"), tr("5 minutes"), tr("15 minutes"), tr("Never (only when the app leaves the screen)")},
+                    {60, 300, 900, 0}, QStringLiteral("lockSeconds"), IdleLockMs / 1000),
+         makeChoice(tr("Clear the clipboard after"), {tr("15 seconds"), tr("30 seconds"), tr("1 minute"), tr("2 minutes"), tr("Never")},
+                    {15, 30, 60, 120, 0}, QStringLiteral("clipboardSeconds"), ClipboardClearMs / 1000),
+         makeChoice(tr("Appearance"), {tr("Automatic"), tr("Light"), tr("Dark")}, {0, 1, 2}, QStringLiteral("appearance"), 0)},
+        body));
+
+    // tools
+    auto* trashRow = new FieldRow(tr("Trash"), QString(), body);
+    m_trashValue = trashRow->valueLabel();
+    trashRow->onTap = [this] { openTrash(); };
+    auto* healthRow = new FieldRow(tr("Password health"), tr("Weak, reused and old passwords"), body);
+    healthRow->onTap = [this] { openHealth(); };
+    m_settingsLayout->addWidget(makeCard({trashRow, healthRow}, body));
+
     auto* lockNow = new QPushButton(tr("Lock now"), body);
     lockNow->setObjectName(QStringLiteral("danger"));
     connect(lockNow, &QPushButton::clicked, this, &MainWindow::lock);
@@ -1304,7 +1358,7 @@ QWidget* MainWindow::buildSettingsPage()
     m_settingsLayout->addWidget(m_discardButton);
 
     auto* footer = new QLabel(tr("KEEGO for iOS 0.1.0. The database is locked as soon as the app leaves the screen, "
-                                 "and after 5 minutes without touch."),
+                                 "and after the delay chosen above without touch."),
                               body);
     footer->setObjectName(QStringLiteral("caption"));
     footer->setWordWrap(true);
@@ -1435,6 +1489,7 @@ void MainWindow::refreshSettings()
         return;
     }
     m_settingsDb->setText(m_fileLabel->text());
+    m_trashValue->setText(QString::number(ExtraScreens::trashCount(m_db.data())));
     {
         QSignalBlocker blocker(m_iconsSwitch);
         m_iconsSwitch->setChecked(SiteIcons::instance()->enabled());
@@ -1552,7 +1607,9 @@ QWidget* MainWindow::buildEditorPage()
     m_edGroup = new QComboBox(groupRow);
     m_edGroup->setMinimumHeight(34);
     groupRow->column()->addWidget(m_edGroup);
-    bodyLayout->addWidget(makeCard({groupRow}, body));
+    auto* tagsRow = field(tr("Tags"), &m_edTags, false);
+    m_edTags->setPlaceholderText(tr("work, family"));
+    bodyLayout->addWidget(makeCard({groupRow, tagsRow}, body));
 
     auto* notesRow = new FieldRow(tr("Notes"), QString(), body);
     notesRow->valueLabel()->hide();
@@ -1587,6 +1644,7 @@ void MainWindow::openEditor(const QUuid& entryUuid)
     m_edPassword->setEchoMode(QLineEdit::Password);
     m_edUrl->setText(entry ? entry->url() : QString());
     m_edNotes->setPlainText(entry ? entry->notes() : QString());
+    m_edTags->setText(entry ? entry->tagList().join(QStringLiteral(", ")) : QString());
     m_edTotp->setText(entry && entry->hasTotp()
                           ? Totp::writeSettings(entry->totpSettings(), entry->title(), entry->username())
                           : QString());
@@ -1621,6 +1679,7 @@ void MainWindow::leaveEditor()
     m_edPassword->clear();
     m_edUrl->clear();
     m_edNotes->clear();
+    m_edTags->clear();
     m_edTotp->clear();
     Entry* entry = (m_db && !m_editingEntry.isNull()) ? m_db->rootGroup()->findEntryByUuid(m_editingEntry) : nullptr;
     m_editingEntry = QUuid();
@@ -1682,6 +1741,7 @@ void MainWindow::saveEditor()
         entry->setPassword(m_edPassword->text());
         entry->setUrl(m_edUrl->text().trimmed());
         entry->setNotes(m_edNotes->toPlainText());
+        entry->setTags(m_edTags->text());
     } else {
         entry = root->findEntryByUuid(m_editingEntry);
         if (!entry) {
@@ -1697,6 +1757,7 @@ void MainWindow::saveEditor()
         entry->setPassword(m_edPassword->text());
         entry->setUrl(m_edUrl->text().trimmed());
         entry->setNotes(m_edNotes->toPlainText());
+        entry->setTags(m_edTags->text());
         entry->endUpdate();
         if (entry->group() != group) {
             entry->setGroup(group);
@@ -2557,12 +2618,18 @@ void MainWindow::showEntryDetail(Entry* entry)
         const QString showText = tr("Show");
         const QString hideText = tr("Hide");
         connect(reveal, &QPushButton::toggled, row, [row, reveal, password, mask, showText, hideText](bool on) {
-            row->valueLabel()->setText(on ? password : mask);
+            // shown: digits in blue, symbols in orange (same as the generator); hidden: plain dots
+            row->valueLabel()->setTextFormat(on ? Qt::RichText : Qt::PlainText);
+            row->valueLabel()->setText(on ? coloredPassword(password) : mask);
             reveal->setText(on ? hideText : showText);
         });
         row->addTrailing(reveal);
         row->onTap = [this, password] { copyField(password, tr("Password")); };
         rows << row;
+    }
+
+    if (!entry->tagList().isEmpty()) {
+        rows << new FieldRow(tr("Tags"), entry->tagList().join(QStringLiteral(", ")), m_detailContent);
     }
 
     if (entry->hasTotp()) {
@@ -2592,6 +2659,12 @@ void MainWindow::showEntryDetail(Entry* entry)
 
     if (!entry->notes().isEmpty()) {
         m_detailLayout->addWidget(makeCard({new FieldRow(tr("Notes"), entry->notes(), m_detailContent)}, m_detailContent));
+    }
+    if (!entry->historyItems().isEmpty()) {
+        auto* historyButton = new QPushButton(tr("History (%1)").arg(entry->historyItems().size()), m_detailContent);
+        historyButton->setObjectName(QStringLiteral("secondary"));
+        connect(historyButton, &QPushButton::clicked, this, [this] { openHistory(); });
+        m_detailLayout->addWidget(historyButton);
     }
     m_detailLayout->addStretch(1);
 
@@ -2629,7 +2702,9 @@ void MainWindow::copyField(const QString& value, const QString& what)
     }
     QGuiApplication::clipboard()->setText(value);
     m_lastCopied = value;
-    m_clipboardTimer.start();
+    if (prefClipboardSeconds() > 0) {
+        m_clipboardTimer.start();
+    }
     showToast(tr("%1 copied").arg(what));
     restartIdleTimer();
 }
@@ -2705,8 +2780,65 @@ void MainWindow::onApplicationStateChanged(Qt::ApplicationState state)
 
 void MainWindow::restartIdleTimer()
 {
-    if (m_db) {
+    if (m_db && prefLockSeconds() > 0) {
         m_idleTimer.start();
+    }
+}
+
+void MainWindow::applyPreferences()
+{
+    const int lockSeconds = prefLockSeconds();
+    m_idleTimer.setInterval(qMax(lockSeconds, 1) * 1000);
+    if (lockSeconds <= 0) {
+        m_idleTimer.stop();
+    } else {
+        restartIdleTimer();
+    }
+    m_clipboardTimer.setInterval(qMax(prefClipboardSeconds(), 1) * 1000);
+    const int appearance = prefAppearance();
+    QGuiApplication::styleHints()->setColorScheme(appearance == 1   ? Qt::ColorScheme::Light
+                                                  : appearance == 2 ? Qt::ColorScheme::Dark
+                                                                    : Qt::ColorScheme::Unknown);
+}
+
+void MainWindow::openTrash()
+{
+    if (!m_db || !ExtraScreens::trash(this, m_db.data())) {
+        refreshSettings();
+        return;
+    }
+    QString error;
+    if (!persistChanges(&error)) {
+        showToast(tr("Cannot save: %1").arg(error));
+    } else {
+        showToast(tr("Saved on this device"));
+    }
+    refreshList();
+    refreshCodes();
+    refreshSettings();
+}
+
+void MainWindow::openHistory()
+{
+    Entry* entry = (m_db && !m_currentEntry.isNull()) ? m_db->rootGroup()->findEntryByUuid(m_currentEntry) : nullptr;
+    if (!entry || !ExtraScreens::history(this, entry)) {
+        return;
+    }
+    QString error;
+    if (!persistChanges(&error)) {
+        showToast(tr("Cannot save: %1").arg(error));
+    } else {
+        showToast(tr("Version restored"));
+    }
+    refreshList();
+    refreshCodes();
+    showEntryDetail(entry);
+}
+
+void MainWindow::openHealth()
+{
+    if (m_db) {
+        ExtraScreens::health(this, m_db.data());
     }
 }
 
@@ -2762,6 +2894,23 @@ void MainWindow::runTestStep(const QString& dbPath, const QString& password, con
             m_search->setText(step.mid(7));
         } else if (step == QLatin1String("back")) {
             goBack();
+        } else if (step == QLatin1String("trash") || step == QLatin1String("health") || step == QLatin1String("history")) {
+            // the sheets run their own event loop: open them after this step so a screenshot can show them
+            QTimer::singleShot(300, this, [this, step] {
+                if (step == QLatin1String("trash")) {
+                    openTrash();
+                } else if (step == QLatin1String("health")) {
+                    openHealth();
+                } else {
+                    openHistory();
+                }
+            });
+        } else if (step == QLatin1String("reveal")) {
+            // press "Show" on the password row of the open entry
+            const auto buttons = m_detailContent->findChildren<QPushButton*>(QStringLiteral("reveal"));
+            for (QPushButton* button : buttons) {
+                button->setChecked(true);
+            }
         } else if (step.startsWith(QLatin1String("tab:"))) {
             selectTab(step.mid(4).toInt());
         } else if (step == QLatin1String("gen")) {

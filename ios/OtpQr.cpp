@@ -189,15 +189,30 @@ namespace
 
 QList<OtpQr::Account> OtpQr::parse(const QString& text, QString* error)
 {
-    const QString trimmed = text.trimmed();
+    // spaces in the label ("Facebook:Jean Dupont") are common and make QUrl reject the whole link
+    QString trimmed = text.trimmed();
+    trimmed.replace(QLatin1Char(' '), QStringLiteral("%20"));
     const QUrl url(trimmed);
 
     if (trimmed.startsWith(QLatin1String("otpauth-migration://"), Qt::CaseInsensitive)) {
         return parseMigration(url, error);
     }
 
-    if (!trimmed.startsWith(QLatin1String("otpauth://"), Qt::CaseInsensitive) || !url.isValid()) {
-        *error = QObject::tr("This QR code is not a one-time code (it does not start with otpauth://).");
+    if (!trimmed.startsWith(QLatin1String("otpauth://"), Qt::CaseInsensitive)) {
+        // say what the code is, never its content: a web address shows its site only, anything else its size
+        QString what;
+        if (url.isValid() && !url.scheme().isEmpty() && url.scheme().size() < 12 && !url.host().isEmpty()) {
+            what = QObject::tr("a link to %1 (%2)").arg(url.host(), url.scheme());
+        } else if (url.isValid() && !url.scheme().isEmpty() && url.scheme().size() < 12) {
+            what = QObject::tr("a %1: code").arg(url.scheme());
+        } else {
+            what = QObject::tr("text of %1 characters").arg(text.trimmed().size());
+        }
+        *error = QObject::tr("This QR code is not a one-time code: it holds %1, not an otpauth:// link.").arg(what);
+        return {};
+    }
+    if (!url.isValid()) {
+        *error = QObject::tr("This one-time code link is damaged and cannot be read.");
         return {};
     }
     if (url.host().compare(QLatin1String("totp"), Qt::CaseInsensitive) != 0) {

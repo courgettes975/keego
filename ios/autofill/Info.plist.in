@@ -19,7 +19,7 @@
     <key>CFBundleShortVersionString</key>
     <string>@PROJECT_VERSION@</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>@KEEGO_BUILD_NUMBER@</string>
     <key>NSFaceIDUsageDescription</key>
     <string>KEEGO unlocks your database with Face ID so that you do not have to type the password.</string>
     <key>NSExtension</key>

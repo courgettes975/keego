@@ -124,6 +124,10 @@ private:
     void clearDetail();
     Group* currentGroup() const;
     void restartIdleTimer();
+    void applyPreferences();
+    void openTrash();
+    void openHistory();
+    void openHealth();
     bool eventFilter(QObject* watched, QEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void removeImportedCopy();
@@ -178,6 +182,8 @@ private:
     QLineEdit* m_edUser = nullptr;
     QLineEdit* m_edPassword = nullptr;
     QLineEdit* m_edUrl = nullptr;
+    QLineEdit* m_edTags = nullptr;
+    QLabel* m_trashValue = nullptr;
     QLineEdit* m_edTotp = nullptr;
     QPlainTextEdit* m_edNotes = nullptr;
     QComboBox* m_edGroup = nullptr;

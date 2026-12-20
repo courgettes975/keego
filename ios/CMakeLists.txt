@@ -52,17 +52,25 @@ target_link_libraries(keego_core PUBLIC Qt6::Core Qt6::Concurrent Qt6::Gui
 set(KEEGO_BUNDLE_ID "com.keego.mobile" CACHE STRING "Bundle identifier of the app")
 set(KEEGO_APP_GROUP "group.${KEEGO_BUNDLE_ID}" CACHE STRING "App Group shared with the AutoFill extension")
 option(KEEGO_IOS_AUTOFILL "Build the AutoFill extension (needs a paid Apple Developer membership to sign)" OFF)
+option(KEEGO_WATCH_CARD "Settings card that sends one-time codes to the experimental Apple Watch app (OFF for the App Store build)" ON)
+set(KEEGO_BUILD_NUMBER "1" CACHE STRING "Build number (CFBundleVersion): App Store Connect needs a higher number for each upload")
 option(KEEGO_IOS_UI_TEST "Test build: scripted unlock through environment variables (never for releases)" OFF)
 # App icon: asset catalog (1024 px, opaque, square; iOS rounds the corners itself)
 set(KEEGO_ICON_CATALOG "${CMAKE_CURRENT_SOURCE_DIR}/Assets.xcassets")
 set_source_files_properties(${KEEGO_ICON_CATALOG} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+# Apple privacy manifest (required reasons for the file, user defaults and boot time APIs; no tracking, no data collected)
+set(KEEGO_PRIVACY_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/PrivacyInfo.xcprivacy")
+set_source_files_properties(${KEEGO_PRIVACY_MANIFEST} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
 qt_add_executable(keego-ios MACOSX_BUNDLE main.cpp MainWindow.cpp MainWindow.h FilePicker.h FilePicker.mm Biometrics.h Biometrics.mm SiteIcons.h SiteIcons.cpp
-    SharedStore.h SharedStore.mm OtpQr.h OtpQr.cpp QrScanner.h QrScanner.mm WatchSync.h WatchSync.mm
-    ${KEEGO_ICON_CATALOG})
+    SharedStore.h SharedStore.mm OtpQr.h OtpQr.cpp ExtraScreens.h ExtraScreens.cpp QrScanner.h QrScanner.mm WatchSync.h WatchSync.mm
+    ${KEEGO_ICON_CATALOG} ${KEEGO_PRIVACY_MANIFEST})
 target_link_libraries(keego-ios PRIVATE keego_core Qt6::Widgets Qt6::Network "-framework UIKit" "-framework UniformTypeIdentifiers"
     "-framework LocalAuthentication" "-framework Security"
     "-framework AVFoundation" "-framework CoreImage" "-framework PhotosUI" "-framework WatchConnectivity")
+if(KEEGO_WATCH_CARD)
+    target_compile_definitions(keego-ios PRIVATE KEEGO_WATCH_CARD)
+endif()
 if(KEEGO_IOS_UI_TEST)
     target_compile_definitions(keego-ios PRIVATE KEEGO_IOS_UI_TEST)
     target_sources(keego-ios PRIVATE autofill/AutoFillVault.cpp) # scripted test of the AutoFill matching
@@ -75,9 +83,11 @@ set_target_properties(keego-ios PROPERTIES
     OUTPUT_NAME "KEEGO"
     MACOSX_BUNDLE_GUI_IDENTIFIER "${KEEGO_BUNDLE_ID}"
     MACOSX_BUNDLE_BUNDLE_NAME "KEEGO"
-    MACOSX_BUNDLE_BUNDLE_VERSION "1"
+    MACOSX_BUNDLE_BUNDLE_VERSION "${KEEGO_BUILD_NUMBER}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "0.1.0"
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${KEEGO_BUNDLE_ID}"
+    XCODE_ATTRIBUTE_MARKETING_VERSION "${PROJECT_VERSION}"
+    XCODE_ATTRIBUTE_CURRENT_PROJECT_VERSION "${KEEGO_BUILD_NUMBER}"
     XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon"
     XCODE_ATTRIBUTE_GENERATE_INFOPLIST_FILE "YES"
     XCODE_ATTRIBUTE_INFOPLIST_KEY_NSCameraUsageDescription "KEEGO uses the camera to scan the QR code of a one-time code. The images are analysed on the device and never stored or sent."
@@ -95,9 +105,11 @@ if(KEEGO_IOS_AUTOFILL)
 
     # the AutoFill extension (UIKit only, no Qt widgets; reads the database with the KEEGO core)
     configure_file(autofill/Info.plist.in "${CMAKE_CURRENT_BINARY_DIR}/autofill-Info.plist" @ONLY)
+    set(KEEGO_EXT_PRIVACY_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/autofill/PrivacyInfo.xcprivacy")
+    set_source_files_properties(${KEEGO_EXT_PRIVACY_MANIFEST} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     add_executable(keego-autofill MACOSX_BUNDLE
         autofill/CredentialProvider.mm autofill/AutoFillVault.h autofill/AutoFillVault.cpp
-        Biometrics.h Biometrics.mm SharedStore.h SharedStore.mm)
+        Biometrics.h Biometrics.mm SharedStore.h SharedStore.mm ${KEEGO_EXT_PRIVACY_MANIFEST})
     target_include_directories(keego-autofill PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_definitions(keego-autofill PRIVATE KEEGO_APP_GROUP_ID="${KEEGO_APP_GROUP}")
     target_link_libraries(keego-autofill PRIVATE keego_core

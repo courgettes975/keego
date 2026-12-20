@@ -104,6 +104,66 @@ Une petite app Apple Watch, native (SwiftUI, `ios/watch/`), affiche les **codes 
 
 Le projet Xcode de la Watch se regenere avec `python3 ios/watch/gen-project.py`. Une variante de test (`-DKEEGO_WATCH_DEMO`) existe pour voir les ecrans avec des comptes d'exemple ; elle ne sert jamais aux versions installees.
 
+## Publier sur l'App Store (via Xcode) : preparation
+
+Etat : l'archive de distribution se prepare, mais RIEN n'a ete envoye a Apple et aucune fiche n'existe dans App Store
+Connect. Les etapes de compte, de signature de distribution, de declarations et de soumission sont a faire par le
+proprietaire du compte Apple.
+
+AVERTISSEMENT LICENCE : KEEGO est un fork de KeePassXC (GPL, voir COPYING et LICENSE.GPL-2 / LICENSE.GPL-3). La GPL est
+connue pour entrer en conflit avec les conditions de l'App Store (cas de VLC pour iOS, retire en janvier 2011). Ce n'est
+pas un avis juridique : faire verifier ce point avant de soumettre, et verifier aussi la licence de Qt pour iOS.
+
+Ce que le projet fait deja pour l'App Store :
+- manifestes de confidentialite Apple : ios/PrivacyInfo.xcprivacy (app) et ios/autofill/PrivacyInfo.xcprivacy
+  (extension). Aucun pistage, aucune donnee collectee. Raisons declarees (liste officielle d'Apple) : FileTimestamp
+  C617.1 et 3B52.1 (fichiers de l'app et fichiers choisis par l'utilisateur), UserDefaults CA92.1 (reglages propres a
+  l'app), SystemBootTime 35F9.1 (minuteries). Elles reposent sur une lecture des symboles du binaire (stat, fstat,
+  lstat, standardUserDefaults, systemUptime) ; a revalider si le code change.
+- numero de build : option KEEGO_BUILD_NUMBER (CFBundleVersion), a augmenter a chaque envoi ; version : 0.1.0.
+- build App Store : option KEEGO_WATCH_CARD=OFF masque la carte Apple Watch (fonction experimentale non livree).
+- mode test (KEEGO_IOS_UI_TEST) a OFF.
+- chiffrement : ITSAppUsesNonExemptEncryption est volontairement NON defini : c'est une declaration legale du
+  proprietaire du compte (App Store Connect pose la question a l'envoi ; la distribution en France demande des
+  documents specifiques).
+
+Verifie (archive SANS signature, sur le Mac) : l'archive se construit ; app et extension portent la meme version
+0.1.0 et le meme numero de build ; les deux manifestes sont dans l'archive ; aucune trace du mode test. NON verifie :
+archive signee, certificat Apple Distribution, envoi, traitement par App Store Connect, revue d'Apple, affichage reel
+sans la carte Watch.
+
+Etapes :
+1. App Store Connect (appstoreconnect.apple.com) > Apps > + > Nouvelle app : iOS, nom, langue, identifiant
+   com.richardlavallee.keego (declare dans le compte par Xcode pour l'app, l'extension et l'App Group), SKU.
+2. Sur le Mac, dans le Terminal (pas par SSH) : ~/Desktop/Archiver-KEEGO-AppStore.command (copie de
+   ios/appstore-archive.sh). Le script construit l'archive signee, la controle et l'ouvre dans l'Organizer de Xcode.
+   Pour un controle sans signature : KEEGO_UNSIGNED=1 ~/keego-build/appstore-archive.sh
+3. Dans l'Organizer : Distribute App > App Store Connect > Distribute, signature automatique (cree le certificat Apple
+   Distribution), repondre a la question sur le chiffrement, Upload.
+4. Dans App Store Connect : attendre le traitement, puis remplir la fiche : politique de confidentialite (URL
+   obligatoire), URL d'assistance, categorie, classification d'age, description, captures aux tailles demandees (celles
+   de ~/Desktop/KEEGO-captures ne sont probablement pas aux bonnes tailles), confidentialite de l'app (a declarer par le
+   proprietaire : KEEGO ne collecte rien ; les icones de sites sont facultatives, desactivees par defaut, et telechargent
+   directement depuis le site de la fiche, sans serveur KEEGO).
+5. Notes pour la revue : l'app n'a pas de compte ; fournir un fichier de base .kdbx de demonstration et son mot de passe.
+6. Soumettre pour revue (a faire par le proprietaire du compte).
+
+## Reglages, corbeille, historique, sante des mots de passe, etiquettes (iPhone et iPad)
+
+- **Reglages** : delai de verrouillage (1, 5, 15 minutes, ou jamais sauf quand l'app quitte l'ecran), delai d'effacement du
+  presse-papiers (15 s a 2 min, ou jamais), apparence (automatique, clair, sombre). Gardes sur l'appareil seulement.
+- **Corbeille** (Reglages) : liste les fiches supprimees ; toucher une fiche la restaure ou la supprime pour de bon ;
+  « Empty the trash » vide la corbeille. Chaque changement est enregistre sur l'appareil, comme les autres.
+- **Historique** (fiche) : bouton « History (N) » quand la fiche a des versions anterieures ; toucher une version la restaure
+  (la version courante reste dans l'historique).
+- **Sante des mots de passe** (Reglages) : mots de passe faibles, reutilises, non changes depuis un an. Estimation grossiere
+  (longueur et types de caracteres), calculee sur l'appareil ; seuls les titres sont affiches.
+- **Etiquettes** : champ « Tags » dans le formulaire (separees par des virgules), affichees dans la fiche ; ce sont les
+  etiquettes KDBX, compatibles avec le bureau.
+- **Verifie** : compilation pour simulateur (pas encore pour appareil), affichage de la sante des mots de passe
+  et de la corbeille vide sur le simulateur iPhone 17. **Non verifie** : choix des delais et de l'apparence (fenetre de choix
+  iOS), restauration depuis la corbeille et depuis l'historique, etiquettes, iPad.
+
 ## Compiler et installer (sur un Mac)
 
 1. Installer Xcode, Qt 6.8.3 pour macOS **et** pour iOS (`aqt install-qt mac ios 6.8.3 ios`), puis les dependances vcpkg pour le triplet `arm64-ios` : `botan`, `minizip`, `zlib` (le port botan de KEEGO force `--os=ios` et desactive `getentropy`).
