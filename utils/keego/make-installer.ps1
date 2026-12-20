@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Construit l'installateur Windows de KEEGO (KEEGO-<version>-Setup.exe) avec Inno Setup 6.
 .DESCRIPTION
@@ -95,9 +95,10 @@ $isccArgs = @("/DSourceDir=$source", "/DAppVersion=$Version", "/DRepoDir=$repo",
 if ($SignThumbprint) {
     $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
     if (-not $signtool) { throw 'signtool.exe introuvable (SDK Windows).' }
+    $sm = if (Test-Path "Cert:\CurrentUser\My\$SignThumbprint") { '' } else { ' /sm' }
     $ts = if ($TimestampUrl) { " /tr $TimestampUrl /td SHA256" } else { '' }
     # $f est remplace par Inno Setup par le fichier a signer ; $q par un guillemet
-    $isccArgs += "/Skeegosign=`$q$($signtool.FullName)`$q sign /sha1 $SignThumbprint /fd SHA256 /d `$qKEEGO`$q$ts `$f"
+    $isccArgs += "/Skeegosign=`$q$($signtool.FullName)`$q sign /sha1 $SignThumbprint$sm /fd SHA256 /d `$qKEEGO`$q$ts `$f"
     $isccArgs += '/DSignTool=keegosign'
 }
 & $Iscc @isccArgs (Join-Path $PSScriptRoot 'installer\keego-setup.iss')

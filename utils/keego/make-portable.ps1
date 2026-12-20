@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Assemble le paquet portable KEEGO (Windows x64) a partir d'un dossier de build.
 .DESCRIPTION
@@ -83,13 +83,16 @@ $versionText = "KEEGO $Version (base KeePassXC 2.8.0)`r`nCommit: $(git -C $repo 
 # Signature Authenticode des binaires qui ne sont pas deja signes (KEEGO.exe lanceur, KEEGO-app.exe, keego-cli.exe, DLL vcpkg).
 # Les DLL de Qt (The Qt Company) et le runtime MSVC (Microsoft) gardent leur signature d'origine.
 if ($SignThumbprint) {
-    $cert = Get-Item "Cert:\CurrentUser\My\$SignThumbprint" -ErrorAction Stop
+    # Certificat du magasin de l'utilisateur, sinon de l'ordinateur (cle materielle ou service distant : /sm)
+    $cert = Get-Item "Cert:\CurrentUser\My\$SignThumbprint" -ErrorAction SilentlyContinue
+    $sm = @()
+    if (-not $cert) { $cert = Get-Item "Cert:\LocalMachine\My\$SignThumbprint" -ErrorAction Stop; $sm = @('/sm') }
     $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
     if (-not $signtool) { throw 'signtool.exe introuvable (SDK Windows).' }
     $toSign = Get-ChildItem $pkg -Recurse -Include *.exe, *.dll -File |
         Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -eq 'NotSigned' }
     foreach ($f in $toSign) {
-        $common = @('sign', '/sha1', $SignThumbprint, '/fd', 'SHA256', '/d', 'KEEGO')
+        $common = @('sign', '/sha1', $SignThumbprint, '/fd', 'SHA256', '/d', 'KEEGO') + $sm
         $ok = $false
         if ($TimestampUrl) {
             & $signtool.FullName @common '/tr' $TimestampUrl '/td' 'SHA256' $f.FullName *> $null
@@ -118,7 +121,7 @@ Get-ChildItem $pkg -Recurse -File | Where-Object Name -ne 'SHA256SUMS.txt' | For
 if ($SignThumbprint) {
     $cat = Join-Path $app 'KEEGO.cat'
     New-FileCatalog -Path $pkg -CatalogFilePath $cat -CatalogVersion 2.0 | Out-Null
-    & $signtool.FullName sign /sha1 $SignThumbprint /fd SHA256 /d 'KEEGO catalogue' $cat *> $null
+    & $signtool.FullName sign /sha1 $SignThumbprint @sm /fd SHA256 /d 'KEEGO catalogue' $cat *> $null
     if ($LASTEXITCODE -ne 0) { throw 'Echec de signature du catalogue.' }
     if ($TimestampUrl) { & $signtool.FullName timestamp /tr $TimestampUrl /td SHA256 $cat *> $null }
     Write-Host 'Catalogue signe : KEEGO.cat'
