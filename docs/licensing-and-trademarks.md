@@ -2,6 +2,16 @@
 
 Statut : **première analyse, à valider juridiquement**.
 
+## Licence de KEEGO : GPL, pas MIT (décision)
+- KEEGO reste sous **GNU GPL version 2 ou version 3, au choix**. Un passage sous MIT a été demandé puis écarté.
+- Pourquoi : KEEGO est un fork de KeePassXC, sous GPL. Seuls les détenteurs du droit d'auteur du code d'origine (les nombreux contributeurs de KeePassXC) pourraient en changer la licence. Le code ajouté par KEEGO qui est lié à ce code forme avec lui une seule œuvre, qui doit rester sous GPL. Remplacer les fichiers de licence par un texte MIT ne changerait rien juridiquement.
+- Ce que cela permet : utiliser, copier, étudier, modifier et redistribuer KEEGO, gratuitement ou non. Si on le redistribue, modifié ou non, c'est sous la même GPL, avec le code source correspondant et les mentions de droit d'auteur.
+- Ce que cela ne permet pas : distribuer KEEGO ou une version modifiée sous MIT, ou en code fermé.
+- Où la note est visible : `LICENCE-KEEGO.txt` (livré dans les paquets), `README-KEEGO.md`, la fenêtre « À propos » du bureau et les réglages de l'app iPhone/iPad.
+- Une partie écrite à part, sans aucun code de KeePassXC et sans lien avec lui, pourrait recevoir une autre licence (MIT par exemple). Il n'en existe pas aujourd'hui.
+- App Store : la GPL et les conditions de l'App Store peuvent entrer en conflit (cas connu de VLC pour iOS). Point ouvert, à faire vérifier avant toute diffusion.
+- Ce texte n'est pas un avis juridique.
+
 ## Obligations confirmées (lecture de `COPYING`)
 - Le programme est distribué sous **GPL-2 ou GPL-3 (au choix)**. Le fork reste sous GPL-2-or-3 ; aucun changement de licence.
 - Fichiers tiers dans le dépôt : BSD-3 (CodeCoverage.cmake), LGPL-2.1 (FindBotan.cmake), MIT (GenerateProductVersion.cmake),

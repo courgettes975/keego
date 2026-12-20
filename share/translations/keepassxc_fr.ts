@@ -26,6 +26,10 @@
         <translation>KeePassXC 2.8.0 et KeePassX, droits d’auteur de leurs auteurs respectifs, licence GPL version 2 ou 3.</translation>
     </message>
     <message>
+        <source>KEEGO is free software under the GNU GPL version 2 or 3. Source code: https://github.com/courgettes975/keego</source>
+        <translation>KEEGO est un logiciel libre sous licence GNU GPL version 2 ou 3. Code source : https://github.com/courgettes975/keego</translation>
+    </message>
+    <message>
         <source>About</source>
         <translation>À propos</translation>
     </message>

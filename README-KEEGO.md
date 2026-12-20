@@ -3,7 +3,7 @@
 **KEEGO est un fork NON OFFICIEL de [KeePassXC](https://github.com/keepassxreboot/keepassxc).**
 Il n'est ni affilié, ni approuvé, ni soutenu par le projet KeePassXC. « KeePassXC » est le nom de ce projet amont ; KEEGO est une application distincte.
 
-Dépôt : <https://github.com/courgettes975/keego>. Base : KeePassXC 2.8.0 (branche `develop`). Licence : GPL-2 ou GPL-3, comme l'amont (voir `COPYING` et `LICENSE.*`).
+Dépôt : <https://github.com/courgettes975/keego>. Base : KeePassXC 2.8.0 (branche `develop`). Licence : **GNU GPL version 2 ou version 3, au choix**, comme l'amont (voir `LICENCE-KEEGO.txt`, `COPYING` et `LICENSE.*`). KEEGO n'est pas sous licence MIT.
 
 > **Statut : version de développement, non auditée.** Ne remplacez pas votre gestionnaire actuel sans sauvegarde de vos bases. Aucun audit indépendant n'a été fait (voir `docs/security-audit-fido2.md`).
 
@@ -47,7 +47,13 @@ Les paquets sont signés avec un certificat **auto-signé** de développement : 
 
 ## Licences et marques
 
-Voir `docs/licensing-and-trademarks.md`. Le code amont reste sous ses licences et ses mentions d'origine ; les modifications de KEEGO sont sous les mêmes licences.
+**KEEGO est un logiciel libre sous GNU GPL version 2 ou version 3 (au choix).** Il est dérivé de KeePassXC, qui est sous GPL : il doit donc rester sous GPL, et un passage à une licence plus permissive (MIT par exemple) n'est pas possible sans l'accord de tous les détenteurs du droit d'auteur du code d'origine.
+
+- Vous pouvez utiliser, copier, étudier, modifier et redistribuer KEEGO.
+- Si vous le redistribuez, modifié ou non, c'est sous la même GPL, avec le code source correspondant et les mentions de droit d'auteur d'origine.
+- Il n'y a aucune garantie. KEEGO n'est ni affilié ni approuvé par le projet KeePassXC.
+
+Voir `LICENCE-KEEGO.txt` et `docs/licensing-and-trademarks.md`. Le code amont reste sous ses licences et ses mentions d'origine ; les modifications de KEEGO sont sous les mêmes licences.
 
 ## Documentation amont
 

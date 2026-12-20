@@ -53,7 +53,10 @@ AboutDialog::AboutDialog(QWidget* parent)
     // KEEGO fork: no list of upstream people. The copyright and licence notice of the original works is kept,
     // as the GPL requires for an interactive program; the full notices are in the source files and COPYING.
     m_ui->maintainers->setText(tr("KeePassXC 2.8.0 and KeePassX, copyright their respective authors, "
-                                  "GPL version 2 or 3."));
+                                  "GPL version 2 or 3.")
+                               + QLatin1Char(' ')
+                               + tr("KEEGO is free software under the GNU GPL version 2 or 3. "
+                                    "Source code: https://github.com/courgettes975/keego"));
     m_ui->maintainers->setWordWrap(true);
 
     setAttribute(Qt::WA_DeleteOnClose);

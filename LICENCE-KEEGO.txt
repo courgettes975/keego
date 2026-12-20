@@ -22,6 +22,19 @@ font foi). Vous pouvez aussi les consulter sur https://www.gnu.org/licenses/.
 Le code source complet de cette version de KEEGO est disponible à l'adresse
 https://github.com/courgettes975/keego.
 
+LICENCE DE KEEGO ET DE SES MODIFICATIONS
+
+Toutes les parties de KEEGO, y compris les modifications et les ajouts faits
+pour KEEGO, sont distribuées sous la même licence : GNU GPL version 2 ou
+version 3, au choix. KEEGO n'est pas sous licence MIT, ni sous une autre
+licence plus permissive : étant dérivé de KeePassXC (GPL), il doit rester sous
+GPL.
+
+En résumé, vous pouvez utiliser, copier, étudier, modifier et redistribuer
+KEEGO, gratuitement ou non. Si vous le redistribuez, modifié ou non, vous devez
+le faire sous la même GPL, fournir le code source correspondant et conserver
+les mentions de droit d'auteur. Il n'y a aucune garantie.
+
 ORIGINE ET DROITS DES ŒUVRES INCLUSES
 
 KEEGO est un fork non officiel de KeePassXC 2.8.0, lui-même dérivé de

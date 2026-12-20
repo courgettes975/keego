@@ -1364,6 +1364,15 @@ QWidget* MainWindow::buildSettingsPage()
     footer->setWordWrap(true);
     footer->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_settingsLayout->addWidget(footer);
+
+    // Licence notice: KEEGO is derived from KeePassXC and stays under the GPL
+    auto* licence = new QLabel(tr("KEEGO is free software under the GNU GPL version 2 or 3, an unofficial fork of "
+                                  "KeePassXC. Source code: https://github.com/courgettes975/keego"),
+                               body);
+    licence->setObjectName(QStringLiteral("caption"));
+    licence->setWordWrap(true);
+    licence->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_settingsLayout->addWidget(licence);
     m_settingsLayout->addStretch(1);
     return page;
 }
