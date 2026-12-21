@@ -102,6 +102,8 @@ void TestCertificateVault::testPemCertificate()
     QVERIFY(c.subject.contains("KEEGO Tests"));
     QVERIFY(c.isSelfSigned());
     QCOMPARE(c.sha256, ValidSha256);
+    QCOMPARE(c.sha256Hex(), ValidSha256.toLower().remove(':')); // same value without colons
+    QCOMPARE(c.sha256Hex().size(), 64);
     QCOMPARE(c.format, QString("PEM"));
     QVERIFY(!c.hasPrivateKey);
     QCOMPARE(c.notBefore.date(), QDate(2026, 1, 1));

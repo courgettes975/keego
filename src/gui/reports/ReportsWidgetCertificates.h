@@ -55,6 +55,7 @@ protected:
 private slots:
     void importCertificate();
     void copyFingerprint();
+    void copyFingerprintHex();
     void deleteCertificate();
     void exportCertificate();
     void editNameAndDescription();
@@ -70,6 +71,7 @@ private:
     QPointer<QLabel> m_summary;
     QPointer<QPushButton> m_importButton;
     QPointer<QPushButton> m_copyButton;
+    QPointer<QPushButton> m_copyHexButton;
     QPointer<QPushButton> m_deleteButton;
     QPointer<QPushButton> m_exportButton;
     QPointer<QPushButton> m_editButton;

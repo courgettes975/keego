@@ -48,6 +48,13 @@ struct CertificateInfo
     {
         return !subject.isEmpty() && subject == issuer;
     }
+    /** The SHA-256 fingerprint as one run of lowercase hexadecimal digits, without the colons ("265d9db6..."). */
+    QString sha256Hex() const
+    {
+        QString hex = sha256;
+        hex.remove(QLatin1Char(':'));
+        return hex.toLower();
+    }
 };
 
 /**

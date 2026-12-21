@@ -11497,6 +11497,14 @@ Exemple : JBSWY3DPEHPK3PXP</translation>
         <translation>Copier l’empreinte SHA-256</translation>
     </message>
     <message>
+        <source>Copy SHA-256 (hex)</source>
+        <translation>Copier le SHA-256 (hexadécimal)</translation>
+    </message>
+    <message>
+        <source>SHA-256 (hex)</source>
+        <translation>SHA-256 (hexadécimal)</translation>
+    </message>
+    <message>
         <source>Certificates are stored as entries of this database, encrypted with it. The file is an attachment of the entry; the password of a .p12/.pfx file is kept in the entry's password field. Accepted: .pem .crt .cer .der .p7b .p12 .pfx.</source>
         <translation>Les certificats sont stockés comme des entrées de cette base, chiffrées avec elle. Le fichier est une pièce jointe de l’entrée ; le mot de passe d’un fichier .p12/.pfx est conservé dans le champ mot de passe de l’entrée. Formats acceptés : .pem .crt .cer .der .p7b .p12 .pfx.</translation>
     </message>

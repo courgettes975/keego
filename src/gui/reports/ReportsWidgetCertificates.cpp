@@ -54,6 +54,7 @@ namespace
 {
     constexpr int FingerprintRole = Qt::UserRole + 1;
     constexpr int UuidRole = Qt::UserRole + 2;
+    constexpr int FingerprintHexRole = Qt::UserRole + 3;
 } // namespace
 
 ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
@@ -62,6 +63,7 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     , m_summary(new QLabel(this))
     , m_importButton(new QPushButton(tr("Import certificates…"), this))
     , m_copyButton(new QPushButton(tr("Copy SHA-256 fingerprint"), this))
+    , m_copyHexButton(new QPushButton(tr("Copy SHA-256 (hex)"), this))
     , m_deleteButton(new QPushButton(tr("Delete certificate…"), this))
     , m_exportButton(new QPushButton(tr("Export…"), this))
     , m_editButton(new QPushButton(tr("Name and description…"), this))
@@ -76,11 +78,12 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     intro->setWordWrap(true);
     layout->addWidget(intro);
 
-    m_tree->setColumnCount(7);
+    m_tree->setColumnCount(8);
     m_tree->setHeaderLabels({tr("Name"),
                              tr("Description"),
                              tr("Issuer"),
                              tr("SHA-256"),
+                             tr("SHA-256 (hex)"),
                              tr("Expires"),
                              tr("Days left"),
                              tr("Key")});
@@ -97,12 +100,14 @@ ReportsWidgetCertificates::ReportsWidgetCertificates(QWidget* parent)
     bottom->addStretch();
     bottom->addWidget(m_editButton);
     bottom->addWidget(m_copyButton);
+    bottom->addWidget(m_copyHexButton);
     bottom->addWidget(m_exportButton);
     bottom->addWidget(m_importButton);
     layout->addLayout(bottom);
 
     connect(m_importButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::importCertificate);
     connect(m_copyButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::copyFingerprint);
+    connect(m_copyHexButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::copyFingerprintHex);
     connect(m_deleteButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::deleteCertificate);
     connect(m_exportButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::exportCertificate);
     connect(m_editButton, &QPushButton::clicked, this, &ReportsWidgetCertificates::editNameAndDescription);
@@ -125,6 +130,7 @@ void ReportsWidgetCertificates::updateButtons()
 {
     const bool selected = m_tree->currentItem() && m_tree->currentItem()->isSelected();
     m_copyButton->setEnabled(selected);
+    m_copyHexButton->setEnabled(selected);
     m_deleteButton->setEnabled(selected && m_db);
     m_exportButton->setEnabled(selected && m_db);
     m_editButton->setEnabled(selected && m_db);
@@ -360,10 +366,14 @@ void ReportsWidgetCertificates::refresh()
         const QString& fp = item.info.sha256;
         row->setText(3, fp.size() > 35 ? fp.left(11) + QStringLiteral("…") + fp.right(11) : fp);
         row->setToolTip(3, fp);
-        row->setText(4, QLocale().toString(item.info.notAfter.toLocalTime(), QLocale::ShortFormat));
-        row->setText(5, item.info.isExpired() ? tr("Expired") : QString::number(days));
-        row->setText(6, item.info.hasPrivateKey ? tr("Yes") : tr("No"));
+        // the same fingerprint as one run of lowercase hexadecimal digits, shown whole
+        row->setText(4, item.info.sha256Hex());
+        row->setToolTip(4, item.info.sha256Hex());
+        row->setText(5, QLocale().toString(item.info.notAfter.toLocalTime(), QLocale::ShortFormat));
+        row->setText(6, item.info.isExpired() ? tr("Expired") : QString::number(days));
+        row->setText(7, item.info.hasPrivateKey ? tr("Yes") : tr("No"));
         row->setData(0, FingerprintRole, item.info.sha256);
+        row->setData(0, FingerprintHexRole, item.info.sha256Hex());
         row->setData(0, UuidRole, item.entry->uuid());
         row->setToolTip(0, item.info.subject);
         QBrush brush;
@@ -396,6 +406,15 @@ void ReportsWidgetCertificates::copyFingerprint()
     if (item) {
         // a fingerprint is public data: generic text, no secret handling
         Clipboard::instance()->setText(item->data(0, FingerprintRole).toString(), true, Clipboard::Kind::Text);
+    }
+}
+
+void ReportsWidgetCertificates::copyFingerprintHex()
+{
+    auto* item = m_tree->currentItem();
+    if (item) {
+        // same public data, written without colons
+        Clipboard::instance()->setText(item->data(0, FingerprintHexRole).toString(), true, Clipboard::Kind::Text);
     }
 }
 

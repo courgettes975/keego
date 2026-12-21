@@ -79,20 +79,26 @@ void TestCertificatesReport::testRowsAndStatus()
     QCOMPARE(tree->topLevelItemCount(), 2);
     // soonest expiry first
     QCOMPARE(tree->topLevelItem(0)->text(0), QString("KEEGO Test Expired"));
-    QCOMPARE(tree->topLevelItem(0)->text(5), QString("Expired"));
-    QCOMPARE(tree->topLevelItem(0)->text(6), QString("No"));
+    QCOMPARE(tree->topLevelItem(0)->text(6), QString("Expired"));
+    QCOMPARE(tree->topLevelItem(0)->text(7), QString("No"));
     QCOMPARE(tree->topLevelItem(1)->text(0), QString("KEEGO Test Valid"));
-    QCOMPARE(tree->topLevelItem(1)->text(6), QString("Yes")); // PEM carries a private key
+    QCOMPARE(tree->topLevelItem(1)->text(7), QString("Yes")); // PEM carries a private key
     // 2046-01-01 is about 19 years away (about 6 900 to 7 400 days, whatever the current date of the test run)
-    const qlonglong daysLeft = tree->topLevelItem(1)->text(5).toLongLong();
+    const qlonglong daysLeft = tree->topLevelItem(1)->text(6).toLongLong();
     QVERIFY2(daysLeft > 6500 && daysLeft < 7400, qPrintable(QString::number(daysLeft)));
     QVERIFY(tree->topLevelItem(1)->text(3).startsWith("73:C6:15"));
+    // the same fingerprint, whole, in lowercase hexadecimal without colons
+    const QString hex = tree->topLevelItem(1)->text(4);
+    QCOMPARE(hex.size(), 64);
+    QVERIFY(hex.startsWith("73c615"));
+    QVERIFY(!hex.contains(':'));
+    QCOMPARE(hex, hex.toLower());
     // colours: expired red, expiring (within the alert window) orange
     QCOMPARE(tree->topLevelItem(0)->foreground(0).color(), QColor(0xc6, 0x28, 0x28));
     QCOMPARE(tree->topLevelItem(1)->foreground(0).color(), QColor(0xe0, 0x7b, 0x00));
 
     const auto buttons = widget.findChildren<QPushButton*>();
-    QCOMPARE(buttons.size(), 5);
+    QCOMPARE(buttons.size(), 6);
     for (auto* b : buttons) {
         if (!b->text().contains("Import")) {
             QVERIFY(!b->isEnabled()); // nothing selected
