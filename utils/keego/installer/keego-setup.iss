@@ -5,7 +5,7 @@
 ;
 ; Definitions attendues (ISCC /D...) :
 ;   SourceDir    dossier KEEGO-Portable assemble
-;   AppVersion   ex. 2.8.0-keego0.1
+;   AppVersion   ex. 2.8.1-keego0.1
 ;   RepoDir      racine du depot (licence, icone)
 ;   OutDir       dossier de sortie
 ;   SignTool     optionnel : nom de l'outil de signature declare par /S (sinon installateur non signe)
@@ -14,7 +14,7 @@
   #error "SourceDir non defini"
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.8.0-keego0.1"
+  #define AppVersion "2.8.1-keego0.1"
 #endif
 
 [Setup]
@@ -25,7 +25,7 @@ AppVersion={#AppVersion}
 AppVerName=KEEGO {#AppVersion}
 AppPublisher=KEEGO contributors (fork non officiel de KeePassXC)
 AppComments=Gestionnaire de mots de passe, fork non officiel de KeePassXC
-VersionInfoVersion=2.8.0.0
+VersionInfoVersion=2.8.1.0
 VersionInfoDescription=Installateur de KEEGO
 DefaultDirName={autopf}\KEEGO
 DefaultGroupName=KEEGO

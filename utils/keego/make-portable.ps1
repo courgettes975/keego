@@ -13,7 +13,7 @@ param(
     [Parameter(Mandatory)] [string] $QtDir,
     [Parameter(Mandatory)] [string] $VcpkgBin,
     [Parameter(Mandatory)] [string] $OutDir,
-    [string] $Version = '2.8.0-keego0.1',
+    [string] $Version = '2.8.1-keego0.1',
     # Empreinte (SHA-1) du certificat de signature de code du magasin CurrentUser\My ; vide = paquet non signe
     [string] $SignThumbprint = '',
     # Serveur d'horodatage RFC 3161 (ne recoit que l'empreinte de la signature) ; vide = pas d'horodatage

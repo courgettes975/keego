@@ -16,7 +16,7 @@ param(
     [Parameter(Mandatory)] [string] $QtDir,
     [Parameter(Mandatory)] [string] $VcpkgBin,
     [Parameter(Mandatory)] [string] $OutDir,
-    [string] $Version = '2.8.0-keego0.1',
+    [string] $Version = '2.8.1-keego0.1',
     # Empreinte (SHA-1) du certificat de signature de code du magasin CurrentUser\My ; vide = non signe
     [string] $SignThumbprint = '',
     [string] $TimestampUrl = 'http://timestamp.digicert.com',

@@ -11,7 +11,7 @@
 #>
 param(
     [Parameter(Mandatory)] [string] $OutDir,
-    [string] $Version = '2.8.0-keego0.1',
+    [string] $Version = '2.8.1-keego0.1',
     # Image Debian de construction (le paquet depend des versions de Qt et Botan de cette Debian)
     [string] $Image = 'debian:trixie',
     # Ne pas compiler ni lancer les tests (construction plus rapide)

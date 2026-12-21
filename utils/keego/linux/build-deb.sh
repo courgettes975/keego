@@ -14,7 +14,7 @@ set -euo pipefail
 
 SRC=${1:?dossier source}
 OUT=${2:?dossier de sortie}
-VERSION=${3:-2.8.0-keego0.1}
+VERSION=${3:-2.8.1-keego0.1}
 RUN_TESTS=${RUN_TESTS:-1}
 PREFIX=/opt/keego
 WORK=/tmp/keego-deb

@@ -17,7 +17,7 @@ Le paquet dépend des versions de Qt (6.8) et Botan (3.12) de Debian 13 ; les d�
 ## Installer
 
 ```sh
-sudo apt install ./keego_2.8.0-keego0.1_amd64.deb
+sudo apt install ./keego_2.8.1-keego0.1_amd64.deb
 ```
 
 `apt` installe aussi les dépendances. Désinstaller : `sudo apt remove keego`.
