@@ -1357,7 +1357,7 @@ QWidget* MainWindow::buildSettingsPage()
     connect(m_discardButton, &QPushButton::clicked, this, &MainWindow::discardLocalChanges);
     m_settingsLayout->addWidget(m_discardButton);
 
-    auto* footer = new QLabel(tr("KEEGO for iOS 0.1.0. The database is locked as soon as the app leaves the screen, "
+    auto* footer = new QLabel(tr("KEEGO for iOS 2.8.1. The database is locked as soon as the app leaves the screen, "
                                  "and after the delay chosen above without touch."),
                               body);
     footer->setObjectName(QStringLiteral("caption"));

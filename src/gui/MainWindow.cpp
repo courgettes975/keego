@@ -1169,7 +1169,10 @@ void MainWindow::showLicenseDialog()
 {
     // The license texts ship with the application (COPYING and LICENSE.* in its folder).
     QString text;
-    for (const QString& dir : {QCoreApplication::applicationDirPath(), QCoreApplication::applicationDirPath() + "/.."}) {
+    // On macOS the app bundle keeps its data files in Contents/Resources, next to Contents/MacOS.
+    for (const QString& dir : {QCoreApplication::applicationDirPath(),
+                               QCoreApplication::applicationDirPath() + "/..",
+                               QCoreApplication::applicationDirPath() + "/../Resources"}) {
         QFile file(QDir(dir).filePath("COPYING"));
         if (file.exists() && file.open(QIODevice::ReadOnly)) {
             text = QString::fromUtf8(file.readAll());

@@ -490,6 +490,12 @@ elseif(APPLE AND WITH_APP_BUNDLE)
     )
     target_sources(${PROGNAME} PUBLIC ${MACOSX_BUNDLE_RESOURCE_FILES})
 
+    # KEEGO fork: the GPL requires the licence texts to travel with the application. They go into
+    # Contents/Resources, where "Help > License" looks for them (see MainWindow::showLicenseDialog).
+    file(GLOB KEEGO_LICENSE_FILES "${CMAKE_SOURCE_DIR}/LICENSE.*")
+    install(FILES "${CMAKE_SOURCE_DIR}/COPYING" "${CMAKE_SOURCE_DIR}/LICENCE-KEEGO.txt" ${KEEGO_LICENSE_FILES}
+            DESTINATION "${DATA_INSTALL_DIR}" COMPONENT Runtime)
+
     if(QT_MAC_USE_COCOA AND EXISTS "${QT_LIBRARY_DIR}/Resources/qt_menu.nib")
         install(DIRECTORY "${QT_LIBRARY_DIR}/Resources/qt_menu.nib"
                 DESTINATION "${DATA_INSTALL_DIR}")

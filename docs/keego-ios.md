@@ -120,7 +120,7 @@ Ce que le projet fait deja pour l'App Store :
   C617.1 et 3B52.1 (fichiers de l'app et fichiers choisis par l'utilisateur), UserDefaults CA92.1 (reglages propres a
   l'app), SystemBootTime 35F9.1 (minuteries). Elles reposent sur une lecture des symboles du binaire (stat, fstat,
   lstat, standardUserDefaults, systemUptime) ; a revalider si le code change.
-- numero de build : option KEEGO_BUILD_NUMBER (CFBundleVersion), a augmenter a chaque envoi ; version : 0.1.0.
+- numero de build : option KEEGO_BUILD_NUMBER (CFBundleVersion), a augmenter a chaque envoi ; version : 2.8.1 (la meme que le bureau ; l'app etait en 0.1.0 avant).
 - build App Store : option KEEGO_WATCH_CARD=OFF masque la carte Apple Watch (fonction experimentale non livree).
 - mode test (KEEGO_IOS_UI_TEST) a OFF.
 - chiffrement : ITSAppUsesNonExemptEncryption est volontairement NON defini : c'est une declaration legale du

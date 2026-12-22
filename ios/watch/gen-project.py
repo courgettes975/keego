@@ -38,7 +38,7 @@ target_settings = {
     "INFOPLIST_FILE": "KEEGOWatch/Info.plist",
     "KEEGO_COMPANION_BUNDLE_ID": "com.richardlavallee.keego",
     "LD_RUNPATH_SEARCH_PATHS": '("$(inherited)", "@executable_path/Frameworks")',
-    "MARKETING_VERSION": "0.1.0",
+    "MARKETING_VERSION": "2.8.1",
     "PRODUCT_BUNDLE_IDENTIFIER": "com.richardlavallee.keego.watchkitapp",
     "PRODUCT_NAME": '"$(TARGET_NAME)"',
     "SDKROOT": "watchos",

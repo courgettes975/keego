@@ -17,7 +17,7 @@ int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("KEEGO"));
-    QApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QApplication::setApplicationVersion(QStringLiteral("2.8.1"));
 
     // Botan / Argon2 initialisation; without it the databases cannot be decrypted
     if (!Crypto::init()) {
