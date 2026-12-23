@@ -145,6 +145,7 @@ public:
         Security_AutoTypeAsk,
         Security_AutoTypeSkipMainWindowConfirmation,
         Security_IconDownloadFallback,
+        Security_IconTitleFallback,
         Security_NoConfirmMoveEntryToRecycleBin,
         Security_EnableCopyOnDoubleClick,
         Security_QuickUnlock,

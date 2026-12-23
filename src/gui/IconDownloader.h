@@ -18,6 +18,7 @@
 #ifndef KEEPASSXC_ICONDOWNLOADER_H
 #define KEEPASSXC_ICONDOWNLOADER_H
 
+#include <QHash>
 #include <QImage>
 #include <QTimer>
 #include <QUrl>
@@ -32,8 +33,18 @@ public:
     explicit IconDownloader(QObject* parent = nullptr);
     ~IconDownloader() override;
 
-    void setUrl(const QString& entryUrl);
+    // KEEGO: when the entry URL gives no icon (or there is no URL), the websites guessed from the entry title are
+    // tried after it, if Config::Security_IconTitleFallback is on. The title is only used on an explicit request.
+    void setUrl(const QString& entryUrl, const QString& title = QString());
     void download();
+
+    // websites an entry title may point to (see core/TitleHosts.h)
+    static QStringList hostsFromTitle(const QString& title);
+    // false when neither the URL nor the title gives anything to try
+    bool hasUrlsToTry() const;
+    // after finished(): the website guessed from the title that gave the icon, empty when it came from the URL
+    QString titleHostFound() const;
+    bool iconFoundFromTitle() const;
 
 signals:
     void finished(const QString& entryUrl, const QImage& image);
@@ -46,12 +57,18 @@ private slots:
     void fetchReadyRead();
 
 private:
+    void addUrlCandidates(const QString& entryUrl);
+    void addTitleCandidates(const QString& title);
+    void fetchNext();
     void fetchFavicon(const QUrl& url);
     QImage parseImage(QByteArray& imageBytes) const;
 
     QString m_url;
     QUrl m_fetchUrl;
     QList<QUrl> m_urlsToTry;
+    QHash<QUrl, QString> m_titleHosts; // candidate URL -> website guessed from the title
+    QString m_currentTitleHost;
+    QString m_titleHostFound;
     QByteArray m_bytesReceived;
     QNetworkReply* m_reply;
     QTimer m_timeout;

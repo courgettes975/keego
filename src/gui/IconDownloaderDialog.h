@@ -19,6 +19,7 @@
 #define KEEPASSX_ICONDOWNLOADERDIALOG_H
 
 #include <QDialog>
+#include <QHash>
 #include <QMap>
 #include <QMutex>
 
@@ -60,6 +61,8 @@ private:
     QStandardItemModel* m_dataModel;
     QSharedPointer<Database> m_db;
     QMultiMap<QString, Entry*> m_urlToEntries;
+    // KEEGO: title of the first entry of each URL, tried after the URL when it gives no icon
+    QHash<QString, QString> m_urlToTitle;
     QList<IconDownloader*> m_activeDownloaders;
     QMutex m_mutex;
 

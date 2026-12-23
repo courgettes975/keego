@@ -17,6 +17,7 @@
 
 #include "IconDownloader.h"
 #include "core/Config.h"
+#include "core/TitleHosts.h"
 #include "gui/UrlTools.h"
 #include "networking/NetworkManager.h"
 
@@ -40,16 +41,26 @@ IconDownloader::~IconDownloader()
     abortDownload();
 }
 
-void IconDownloader::setUrl(const QString& entryUrl)
+void IconDownloader::setUrl(const QString& entryUrl, const QString& title)
 {
-    m_url = entryUrl;
-    QUrl url = QUrl::fromUserInput(m_url);
+    // Without a URL, the title names the entry in the results (the download dialog lists it)
+    m_url = entryUrl.isEmpty() ? title : entryUrl;
+    m_redirects = 0;
+    m_urlsToTry.clear();
+    m_titleHosts.clear();
+    m_currentTitleHost.clear();
+    m_titleHostFound.clear();
+
+    addUrlCandidates(entryUrl);
+    addTitleCandidates(title);
+}
+
+void IconDownloader::addUrlCandidates(const QString& entryUrl)
+{
+    QUrl url = QUrl::fromUserInput(entryUrl);
     if (!url.isValid() || url.host().isEmpty()) {
         return;
     }
-
-    m_redirects = 0;
-    m_urlsToTry.clear();
 
     // Fall back to https if no scheme is specified
     // fromUserInput defaults to http. Hence, we need to replace the default scheme should we detect that it has
@@ -120,6 +131,77 @@ void IconDownloader::setUrl(const QString& entryUrl)
     }
 }
 
+/**
+ * KEEGO: add the websites guessed from the entry title after the ones of the URL, so they are only tried when
+ * the URL gives no icon. Only https://<host>/favicon.ico (and the DuckDuckGo service, if the user enabled it) is
+ * requested: the title itself is never sent anywhere.
+ */
+void IconDownloader::addTitleCandidates(const QString& title)
+{
+    if (title.trimmed().isEmpty() || !config()->get(Config::Security_IconTitleFallback).toBool()) {
+        return;
+    }
+
+    for (const QString& host : hostsFromTitle(title)) {
+        // Skip a website the entry URL already covers
+        const QString duckDuckGoPath = QStringLiteral("/ip3/") + host + QStringLiteral(".ico");
+        bool covered = false;
+        for (const auto& known : m_urlsToTry) {
+            if (known.host() == host || known.path() == duckDuckGoPath) {
+                covered = true;
+                break;
+            }
+        }
+        if (covered) {
+            continue;
+        }
+
+        QList<QUrl> candidates;
+        if (config()->get(Config::Security_IconDownloadFallback).toBool()) {
+            QUrl fallbackUrl = QUrl("https://icons.duckduckgo.com");
+            fallbackUrl.setPath("/ip3/" + QUrl::toPercentEncoding(host) + ".ico");
+            candidates.append(fallbackUrl);
+        }
+        QUrl faviconUrl;
+        faviconUrl.setScheme("https");
+        faviconUrl.setHost(host);
+        faviconUrl.setPath("/favicon.ico");
+        candidates.append(faviconUrl);
+
+        for (const auto& candidate : candidates) {
+            m_urlsToTry.append(candidate);
+            m_titleHosts.insert(candidate, host);
+        }
+    }
+}
+
+QStringList IconDownloader::hostsFromTitle(const QString& title)
+{
+    return TitleHosts::fromTitle(title);
+}
+
+bool IconDownloader::hasUrlsToTry() const
+{
+    return !m_urlsToTry.isEmpty();
+}
+
+QString IconDownloader::titleHostFound() const
+{
+    return m_titleHostFound;
+}
+
+bool IconDownloader::iconFoundFromTitle() const
+{
+    return !m_titleHostFound.isEmpty();
+}
+
+void IconDownloader::fetchNext()
+{
+    const QUrl next = m_urlsToTry.takeFirst();
+    m_currentTitleHost = m_titleHosts.value(next);
+    fetchFavicon(next);
+}
+
 void IconDownloader::download()
 {
     if (m_urlsToTry.isEmpty()) {
@@ -132,7 +214,7 @@ void IconDownloader::download()
 
         // Use the first URL to start the download process
         // If a favicon is not found, the next URL will be tried
-        fetchFavicon(m_urlsToTry.takeFirst());
+        fetchNext();
     }
 }
 
@@ -192,11 +274,12 @@ void IconDownloader::fetchFinished()
     if (!image.isNull()) {
         // Valid icon received
         m_timeout.stop();
+        m_titleHostFound = m_currentTitleHost;
         emit finished(url, image);
     } else if (!m_urlsToTry.empty()) {
         // Try the next url
         m_redirects = 0;
-        fetchFavicon(m_urlsToTry.takeFirst());
+        fetchNext();
     } else {
         // No icon found
         m_timeout.stop();

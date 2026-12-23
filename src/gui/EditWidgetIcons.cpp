@@ -201,14 +201,22 @@ void EditWidgetIcons::setUrl(const QString& url)
 #endif
 }
 
+void EditWidgetIcons::setTitle(const QString& title)
+{
+    m_title = title;
+}
+
 void EditWidgetIcons::downloadFavicon()
 {
 #ifdef KPXC_FEATURE_NETWORK
-    auto url = m_ui->faviconURL->text();
-    if (!url.isEmpty()) {
-        m_downloader->setUrl(url);
-        m_downloader->download();
+    // The entry title is only tried after the URL, and only because the user asked for the icon
+    m_downloader->setUrl(m_ui->faviconURL->text(), m_title);
+    if (!m_downloader->hasUrlsToTry()) {
+        emit messageEditEntry(tr("No website to look for. Enter a URL, or a title that names a website."),
+                              MessageWidget::Information);
+        return;
     }
+    m_downloader->download();
 #endif
 }
 
@@ -226,7 +234,11 @@ void EditWidgetIcons::iconReceived(const QString& url, const QImage& icon)
         return;
     }
 
-    if (!addCustomIcon(icon)) {
+    const bool added = addCustomIcon(icon);
+    if (m_downloader->iconFoundFromTitle()) {
+        emit messageEditEntry(tr("Icon found using the entry title: %1").arg(m_downloader->titleHostFound()),
+                              MessageWidget::Information);
+    } else if (!added) {
         emit messageEditEntry(tr("Existing icon selected."), MessageWidget::Information);
     }
 #else

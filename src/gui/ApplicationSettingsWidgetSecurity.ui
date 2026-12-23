@@ -370,6 +370,16 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QCheckBox" name="fallbackToTitle">
+        <property name="toolTip">
+         <string>When the entry URL gives no icon, KEEGO tries the website named by the entry title (for example "github.com", or "GitHub" taken as github.com). Only the website's own icon file is requested; the title is never sent. This only happens when you ask for the icon.</string>
+        </property>
+        <property name="text">
+         <string>If no icon is found, try the website named by the entry title</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

@@ -259,6 +259,7 @@ void EditEntryWidget::setupMain()
 #ifdef KPXC_FEATURE_NETWORK
     connect(m_mainUi->fetchFaviconButton, SIGNAL(clicked()), m_iconsWidget, SLOT(downloadFavicon()));
     connect(m_mainUi->urlEdit, SIGNAL(textChanged(QString)), m_iconsWidget, SLOT(setUrl(QString)));
+    connect(m_mainUi->titleEdit, SIGNAL(textChanged(QString)), m_iconsWidget, SLOT(setTitle(QString)));
     m_mainUi->urlEdit->enableVerifyMode();
 #endif
 #ifdef KPXC_FEATURE_BROWSER
@@ -571,6 +572,7 @@ void EditEntryWidget::setupEntryUpdate()
     connect(m_mainUi->urlEdit, SIGNAL(textChanged(QString)), this, SLOT(setModified()));
 #ifdef KPXC_FEATURE_NETWORK
     connect(m_mainUi->urlEdit, SIGNAL(textChanged(QString)), this, SLOT(updateFaviconButtonEnable(QString)));
+    connect(m_mainUi->titleEdit, SIGNAL(textChanged(QString)), this, SLOT(updateFaviconButtonEnable(QString)));
 #endif
     connect(m_mainUi->tagsList, SIGNAL(tagsEdited()), this, SLOT(setModified()));
     connect(m_mainUi->expireCheck, SIGNAL(toggled(bool)), this, SLOT(setModified()));
@@ -1475,9 +1477,13 @@ void EditEntryWidget::clear()
 }
 
 #ifdef KPXC_FEATURE_NETWORK
-void EditEntryWidget::updateFaviconButtonEnable(const QString& url)
+void EditEntryWidget::updateFaviconButtonEnable(const QString& changedText)
 {
-    m_mainUi->fetchFaviconButton->setDisabled(url.isEmpty());
+    // The slot is fed by the URL and the title fields: read both. A title is enough when the title fallback is on.
+    Q_UNUSED(changedText);
+    const bool titleUsable = config()->get(Config::Security_IconTitleFallback).toBool()
+                             && !m_mainUi->titleEdit->text().trimmed().isEmpty();
+    m_mainUi->fetchFaviconButton->setDisabled(m_mainUi->urlEdit->text().isEmpty() && !titleUsable);
 }
 #endif
 

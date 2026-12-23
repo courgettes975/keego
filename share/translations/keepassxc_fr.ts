@@ -788,6 +788,14 @@
         <source>Hide notes in the entry preview panel</source>
         <translation>Cacher les notes dans le panneau d’aperçu des entrées</translation>
     </message>
+    <message>
+        <source>If no icon is found, try the website named by the entry title</source>
+        <translation>Si aucune icône n’est trouvée, essayer le site nommé par le titre de l’entrée</translation>
+    </message>
+    <message>
+        <source>When the entry URL gives no icon, KEEGO tries the website named by the entry title (for example "github.com", or "GitHub" taken as github.com). Only the website's own icon file is requested; the title is never sent. This only happens when you ask for the icon.</source>
+        <translation>Quand l’URL de l’entrée ne donne aucune icône, KEEGO essaie le site nommé par le titre de l’entrée (par exemple « github.com », ou « GitHub » pris pour github.com). Seul le fichier d’icône du site est demandé ; le titre n’est jamais envoyé. Cela n’arrive que lorsque vous demandez l’icône.</translation>
+    </message>
 </context>
 <context>
     <name>AttachmentWidget</name>
@@ -4132,6 +4140,14 @@ Supported extensions are: %1.</source>
         <source>You can enable the DuckDuckGo website icon service under Application Settings -&gt; Security</source>
         <translation>Vous pouvez activer le service d’icônes de sites de DuckDuckGo dans Paramètres &gt; Sécurité</translation>
     </message>
+    <message>
+        <source>No website to look for. Enter a URL, or a title that names a website.</source>
+        <translation>Aucun site à chercher. Saisissez une URL, ou un titre qui nomme un site.</translation>
+    </message>
+    <message>
+        <source>Icon found using the entry title: %1</source>
+        <translation>Icône trouvée grâce au titre de l’entrée : %1</translation>
+    </message>
 </context>
 <context>
     <name>EditWidgetProperties</name>
@@ -4966,6 +4982,10 @@ Vous pouvez activer le service d’icônes de sites Web de DuckDuckGo dans la se
     <message>
         <source>Downloading favicons (%1/%2)…</source>
         <translation>Téléchargement des favoricônes (%1 sur %2)…</translation>
+    </message>
+    <message>
+        <source> (found using the title: %1)</source>
+        <translation> (trouvée grâce au titre : %1)</translation>
     </message>
 </context>
 <context>

@@ -64,12 +64,18 @@ void IconDownloaderDialog::downloadFavicons(const QSharedPointer<Database>& data
 {
     m_db = database;
     m_urlToEntries.clear();
+    m_urlToTitle.clear();
     abortDownloads();
     for (const auto& e : entries) {
         // Only consider entries with a valid URL and without a custom icon
         auto webUrl = e->webUrl();
         if (!webUrl.isEmpty() && (force || e->iconUuid().isNull())) {
             m_urlToEntries.insert(webUrl, e);
+            // The title is only a fallback for entries that have a URL: entries without one are left to the
+            // single-entry button, where the result is shown before it is kept
+            if (!m_urlToTitle.contains(webUrl)) {
+                m_urlToTitle.insert(webUrl, e->title());
+            }
         }
     }
 
@@ -105,6 +111,8 @@ void IconDownloaderDialog::downloadFaviconInBackground(const QSharedPointer<Data
 {
     m_db = database;
     m_urlToEntries.clear();
+    // No title fallback in the background: nothing is guessed or sent without an explicit request
+    m_urlToTitle.clear();
     abortDownloads();
 
     auto webUrl = entry->webUrl();
@@ -126,7 +134,7 @@ IconDownloader* IconDownloaderDialog::createDownloader(const QString& url)
             this,
             SLOT(downloadFinished(const QString&, const QImage&)));
 
-    downloader->setUrl(url);
+    downloader->setUrl(url, m_urlToTitle.value(url));
     return downloader;
 }
 
@@ -137,6 +145,8 @@ void IconDownloaderDialog::downloadFinished(const QString& url, const QImage& ic
 
     // Cleanup the icon downloader that sent this signal
     auto downloader = qobject_cast<IconDownloader*>(sender());
+    const QString titleHost = downloader ? downloader->titleHostFound() : QString();
+    const QString fromTitle = titleHost.isEmpty() ? QString() : tr(" (found using the title: %1)").arg(titleHost);
     if (downloader) {
         downloader->deleteLater();
         m_activeDownloaders.removeAll(downloader);
@@ -158,9 +168,9 @@ void IconDownloaderDialog::downloadFinished(const QString& url, const QImage& ic
         if (uuid.isNull()) {
             uuid = QUuid::createUuid();
             m_db->metadata()->addCustomIcon(uuid, serializedIcon);
-            updateTable(url, tr("Ok"));
+            updateTable(url, tr("Ok") + fromTitle);
         } else {
-            updateTable(url, tr("Already Exists"));
+            updateTable(url, tr("Already Exists") + fromTitle);
         }
 
         // Set the icon on all the entries associated with this url

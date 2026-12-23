@@ -77,6 +77,8 @@ protected:
 
 public slots:
     void setUrl(const QString& url);
+    // KEEGO: the entry title, used to look for an icon when the URL gives none
+    void setTitle(const QString& title);
     void abortRequests();
 
 signals:
@@ -102,6 +104,7 @@ private:
     QSharedPointer<Database> m_db;
     QUuid m_currentUuid;
     ApplyIconToOptions m_applyIconTo;
+    QString m_title;
     DefaultIconModel* const m_defaultIconModel;
     CustomIconModel* const m_customIconModel;
 #ifdef KPXC_FEATURE_NETWORK

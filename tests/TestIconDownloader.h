@@ -30,6 +30,9 @@ private slots:
     void initTestCase();
     void testIconDownloader();
     void testIconDownloader_data();
+    void testHostsFromTitle();
+    void testHostsFromTitle_data();
+    void testTitleFallback();
 };
 
 #endif // KEEPASSXC_TESTICONDOWNLOADER_HPP

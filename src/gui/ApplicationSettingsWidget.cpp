@@ -145,6 +145,7 @@ ApplicationSettingsWidget::ApplicationSettingsWidget(QWidget* parent)
         {Config::Security_LockDatabaseScreenLock, m_secUi->lockDatabaseOnScreenLockCheckBox},
         {Config::Security_LockDatabaseOnUserSwitch, m_secUi->lockDatabasesOnUserSwitchCheckBox},
         {Config::Security_IconDownloadFallback, m_secUi->fallbackToSearch},
+        {Config::Security_IconTitleFallback, m_secUi->fallbackToTitle},
         {Config::Security_PasswordsHidden, m_secUi->passwordsHiddenCheckBox},
         {Config::Security_PasswordEmptyPlaceholder, m_secUi->passwordShowDotsCheckBox},
         {Config::Security_HidePasswordPreviewPanel, m_secUi->passwordPreviewCleartextCheckBox},

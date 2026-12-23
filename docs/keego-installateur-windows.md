@@ -13,7 +13,7 @@ Prérequis : Inno Setup 6 (`winget install JRSoftware.InnoSetup`), plus ce qu'il
 ```powershell
 .\utils\keego\make-installer.ps1 -BuildDir D:\Claude\KEEGO\build-keego `
     -QtDir D:\Claude\KEEGO\tools\Qt\6.8.3\msvc2022_64 `
-    -VcpkgBin D:\Claude\KEEGO\build-baseline\vcpkg_installed\x64-windows\bin `
+    -VcpkgBin D:\Claude\KEEGO\build-keego\vcpkg_installed\x64-windows\bin `
     -OutDir D:\Claude\KEEGO\dist -SignThumbprint 6CFCC0FA9B8B72A21E51AC360ABDFDA54552B41F -Build
 ```
 
@@ -45,3 +45,14 @@ Avec `-SignThumbprint`, les binaires KEEGO du paquet, l'installateur et le dési
 ## Vérifié
 
 Le 4 décembre 2026, sous Windows 11, installation silencieuse pour l'utilisateur courant (`/VERYSILENT /CURRENTUSER /DIR=...`) : 301 fichiers installés, pas de `.portable`, entrée de désinstallation et raccourcis créés ; désinstallation silencieuse : entrée et raccourcis retirés, réglages utilisateur conservés. L'assistant graphique et l'installation « pour tous les utilisateurs » n'ont pas été essayés.
+
+## Reconstruire la chaîne de build
+
+Si `build-keego`, `tools\Qt` ou les outils de `vcpkg` ont disparu (c'est arrivé vers le 22 décembre 2026), voici ce qui a fonctionné le 23 décembre 2026 :
+
+1. **vcpkg** : `git -C D:\Claude\KEEGO\vcpkg restore .` (le dossier `.git` suffit), puis `bootstrap-vcpkg.bat -disableMetrics`.
+2. **Qt** : un venv Python **3.14** (Python 3.15 n'a pas de roues pour `inflate64` et `pybcj`, dépendances d'aqtinstall), puis `aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -m qtimageformats -O D:\Claude\KEEGO\tools\Qt`.
+3. **Compilation** : `utils\keego\build-windows.cmd`. Les dépendances vcpkg (Botan, zlib, minizip, libqrencode, readline) sont revenues en quelques secondes du cache binaire de vcpkg ; sans ce cache, Botan se compile (plus long).
+4. **Pièges rencontrés** : vcpkg télécharge son propre CMake et l'extrait avec le premier `tar` du PATH ; celui de Git ou de MSYS2 ne lit pas les zip et laisse une extraction incomplète (« expected this path to exist after extracting cmake »). Le script met donc `C:\Windows\System32` en tête du PATH. `vswhere.exe` doit aussi être dans le PATH.
+5. **Inno Setup** : `winget install --id JRSoftware.InnoSetup --exact --version 6.7.3 --force --silent --location D:\Claude\KEEGO\tools\InnoSetup6`, puis `-Iscc D:\Claude\KEEGO\tools\InnoSetup6\ISCC.exe` pour `make-installer.ps1`. L'entrée winget peut rester enregistrée (vers un autre dossier) alors que les fichiers ont été vidés : `--force` réinstalle quand même. Winget ne proposait que la 6.7.3 le 23 décembre 2026.
+6. **Tests** : mettre le dossier `bin` de Qt et `build-keego\vcpkg_installed\x64-windows\bin` dans le PATH avant `ctest`. `testcli` échoue par intermittence sur cette machine (1 à 3 cas selon l'essai : `testClip`, `testEdit`, `testDatabaseEdit`) ; les 56 autres programmes de test passent.
