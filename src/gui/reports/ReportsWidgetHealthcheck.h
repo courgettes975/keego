@@ -23,6 +23,7 @@
 
 class Database;
 class Entry;
+class HealthSummary;
 class Group;
 class PasswordHealth;
 class QSortFilterProxyModel;
@@ -67,6 +68,8 @@ private:
     QScopedPointer<QSortFilterProxyModel> m_modelProxy;
     QSharedPointer<Database> m_db;
     QList<QPair<Group*, Entry*>> m_rowToEntry;
+    // KEEGO: summary above the table, shown with the KEEGO themes
+    HealthSummary* m_summary = nullptr;
 };
 
 #endif // KEEPASSXC_REPORTSWIDGETHEALTHCHECK_H

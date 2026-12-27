@@ -75,3 +75,24 @@ DatabaseOpenWidget #keegoBrandPanel QLabel {
     color: white;
     background: transparent;
 }
+
+/* health summary above the health check table */
+QFrame#healthSummary {
+    background-color: palette(base);
+    border: 1px solid @border@;
+    border-radius: 10px;
+}
+
+QFrame#healthSummary QLabel {
+    background: transparent;
+}
+
+QFrame#healthTile {
+    background-color: palette(window);
+    border: 1px solid @border@;
+    border-radius: 8px;
+}
+
+QFrame#healthTile QLabel[muted="true"] {
+    color: @muted@;
+}

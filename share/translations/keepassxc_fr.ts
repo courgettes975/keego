@@ -12763,4 +12763,35 @@ KEEGO ne lit que des certificats publics : il ne demande jamais de PIN et n’ut
         <translation><numerusform>%n certificat trouvé.</numerusform><numerusform>%n certificats trouvés.</numerusform><numerusform>%n certificats trouvés.</numerusform></translation>
     </message>
 </context>
+<context>
+    <name>HealthSummary</name>
+    <message>
+        <source>Health score</source>
+        <translation>Score de santé</translation>
+    </message>
+    <message>
+        <source>Weak passwords</source>
+        <translation>Mots de passe faibles</translation>
+    </message>
+    <message>
+        <source>Reused passwords</source>
+        <translation>Mots de passe réutilisés</translation>
+    </message>
+    <message>
+        <source>Not changed for a year</source>
+        <translation>Non modifiés depuis un an</translation>
+    </message>
+    <message>
+        <source>Without one-time code</source>
+        <translation>Sans code à usage unique</translation>
+    </message>
+    <message>
+        <source>%1 of %2 passwords are strong and used once</source>
+        <translation>%1 mots de passe sur %2 sont solides et utilisés une seule fois</translation>
+    </message>
+    <message>
+        <source>No password to check</source>
+        <translation>Aucun mot de passe à vérifier</translation>
+    </message>
+</context>
 </TS>

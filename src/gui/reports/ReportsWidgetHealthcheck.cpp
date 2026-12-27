@@ -17,15 +17,21 @@
 
 #include "ReportsWidgetHealthcheck.h"
 #include "ui_ReportsWidgetHealthcheck.h"
+#include "HealthSummary.h"
 
 #include "core/AsyncTask.h"
+#include "core/Config.h"
+#include "core/Entry.h"
 #include "core/Group.h"
 #include "core/Metadata.h"
 #include "core/PasswordHealth.h"
+#include "gui/Application.h"
 #include "gui/GuiTools.h"
 #include "gui/Icons.h"
 #include "gui/styles/StateColorPalette.h"
 
+#include <QDateTime>
+#include <QHash>
 #include <QMenu>
 #include <QShortcut>
 #include <QSortFilterProxyModel>
@@ -69,7 +75,14 @@ namespace
             return m_anyExcludedEntries;
         }
 
+        // KEEGO: counters for the summary above the table
+        const HealthSummary::Data& stats() const
+        {
+            return m_stats;
+        }
+
     private:
+        HealthSummary::Data m_stats;
         QSharedPointer<Database> m_db;
         HealthChecker m_checker;
         QList<QSharedPointer<Item>> m_items;
@@ -102,6 +115,9 @@ Health::Health(QSharedPointer<Database> db)
     : m_db(db)
     , m_checker(db)
 {
+    QHash<QString, int> uses;                     // how many entries use each password
+    QList<QPair<QString, bool>> counted;          // password and "quality is at least good", per counted entry
+    const auto now = QDateTime::currentDateTimeUtc();
     for (auto group : db->rootGroup()->groupsRecursive(true)) {
         // Skip recycle bin
         if (group->isRecycled()) {
@@ -123,6 +139,22 @@ Health::Health(QSharedPointer<Database> db)
             if (item->exclude) {
                 m_anyExcludedEntries = true;
             }
+            if (!item->exclude) {
+                const bool good = item->health->quality() >= PasswordHealth::Quality::Good;
+                ++m_stats.total;
+                uses[entry->password()] += 1;
+                counted.append({entry->password(), good});
+                if (!good) {
+                    ++m_stats.weak;
+                }
+                const auto modified = entry->timeInfo().lastModificationTime();
+                if (modified.isValid() && modified.daysTo(now) > 365) {
+                    ++m_stats.old;
+                }
+                if (!entry->hasTotp()) {
+                    ++m_stats.noTotp;
+                }
+            }
 
             // Add entry if its password isn't at least "good"
             if (item->health->quality() < PasswordHealth::Quality::Good) {
@@ -130,6 +162,15 @@ Health::Health(QSharedPointer<Database> db)
             }
         }
     }
+
+    for (const auto& entry : counted) {
+        if (uses.value(entry.first) > 1) {
+            ++m_stats.reused;
+        } else if (entry.second) {
+            ++m_stats.good;
+        }
+    }
+    m_stats.score = m_stats.total > 0 ? (m_stats.good * 100 + m_stats.total / 2) / m_stats.total : 0;
 
     // Sort the result so that the worst passwords (least score)
     // are at the top
@@ -143,6 +184,16 @@ ReportsWidgetHealthcheck::ReportsWidgetHealthcheck(QWidget* parent)
     , m_modelProxy(new ReportSortProxyModel(this))
 {
     m_ui->setupUi(this);
+
+    // KEEGO: summary above the table, only with the KEEGO themes
+    m_summary = new HealthSummary(this);
+    m_ui->verticalLayout->insertWidget(0, m_summary);
+    m_summary->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    m_ui->verticalLayout->setStretch(1, 1); // the table takes the free height
+    m_summary->setVisible(config()->get(Config::GUI_ApplicationTheme).toString().startsWith(QLatin1String("keego-")));
+    connect(kpxcApp, &Application::themeChanged, this, [this] {
+        m_summary->setVisible(config()->get(Config::GUI_ApplicationTheme).toString().startsWith(QLatin1String("keego-")));
+    });
 
     m_modelProxy->setSourceModel(m_referencesModel.data());
     m_modelProxy->setSortLocaleAware(true);
@@ -264,6 +315,8 @@ void ReportsWidgetHealthcheck::calculateHealth()
 
     // Perform the health check
     const QScopedPointer<Health> health(AsyncTask::runAndWaitForFuture([this] { return new Health(m_db); }));
+
+    m_summary->setData(health->stats());
 
     // Display the entries
     m_rowToEntry.clear();
