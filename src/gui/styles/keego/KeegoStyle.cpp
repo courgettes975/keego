@@ -38,7 +38,7 @@ namespace
     struct Tokens
     {
         Tone window, windowText, base, alternateBase, button, buttonText, highlight, highlightedText, placeholder;
-        QRgb light, midlight, mid, dark, shadow, link, linkVisited, tipBase, tipText, border, muted;
+        QRgb light, midlight, mid, dark, shadow, link, linkVisited, tipBase, tipText, border, muted, hairline;
     };
 
     const Tokens& tokens(bool dark)
@@ -54,7 +54,7 @@ namespace
             {0xFFFFFF, 0x151A27, 0xA3AABB}, // highlighted text
             {0x586074, 0x586074, 0xA3AABB}, // placeholder text
             0xFFFFFF, 0xF1F3F8, 0xD8DDE8, 0xC5CBDA, 0x8A93A8, 0x3050D8, 0x5B3FC4,
-            0x151A27, 0xF3F5F9, 0xE1E5EE, 0x586074};
+            0x151A27, 0xF3F5F9, 0xE1E5EE, 0x586074, 0xEDF0F6};
         static const Tokens darkTokens = {
             {0x0E1220, 0x0E1220, 0x141A2B}, // window
             {0xEDF0F7, 0xEDF0F7, 0x6B7491}, // window text and text
@@ -66,7 +66,7 @@ namespace
             {0x0E1220, 0xEDF0F7, 0x6B7491}, // highlighted text
             {0xA3ACC2, 0xA3ACC2, 0x6B7491}, // placeholder text
             0x3A4468, 0x2A3250, 0x2F3856, 0x0A0E1A, 0x05070E, 0x8EA2FF, 0xB9A6FF,
-            0x2A3250, 0xEDF0F7, 0x2A3250, 0xA3ACC2};
+            0x2A3250, 0xEDF0F7, 0x2A3250, 0xA3ACC2, 0x232B45};
         return dark ? darkTokens : lightTokens;
     }
 
@@ -129,6 +129,7 @@ QString KeegoStyle::getAppStyleSheet() const
     css.replace(QStringLiteral("@windowDisabled@"), QColor(QRgb(t.window.disabled)).name());
     css.replace(QStringLiteral("@border@"), QColor(QRgb(t.border)).name());
     css.replace(QStringLiteral("@muted@"), QColor(QRgb(t.muted)).name());
+    css.replace(QStringLiteral("@hairline@"), QColor(QRgb(t.hairline)).name());
     css.replace(QStringLiteral("@tipBase@"), QColor(QRgb(t.tipBase)).name());
     css.replace(QStringLiteral("@tipText@"), QColor(QRgb(t.tipText)).name());
     return css;

@@ -208,6 +208,7 @@ void Application::applyTheme()
         }
     }
     applyFontSize();
+    emit themeChanged();
 }
 
 void Application::applyFontSize()

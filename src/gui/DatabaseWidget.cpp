@@ -21,6 +21,7 @@
 #include <QApplication>
 #include <QBoxLayout>
 #include <QCheckBox>
+#include <QEvent>
 #include <QDesktopServices>
 #include <QHostInfo>
 #include <QInputDialog>
@@ -31,6 +32,9 @@
 #include <QSplitter>
 #include <QTextDocumentFragment>
 #include <QTextEdit>
+#include <QTimer>
+
+#include <functional>
 
 #include "autotype/AutoType.h"
 #include "core/AsyncTask.h"
@@ -38,6 +42,7 @@
 #include "core/Merger.h"
 #include "core/Tools.h"
 #include "core/CertificateVault.h"
+#include "gui/Application.h"
 #include "gui/Clipboard.h"
 #include "gui/CloneDialog.h"
 #include "gui/DatabaseOpenDialog.h"
@@ -74,6 +79,32 @@
 #ifdef KPXC_FEATURE_BROWSER
 #include "gui/passkeys/PasskeyImporter.h"
 #endif
+
+namespace
+{
+    // KEEGO: tells the preview is shown again, so that the list and preview can be given their default shares
+    class ShowFilter : public QObject
+    {
+    public:
+        explicit ShowFilter(QObject* parent, std::function<void()> onShow)
+            : QObject(parent)
+            , m_onShow(std::move(onShow))
+        {
+        }
+
+    protected:
+        bool eventFilter(QObject*, QEvent* event) override
+        {
+            if (event->type() == QEvent::Show) {
+                m_onShow();
+            }
+            return false;
+        }
+
+    private:
+        std::function<void()> m_onShow;
+    };
+} // namespace
 
 DatabaseWidget::DatabaseWidget(QSharedPointer<Database> db, QWidget* parent)
     : QStackedWidget(parent)
@@ -156,8 +187,19 @@ DatabaseWidget::DatabaseWidget(QSharedPointer<Database> db, QWidget* parent)
     m_mainSplitter->setStretchFactor(1, 100);
     m_mainSplitter->setSizes({1, 1});
 
-    m_previewSplitter->setOrientation(Qt::Vertical);
     m_previewSplitter->setChildrenCollapsible(true);
+    // KEEGO: the KEEGO themes put the preview to the right of the list, the other themes keep it below
+    applyPreviewLayout();
+    connect(kpxcApp, &Application::themeChanged, this, &DatabaseWidget::applyPreviewLayout);
+    m_previewView->installEventFilter(new ShowFilter(this, [this] {
+        if (m_previewSplitter->orientation() == Qt::Horizontal) {
+            // after the layout pass: about two thirds for the list, one third for the preview
+            QTimer::singleShot(0, this, [this] {
+                const int total = m_previewSplitter->width();
+                m_previewSplitter->setSizes({total * 62 / 100, total * 38 / 100});
+            });
+        }
+    }));
 
     m_groupView->setObjectName("groupView");
     m_groupView->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -381,9 +423,13 @@ QString DatabaseWidget::displayFilePath() const
 
 QHash<Config::ConfigKey, QList<int>> DatabaseWidget::splitterSizes() const
 {
-    return {{Config::GUI_SplitterState, m_mainSplitter->sizes()},
-            {Config::GUI_PreviewSplitterState, m_previewSplitter->sizes()},
-            {Config::GUI_GroupSplitterState, m_groupSplitter->sizes()}};
+    QHash<Config::ConfigKey, QList<int>> sizes = {{Config::GUI_SplitterState, m_mainSplitter->sizes()},
+                                                  {Config::GUI_GroupSplitterState, m_groupSplitter->sizes()}};
+    // KEEGO: beside the list the preview sizes are widths: do not store them where the classic layout reads heights
+    if (m_previewSplitter->orientation() == Qt::Vertical) {
+        sizes.insert(Config::GUI_PreviewSplitterState, m_previewSplitter->sizes());
+    }
+    return sizes;
 }
 
 void DatabaseWidget::setSplitterSizes(const QHash<Config::ConfigKey, QList<int>>& sizes)
@@ -399,7 +445,10 @@ void DatabaseWidget::setSplitterSizes(const QHash<Config::ConfigKey, QList<int>>
             m_mainSplitter->setSizes(value);
             break;
         case Config::GUI_PreviewSplitterState:
-            if (value.size() < 2) {
+            if (m_previewSplitter->orientation() == Qt::Horizontal) {
+                // KEEGO: list and preview side by side, about two thirds and one third
+                value = QList({62, 38});
+            } else if (value.size() < 2) {
                 value = QList({static_cast<int>(height() * 0.8), static_cast<int>(height() * 0.2)});
             }
             m_previewSplitter->setSizes(value);
@@ -414,6 +463,20 @@ void DatabaseWidget::setSplitterSizes(const QHash<Config::ConfigKey, QList<int>>
             break;
         }
     }
+}
+
+void DatabaseWidget::applyPreviewLayout()
+{
+    const bool beside = config()->get(Config::GUI_ApplicationTheme).toString().startsWith(QLatin1String("keego-"));
+    const auto wanted = beside ? Qt::Horizontal : Qt::Vertical;
+    if (m_previewSplitter->orientation() == wanted && m_previewSplitter->count() == 2) {
+        return;
+    }
+    m_previewSplitter->setOrientation(wanted);
+    // beside the list the preview may be narrower than its natural width, below it keeps the usual rules
+    m_previewView->setMinimumWidth(beside ? 360 : 0);
+    // default shares for the new orientation: the stored classic sizes come back with the next state sync
+    setSplitterSizes({{Config::GUI_PreviewSplitterState, QList<int>({})}});
 }
 
 void DatabaseWidget::onConfigChanged(Config::ConfigKey key)

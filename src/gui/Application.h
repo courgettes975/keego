@@ -60,6 +60,7 @@ signals:
     void anotherInstanceStarted();
     void applicationActivated();
     void quitSignalReceived();
+    void themeChanged();
 
 private slots:
 #if defined(Q_OS_UNIX)

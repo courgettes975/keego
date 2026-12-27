@@ -28,3 +28,38 @@ QToolTip {
 QGroupBox::title {
     color: @muted@;
 }
+
+/* cards: the entry list stands out from the window colour */
+DatabaseWidget #entryView {
+    background-color: palette(base);
+    alternate-background-color: palette(base);
+    border: 1px solid @border@;
+    border-radius: 8px;
+}
+
+DatabaseWidget #entryView::item {
+    padding: 7px 4px;
+    border-bottom: 1px solid @hairline@;
+}
+
+DatabaseWidget #entryView::item:selected {
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+}
+
+DatabaseWidget #entryView QHeaderView::section {
+    background-color: palette(base);
+    color: @muted@;
+    border: none;
+    border-bottom: 1px solid @border@;
+    padding: 8px 10px;
+    font-weight: 600;
+}
+
+QToolBar {
+    background-color: palette(base);
+    border: none;
+    border-bottom: 1px solid @border@;
+    padding: 4px 8px;
+    spacing: 6px;
+}
