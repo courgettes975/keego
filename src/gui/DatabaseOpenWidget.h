@@ -34,6 +34,7 @@ class QFile;
 class QCheckBox;
 class QLabel;
 class QFrame;
+class QResizeEvent;
 
 namespace Ui
 {
@@ -68,6 +69,7 @@ signals:
 protected:
     bool event(QEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
     QSharedPointer<CompositeKey> buildDatabaseKey();
     void setUserInteractionLock(bool state);
 
@@ -100,6 +102,10 @@ private:
     QPointer<QFrame> m_fido2Row;
     QPointer<QCheckBox> m_fido2Check;
     QPointer<QLabel> m_fido2Status;
+    // KEEGO: brand panel on the left of the unlock form, shown with the KEEGO themes when the window is wide enough
+    void updateBrandPanel();
+    QPointer<QFrame> m_brandPanel;
+    QMargins m_rowMargins;
     bool m_unlockingDatabase = false;
     bool m_triedToQuit = false;
     QTimer m_hideTimer;

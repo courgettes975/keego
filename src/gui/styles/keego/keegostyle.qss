@@ -63,3 +63,15 @@ QToolBar {
     padding: 4px 8px;
     spacing: 6px;
 }
+
+/* brand panel of the unlock screen */
+DatabaseOpenWidget #keegoBrandPanel {
+    background-color: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 1, stop: 0 #2A3FA8, stop: 1 #4B2FA8);
+    border: none;
+    border-radius: 16px;
+}
+
+DatabaseOpenWidget #keegoBrandPanel QLabel {
+    color: white;
+    background: transparent;
+}

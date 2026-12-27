@@ -23,13 +23,19 @@
 #include "core/Clock.h"
 #include "core/Config.h"
 #include "core/Totp.h"
+#include "gui/CountdownRing.h"
+#include "gui/entry/EntryAvatar.h"
 #include "gui/Font.h"
 #include "gui/Icons.h"
 #include "keeshare/KeeShare.h"
 #include "keeshare/KeeShareSettings.h"
 
+#include <QBoxLayout>
+#include <QGridLayout>
+#include <QSpacerItem>
 #include <QScrollBar>
 #include <QTabWidget>
+#include <QToolButton>
 namespace
 {
     constexpr int GeneralTabIndex = 0;
@@ -108,13 +114,171 @@ EntryPreviewWidget::EntryPreviewWidget(QWidget* parent)
     connect(m_ui->groupCloseButton, SIGNAL(clicked()), SLOT(hide()));
     connect(m_ui->groupTabWidget, SIGNAL(tabBarClicked(int)), SLOT(updateTabIndexes()), Qt::QueuedConnection);
 
+    // KEEGO: ring around the one-time code and copy buttons, shown with the KEEGO themes only
+    m_totpRing = new CountdownRing(this);
+    m_totpRing->hide();
+    m_ui->entryHorizontalLayout->insertWidget(1, m_totpRing);
+    m_ui->entryTotp->installEventFilter(this);
+
+    auto makeCopyButton = [this](const char* iconName, const QString& tip) {
+        auto* button = new QToolButton(this);
+        button->setIcon(icons()->icon(iconName));
+        button->setToolTip(tip);
+        button->setAutoRaise(true);
+        button->setFocusPolicy(Qt::NoFocus);
+        button->hide();
+        return button;
+    };
+    auto rowLayoutOf = [this](QWidget* widget) -> QBoxLayout* {
+        for (int i = 0; i < m_ui->gridLayout->count(); ++i) {
+            if (auto* layout = m_ui->gridLayout->itemAt(i)->layout()) {
+                if (layout->indexOf(widget) >= 0) {
+                    return qobject_cast<QBoxLayout*>(layout);
+                }
+            }
+        }
+        return nullptr;
+    };
+    m_copyUsernameButton = makeCopyButton("username-copy", tr("Copy Username"));
+    if (auto* row = rowLayoutOf(m_ui->toggleUsernameButton)) {
+        row->addWidget(m_copyUsernameButton);
+    }
+    m_copyPasswordButton = makeCopyButton("password-copy", tr("Copy Password"));
+    if (auto* row = rowLayoutOf(m_ui->togglePasswordButton)) {
+        row->addWidget(m_copyPasswordButton);
+    }
+    m_copyTotpButton = makeCopyButton("totp-copy", tr("Copy TOTP"));
+    m_ui->entryHorizontalLayout->insertWidget(3, m_copyTotpButton);
+    connect(m_copyUsernameButton, &QToolButton::clicked, this, [this] {
+        if (m_currentEntry) {
+            emit copySecretRequested(m_currentEntry->resolveMultiplePlaceholders(m_currentEntry->username()),
+                                     Clipboard::Kind::Username);
+        }
+    });
+    connect(m_copyPasswordButton, &QToolButton::clicked, this, [this] {
+        if (m_currentEntry) {
+            emit copySecretRequested(m_currentEntry->resolveMultiplePlaceholders(m_currentEntry->password()),
+                                     Clipboard::Kind::Password);
+        }
+    });
+    connect(m_copyTotpButton, &QToolButton::clicked, this, [this] {
+        if (m_currentEntry && m_currentEntry->hasTotp()) {
+            emit copySecretRequested(m_currentEntry->totp(), Clipboard::Kind::Totp);
+        }
+    });
+    applyKeegoLook();
+    connect(kpxcApp, &Application::themeChanged, this, [this] {
+        applyKeegoLook();
+        refresh();
+    });
+
     setFocusProxy(m_ui->entryTabWidget);
+}
+
+bool EntryPreviewWidget::keegoThemeActive()
+{
+    return config()->get(Config::GUI_ApplicationTheme).toString().startsWith(QLatin1String("keego-"));
+}
+
+void EntryPreviewWidget::applyKeegoLook()
+{
+    const bool keego = keegoThemeActive();
+    m_copyUsernameButton->setVisible(keego);
+    m_copyPasswordButton->setVisible(keego);
+    m_copyTotpButton->setVisible(keego && m_ui->entryTotp->isVisible());
+    m_totpRing->setVisible(keego && m_ui->entryTotp->isVisible());
+    // the ring replaces the thin bar under the code
+    m_ui->entryTotpProgress->setVisible(!keego);
+    // beside the list the panel is narrow: one column of fields instead of two
+    applyGeneralTabLayout(keego);
+}
+
+void EntryPreviewWidget::applyGeneralTabLayout(bool narrow)
+{
+    auto* grid = m_ui->gridLayout;
+    if (m_generalCells.isEmpty()) {
+        // remember where each field sits in the classic layout and where it goes in the narrow one
+        for (int i = 0; i < grid->count(); ++i) {
+            GridCell cell{};
+            cell.item = grid->itemAt(i);
+            grid->getItemPosition(i, &cell.pos[0], &cell.pos[1], &cell.pos[2], &cell.pos[3]);
+            const QWidget* widget = cell.item->widget();
+            const QLayout* layout = cell.item->layout();
+            int row = -1;
+            bool value = true;
+            if (widget == m_ui->entryUsernameTitleLabel) {
+                row = 0;
+                value = false;
+            } else if (widget == m_ui->entryPasswordTitleLabel) {
+                row = 1;
+                value = false;
+            } else if (widget == m_ui->entryUrlTitleLabel) {
+                row = 2;
+                value = false;
+            } else if (widget == m_ui->entryExpirationTitleLabel) {
+                row = 3;
+                value = false;
+            } else if (widget == m_ui->entryTagsTitleLabel) {
+                row = 4;
+                value = false;
+            } else if (widget == m_ui->entryNotesTitleLabel) {
+                row = 5;
+                value = false;
+            } else if (layout && layout->indexOf(m_ui->toggleUsernameButton) >= 0) {
+                row = 0;
+            } else if (layout && layout->indexOf(m_ui->togglePasswordButton) >= 0) {
+                row = 1;
+            } else if (widget == m_ui->entryUrlLabel) {
+                row = 2;
+            } else if (widget == m_ui->entryExpirationLabel) {
+                row = 3;
+            } else if (widget == m_ui->entryTagsList) {
+                row = 4;
+            } else if (layout && layout->indexOf(m_ui->toggleEntryNotesButton) >= 0) {
+                row = 5;
+            }
+            if (row >= 0) {
+                cell.narrow[0] = row;
+                cell.narrow[1] = value ? 1 : 0;
+                cell.narrow[2] = 1;
+                cell.narrow[3] = value ? 5 : 1;
+            } else {
+                // the two fixed spacers between the columns: parked below, without size
+                cell.narrow[0] = 6;
+                cell.narrow[1] = 0;
+                cell.narrow[2] = 1;
+                cell.narrow[3] = 1;
+            }
+            m_generalCells.append(cell);
+        }
+    }
+
+    while (grid->count() > 0) {
+        grid->takeAt(0);
+    }
+    for (const auto& cell : m_generalCells) {
+        const int* where = narrow ? cell.narrow : cell.pos;
+        if (auto* spacer = cell.item->spacerItem()) {
+            spacer->changeSize(narrow ? 0 : 10, narrow ? 0 : 20, QSizePolicy::Fixed, QSizePolicy::Minimum);
+        }
+        grid->addItem(cell.item, where[0], where[1], where[2], where[3]);
+    }
+    // the stretch goes to the notes: row 3 in the classic layout, row 5 in the narrow one
+    grid->setRowStretch(3, narrow ? 0 : 1);
+    grid->setRowStretch(5, narrow ? 1 : 0);
+    grid->setColumnStretch(5, narrow ? 0 : 1);
+    grid->invalidate();
 }
 
 EntryPreviewWidget::~EntryPreviewWidget() = default;
 
 bool EntryPreviewWidget::eventFilter(QObject* object, QEvent* event)
 {
+    if (object == m_ui->entryTotp && (event->type() == QEvent::Show || event->type() == QEvent::Hide)) {
+        const bool shown = event->type() == QEvent::Show && keegoThemeActive();
+        m_totpRing->setVisible(shown);
+        m_copyTotpButton->setVisible(shown);
+    }
     if (object == m_ui->entryTotpLabel && event->type() == QEvent::MouseButtonDblClick) {
         if (m_currentEntry && m_currentEntry->hasTotp()) {
             emit copySecretRequested(m_currentEntry->totp(), Clipboard::Kind::Totp);
@@ -243,7 +407,12 @@ void EntryPreviewWidget::updateEntryHeaderLine()
     Q_ASSERT(m_currentEntry);
     const QString title = m_currentEntry->resolveMultiplePlaceholders(m_currentEntry->title());
     m_ui->entryTitleLabel->setRawText(hierarchy(m_currentEntry->group(), title));
-    m_ui->entryIcon->setPixmap(Icons::entryIconPixmap(m_currentEntry, IconSize::Large));
+    if (keegoThemeActive() && m_currentEntry->iconUuid().isNull()) {
+        // KEEGO: a coloured disc with the initials, as in the list
+        m_ui->entryIcon->setPixmap(EntryAvatar::pixmap(title, 36, devicePixelRatioF()));
+    } else {
+        m_ui->entryIcon->setPixmap(Icons::entryIconPixmap(m_currentEntry, IconSize::Large));
+    }
 }
 
 void EntryPreviewWidget::updateEntryTotp()
@@ -303,11 +472,18 @@ void EntryPreviewWidget::setPasswordVisible(bool state)
             m_ui->entryPasswordLabel->setText(html);
         } else {
             // KEEGO: only the digits are shown in color, the rest stays in the normal text color
-            const QString digitColor = kpxcApp->isDarkTheme() ? QStringLiteral("lightblue") : QStringLiteral("blue");
+            const bool dark = kpxcApp->isDarkTheme();
+            const bool keego = keegoThemeActive();
+            const QString digitColor = keego ? (dark ? QStringLiteral("#8EA2FF") : QStringLiteral("#2F54C9"))
+                                             : (dark ? QStringLiteral("lightblue") : QStringLiteral("blue"));
+            const QString symbolColor = dark ? QStringLiteral("#FF8A78") : QStringLiteral("#B3321F");
             QString html;
             for (const auto c : password) {
                 if (c.isDigit()) {
                     html += "<span style=\"color: " + digitColor + ";\">" + QString(c) + "</span>";
+                } else if (keego && !c.isLetterOrNumber()) {
+                    // KEEGO themes: symbols in red, digits in blue, letters in the normal text colour
+                    html += "<span style=\"color: " + symbolColor + ";\">" + QString(c).toHtmlEscaped() + "</span>";
                 } else {
                     html += QString(c).toHtmlEscaped();
                 }
@@ -563,11 +739,12 @@ void EntryPreviewWidget::updateTotpLabel()
             auto timeleft = step - (Clock::currentSecondsSinceEpoch() % step);
             m_ui->entryTotpProgress->setValue(timeleft);
             m_ui->entryTotpProgress->update();
+            m_totpRing->setValue(static_cast<uint>(timeleft), static_cast<uint>(step));
         } else {
             m_totpTimer.stop();
         }
 
-        m_ui->entryTotpProgress->setVisible(isValid);
+        m_ui->entryTotpProgress->setVisible(isValid && !keegoThemeActive());
         m_ui->entryTotpLabel->setText(totpCode);
     } else {
         m_ui->entryTotp->setVisible(false);

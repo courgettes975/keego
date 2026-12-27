@@ -26,10 +26,18 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QPainter>
+#include <QRegularExpression>
 #include <QShortcut>
+#include <QApplication>
+#include <QDateTime>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QWindow>
 
+#include "core/Entry.h"
+#include "core/Totp.h"
+#include "gui/entry/EntryAvatar.h"
+#include "gui/Application.h"
 #include "gui/Icons.h"
 #include "gui/SortFilterHideProxyModel.h"
 
@@ -62,6 +70,189 @@ public:
     }
 };
 
+namespace
+{
+    constexpr int CARD_HEIGHT = 56;
+
+    // KEEGO: paints the Title column as a card when the KEEGO themes are active, and as usual otherwise
+    class EntryCardDelegate : public QStyledItemDelegate
+    {
+    public:
+        explicit EntryCardDelegate(EntryView* view)
+            : QStyledItemDelegate(view)
+            , m_view(view)
+        {
+        }
+
+        void setCardMode(bool on)
+        {
+            m_card = on;
+        }
+
+        QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override
+        {
+            auto size = QStyledItemDelegate::sizeHint(option, index);
+            if (m_card) {
+                size.setHeight(qMax(size.height(), CARD_HEIGHT));
+            }
+            return size;
+        }
+
+        void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+        {
+            if (!m_card) {
+                QStyledItemDelegate::paint(painter, option, index);
+                return;
+            }
+
+            // background, selection and focus come from the style; the content is drawn below
+            QStyleOptionViewItem opt(option);
+            initStyleOption(&opt, index);
+            const QString title = opt.text;
+            opt.text.clear();
+            opt.icon = QIcon();
+            opt.features &= ~(QStyleOptionViewItem::HasDecoration | QStyleOptionViewItem::HasDisplay);
+            const QWidget* widget = opt.widget;
+            QStyle* style = widget ? widget->style() : QApplication::style();
+            style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, widget);
+
+            const Entry* entry = m_view->entryFromIndex(index);
+            const bool selected = opt.state & QStyle::State_Selected;
+            const auto group = (opt.state & QStyle::State_Active) ? QPalette::Active : QPalette::Inactive;
+            const QColor main = opt.palette.color(group, selected ? QPalette::HighlightedText : QPalette::Text);
+            QColor muted = main;
+            muted.setAlpha(selected ? 200 : 150);
+
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            painter->setRenderHint(QPainter::TextAntialiasing, true);
+
+            const QRect rect = opt.rect;
+            const int padding = 10;
+            const int diameter = 34;
+            const QRect avatar(rect.left() + padding, rect.top() + (rect.height() - diameter) / 2, diameter, diameter);
+            drawAvatar(painter, avatar, title, entry, opt);
+
+            // one-time code on the right: shown for the selected entry only, a small clock for the others
+            int rightEdge = rect.right() - padding;
+            if (entry && entry->hasTotp()) {
+                if (selected) {
+                    rightEdge -= drawCode(painter, rect, rightEdge, entry, opt) + padding;
+                } else {
+                    drawClock(painter, QPoint(rightEdge - 7, rect.center().y()), muted);
+                    rightEdge -= 14 + padding;
+                }
+            }
+
+            // two lines: the title, then the user name (or the address when there is no user name)
+            QString subtitle = index.sibling(index.row(), EntryModel::Username).data(Qt::DisplayRole).toString();
+            if (subtitle.isEmpty()) {
+                subtitle = index.sibling(index.row(), EntryModel::Url).data(Qt::DisplayRole).toString();
+            }
+            QFont titleFont = opt.font;
+            titleFont.setWeight(QFont::DemiBold);
+            QFont subtitleFont = opt.font;
+            subtitleFont.setPointSizeF(qMax(7.0, opt.font.pointSizeF() - 1.0));
+            const QFontMetrics titleMetrics(titleFont);
+            const QFontMetrics subtitleMetrics(subtitleFont);
+            const int left = avatar.right() + 12;
+            const int width = qMax(0, rightEdge - left);
+            const int total = titleMetrics.height() + subtitleMetrics.height() + 2;
+            const int top = rect.top() + (rect.height() - total) / 2;
+
+            painter->setFont(titleFont);
+            painter->setPen(main);
+            painter->drawText(QRect(left, top, width, titleMetrics.height()),
+                              Qt::AlignLeft | Qt::AlignVCenter,
+                              titleMetrics.elidedText(title, Qt::ElideRight, width));
+            painter->setFont(subtitleFont);
+            painter->setPen(muted);
+            painter->drawText(QRect(left, top + titleMetrics.height() + 2, width, subtitleMetrics.height()),
+                              Qt::AlignLeft | Qt::AlignVCenter,
+                              subtitleMetrics.elidedText(subtitle, Qt::ElideRight, width));
+            painter->restore();
+        }
+
+    private:
+        static void drawAvatar(QPainter* painter,
+                               const QRect& area,
+                               const QString& title,
+                               const Entry* entry,
+                               const QStyleOptionViewItem& opt)
+        {
+            if (entry && !entry->iconUuid().isNull()) {
+                // an icon the user chose: keep it
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(opt.palette.color(QPalette::Base));
+                painter->drawEllipse(area);
+                const auto pixmap = Icons::entryIconPixmap(entry);
+                const QSize target(area.width() * 2 / 3, area.height() * 2 / 3);
+                const auto scaled = pixmap.scaled(target, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                painter->drawPixmap(area.center().x() - scaled.width() / 2,
+                                    area.center().y() - scaled.height() / 2,
+                                    scaled);
+                return;
+            }
+            // otherwise a coloured disc with the initials, the colour following the title
+            const auto color = EntryAvatar::color(title);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(color);
+            painter->drawEllipse(area);
+            QFont font = opt.font;
+            font.setWeight(QFont::Bold);
+            painter->setFont(font);
+            painter->setPen(Qt::white);
+            painter->drawText(area, Qt::AlignCenter, EntryAvatar::initials(title));
+        }
+
+        // returns the width used
+        static int drawCode(QPainter* painter,
+                            const QRect& rect,
+                            int rightEdge,
+                            const Entry* entry,
+                            const QStyleOptionViewItem& opt)
+        {
+            bool valid = false;
+            QString code = entry->totp(&valid);
+            if (!valid || code.isEmpty()) {
+                return 0;
+            }
+            const auto settings = entry->totpSettings();
+            const uint step = (settings && settings->step) ? settings->step : Totp::DEFAULT_STEP;
+            const uint left = step - static_cast<uint>(QDateTime::currentSecsSinceEpoch() % step);
+            if (code.size() == 6) {
+                code = code.left(3) + " " + code.mid(3);
+            } else if (code.size() == 8) {
+                code = code.left(4) + " " + code.mid(4);
+            }
+            QFont font = opt.font;
+            font.setFamilies({QStringLiteral("Consolas"), QStringLiteral("Menlo"), QStringLiteral("monospace")});
+            font.setWeight(QFont::Bold);
+            const QFontMetrics metrics(font);
+            const int width = metrics.horizontalAdvance(code);
+            painter->setFont(font);
+            // the code turns red in its last seconds
+            painter->setPen(left <= 5 ? QColor(0xFF, 0xC9, 0xC0) : opt.palette.color(QPalette::HighlightedText));
+            painter->drawText(QRect(rightEdge - width, rect.top(), width, rect.height()),
+                              Qt::AlignRight | Qt::AlignVCenter,
+                              code);
+            return width;
+        }
+
+        static void drawClock(QPainter* painter, const QPoint& center, const QColor& color)
+        {
+            painter->setPen(QPen(color, 1.4));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawEllipse(center, 6, 6);
+            painter->drawLine(center, center + QPoint(0, -4));
+            painter->drawLine(center, center + QPoint(3, 1));
+        }
+
+        EntryView* const m_view;
+        bool m_card = false;
+    };
+} // namespace
+
 EntryView::EntryView(QWidget* parent)
     : QTreeView(parent)
     , m_model(new EntryModel(this))
@@ -78,6 +269,12 @@ EntryView::EntryView(QWidget* parent)
     m_sortModel->setSortRole(Qt::UserRole);
     QTreeView::setModel(m_sortModel);
     QTreeView::setItemDelegateForColumn(EntryModel::PasswordStrength, new PasswordStrengthItemDelegate(this));
+    m_cardDelegate = new EntryCardDelegate(this);
+    QTreeView::setItemDelegateForColumn(EntryModel::Title, m_cardDelegate);
+    // repaints once a second so that the one-time code of the selected entry runs live in card mode
+    m_cardTimer = new QTimer(this);
+    m_cardTimer->setInterval(1000);
+    connect(m_cardTimer, &QTimer::timeout, viewport(), qOverload<>(&QWidget::update));
 
     setUniformRowHeights(true);
     setRootIsDecorated(false);
@@ -136,7 +333,50 @@ EntryView::EntryView(QWidget* parent)
     connect(header(), SIGNAL(sectionMoved(int, int, int)), SIGNAL(viewStateChanged()));
     connect(header(), SIGNAL(sectionResized(int, int, int)), SIGNAL(viewStateChanged()));
     connect(header(), SIGNAL(sortIndicatorChanged(int, Qt::SortOrder)), SLOT(sortIndicatorChanged(int, Qt::SortOrder)));
+
+    applyCardMode();
+    connect(kpxcApp, &Application::themeChanged, this, &EntryView::applyCardMode);
 }
+
+void EntryView::applyCardMode()
+{
+    setCardMode(config()->get(Config::GUI_ApplicationTheme).toString().startsWith(QLatin1String("keego-")));
+}
+
+void EntryView::setCardMode(bool on)
+{
+    if (on == m_cardMode) {
+        return;
+    }
+    auto* delegate = static_cast<EntryCardDelegate*>(m_cardDelegate);
+    if (on) {
+        m_classicState = header()->saveState();
+        m_cardMode = true;
+        delegate->setCardMode(true);
+        for (int i = 0; i < header()->count(); ++i) {
+            if (i != EntryModel::Title) {
+                header()->hideSection(i);
+            }
+        }
+        header()->showSection(EntryModel::Title);
+        header()->setStretchLastSection(true);
+        m_cardTimer->start();
+    } else {
+        m_cardMode = false;
+        delegate->setCardMode(false);
+        m_cardTimer->stop();
+        header()->setStretchLastSection(false);
+        if (!m_classicState.isEmpty()) {
+            header()->setSortIndicator(-1, Qt::AscendingOrder);
+            header()->restoreState(m_classicState);
+        }
+        resetFixedColumns();
+        onHeaderChanged();
+    }
+    doItemsLayout();
+    viewport()->update();
+}
+
 
 void EntryView::contextMenuShortcutPressed()
 {
@@ -328,6 +568,10 @@ int EntryView::currentEntryIndex()
  */
 QByteArray EntryView::viewState() const
 {
+    // KEEGO: while the cards are shown, the columns the user chose are the ones that are stored
+    if (m_cardMode && !m_classicState.isEmpty()) {
+        return m_classicState;
+    }
     return header()->saveState();
 }
 
@@ -342,6 +586,17 @@ bool EntryView::setViewState(const QByteArray& state)
     resetFixedColumns();
     m_columnsNeedRelayout = state.isEmpty();
     onHeaderChanged();
+    if (m_cardMode) {
+        // the restored columns are kept aside, the list stays in card form
+        m_classicState = header()->saveState();
+        for (int i = 0; i < header()->count(); ++i) {
+            if (i != EntryModel::Title) {
+                header()->hideSection(i);
+            }
+        }
+        header()->showSection(EntryModel::Title);
+        header()->setStretchLastSection(true);
+    }
     return status;
 }
 

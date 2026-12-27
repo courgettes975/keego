@@ -19,6 +19,7 @@
 #include "DatabaseOpenWidget.h"
 #include "ui_DatabaseOpenWidget.h"
 
+#include "gui/Application.h"
 #include "gui/FileDialog.h"
 #include "gui/Icons.h"
 #include "gui/MainWindow.h"
@@ -41,6 +42,9 @@
 #include <QLabel>
 #include <QHBoxLayout>
 #include <QFrame>
+#include <QApplication>
+#include <QResizeEvent>
+#include <QVBoxLayout>
 
 namespace
 {
@@ -101,6 +105,42 @@ DatabaseOpenWidget::DatabaseOpenWidget(QWidget* parent)
     });
     connect(m_ui->useHardwareKeyCheckBox, &QCheckBox::toggled, m_ui->hardwareKeyCombo, &QComboBox::setEnabled);
 
+    // KEEGO: brand panel to the left of the form (KEEGO themes, wide window only)
+    m_rowMargins = m_ui->horizontalLayout_3->contentsMargins();
+    m_brandPanel = new QFrame(this);
+    m_brandPanel->setObjectName("keegoBrandPanel");
+    m_brandPanel->setMinimumWidth(300);
+    m_brandPanel->setMaximumWidth(420);
+    auto* brandLayout = new QVBoxLayout(m_brandPanel);
+    brandLayout->setContentsMargins(32, 40, 32, 32);
+    brandLayout->setSpacing(10);
+    auto* brandLogo = new QLabel(m_brandPanel);
+    brandLogo->setPixmap(icons()->applicationIcon().pixmap(64, 64));
+    brandLayout->addWidget(brandLogo);
+    auto* brandName = new QLabel(QStringLiteral("KEEGO"), m_brandPanel);
+    QFont brandFont = brandName->font();
+    brandFont.setPointSize(brandFont.pointSize() + 12);
+    brandFont.setBold(true);
+    brandName->setFont(brandFont);
+    brandLayout->addWidget(brandName);
+    auto* brandTagline = new QLabel(tr("Your passwords, on your device."), m_brandPanel);
+    brandTagline->setWordWrap(true);
+    brandLayout->addWidget(brandTagline);
+    brandLayout->addSpacing(24);
+    for (const auto& line : {tr("Compatible with KeePass databases (KDBX)"),
+                             tr("No network connection by default"),
+                             tr("Password, key file or security key")}) {
+        auto* item = new QLabel(QStringLiteral("\u2713  ") + line, m_brandPanel);
+        item->setWordWrap(true);
+        brandLayout->addWidget(item);
+    }
+    brandLayout->addStretch(1);
+    m_ui->horizontalLayout_3->insertWidget(0, m_brandPanel);
+    m_ui->horizontalLayout_3->setStretch(0, 0);
+    m_brandPanel->hide();
+    connect(kpxcApp, &Application::themeChanged, this, &DatabaseOpenWidget::updateBrandPanel);
+    updateBrandPanel();
+
     // KEEGO: a visible choice for the FIDO2 security key (Feitian, YubiKey...), shown only for a database that
     // is protected with one. The YubiKey challenge-response option above is a different mechanism.
     m_fido2Row = new QFrame(this);
@@ -154,6 +194,25 @@ DatabaseOpenWidget::DatabaseOpenWidget(QWidget* parent)
     connect(m_ui->quickUnlockButton, &QPushButton::pressed, this, [this] { openDatabase(); });
     connect(m_ui->resetQuickUnlockButton, &QPushButton::pressed, this, [this] { resetQuickUnlock(); });
     m_ui->resetQuickUnlockButton->setShortcut(Qt::Key_Escape);
+}
+
+void DatabaseOpenWidget::resizeEvent(QResizeEvent* event)
+{
+    DialogyWidget::resizeEvent(event);
+    updateBrandPanel();
+}
+
+void DatabaseOpenWidget::updateBrandPanel()
+{
+    if (!m_brandPanel) {
+        return;
+    }
+    const bool keego = config()->get(Config::GUI_ApplicationTheme).toString().startsWith(QLatin1String("keego-"));
+    const bool show = keego && width() >= 900;
+    if (m_brandPanel->isHidden() == show) {
+        m_brandPanel->setVisible(show);
+    }
+    m_ui->horizontalLayout_3->setContentsMargins(show ? QMargins(16, 16, 16, 16) : m_rowMargins);
 }
 
 DatabaseOpenWidget::~DatabaseOpenWidget() = default;

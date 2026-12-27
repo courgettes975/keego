@@ -1976,6 +1976,22 @@ Confirmez-vous ?</translation>
         <source>This database opens with your FIDO2 security key only: leave the password empty, plug the key in and unlock; Windows will ask you to touch it or use its PIN or fingerprint.</source>
         <translation>Cette base s'ouvre avec votre clé de sécurité FIDO2 seule : laissez le mot de passe vide, branchez la clé et déverrouillez ; Windows vous demandera de la toucher ou d'utiliser son code PIN ou son empreinte.</translation>
     </message>
+    <message>
+        <source>Your passwords, on your device.</source>
+        <translation>Vos mots de passe, sur votre appareil.</translation>
+    </message>
+    <message>
+        <source>Compatible with KeePass databases (KDBX)</source>
+        <translation>Compatible avec les bases KeePass (KDBX)</translation>
+    </message>
+    <message>
+        <source>No network connection by default</source>
+        <translation>Aucune connexion réseau par défaut</translation>
+    </message>
+    <message>
+        <source>Password, key file or security key</source>
+        <translation>Mot de passe, fichier clé ou clé de sécurité</translation>
+    </message>
 </context>
 <context>
     <name>DatabaseSettingWidgetMetaData</name>

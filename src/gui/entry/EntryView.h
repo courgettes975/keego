@@ -28,6 +28,8 @@ class EntryModel;
 class Group;
 class SortFilterHideProxyModel;
 class QActionGroup;
+class QStyledItemDelegate;
+class QTimer;
 
 class EntryView : public QTreeView
 {
@@ -73,11 +75,13 @@ private slots:
     void contextMenuShortcutPressed();
     void sortIndicatorChanged(int logicalIndex, Qt::SortOrder order);
     void jumpToGroupShortcut();
+    void applyCardMode();
 
 private:
     void resetFixedColumns();
     bool isColumnHidden(int logicalIndex);
     void onHeaderChanged();
+    void setCardMode(bool on);
 
     EntryModel* const m_model;
     SortFilterHideProxyModel* const m_sortModel;
@@ -88,6 +92,14 @@ private:
 
     QMenu* m_headerMenu;
     QActionGroup* m_columnActions;
+
+    // KEEGO: card look of the list with the KEEGO themes: the Title column draws an avatar, the title, the user
+    // name and the one-time code of the selected entry, and the other columns are hidden. The columns the user
+    // chose are kept in m_classicState, which is what viewState() reports while the cards are shown.
+    bool m_cardMode = false;
+    QByteArray m_classicState;
+    QStyledItemDelegate* m_cardDelegate = nullptr;
+    QTimer* m_cardTimer = nullptr;
 };
 
 #endif // KEEPASSX_ENTRYVIEW_H
