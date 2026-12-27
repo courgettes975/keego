@@ -1,0 +1,30 @@
+DatabaseWidget:!active,
+DatabaseWidget #groupView:!active, DatabaseWidget #tagView:!active,
+EntryPreviewWidget *:!active[blendIn="true"] {
+    background-color: @window@;
+}
+
+DatabaseWidget:disabled,
+DatabaseWidget #groupView:disabled, DatabaseWidget #tagView:disabled,
+EntryPreviewWidget *:disabled[blendIn="true"] {
+    background-color: @windowDisabled@;
+}
+
+QMenu {
+    border: 1px solid @border@;
+    border-radius: 8px;
+}
+
+QMenu::separator {
+    height: 1px;
+    background-color: @border@;
+}
+
+QToolTip {
+    color: @tipText@;
+    background-color: @tipBase@;
+}
+
+QGroupBox::title {
+    color: @muted@;
+}

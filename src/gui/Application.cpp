@@ -25,6 +25,7 @@
 #include "gui/MessageBox.h"
 #include "gui/osutils/OSUtils.h"
 #include "gui/styles/dark/DarkStyle.h"
+#include "gui/styles/keego/KeegoStyle.h"
 #include "gui/styles/light/LightStyle.h"
 
 #include <QFileInfo>
@@ -186,6 +187,12 @@ void Application::applyTheme()
         setPalette(s->standardPalette());
         setStyle(s);
         m_darkTheme = true;
+    } else if (appTheme == "keego-light" || appTheme == "keego-dark") {
+        const bool dark = appTheme == "keego-dark";
+        auto* s = new KeegoStyle(dark);
+        setPalette(s->standardPalette());
+        setStyle(s);
+        m_darkTheme = dark;
     } else {
         // Classic mode, don't check for dark theme on Windows
         // because Qt 5.x does not support it

@@ -2076,12 +2076,16 @@ void MainWindow::initViewMenu()
     m_ui->actionThemeAuto->setData("auto");
     m_ui->actionThemeLight->setData("light");
     m_ui->actionThemeDark->setData("dark");
+    m_ui->actionThemeKeegoLight->setData("keego-light");
+    m_ui->actionThemeKeegoDark->setData("keego-dark");
     m_ui->actionThemeClassic->setData("classic");
 
     auto themeActions = new QActionGroup(this);
     themeActions->addAction(m_ui->actionThemeAuto);
     themeActions->addAction(m_ui->actionThemeLight);
     themeActions->addAction(m_ui->actionThemeDark);
+    themeActions->addAction(m_ui->actionThemeKeegoLight);
+    themeActions->addAction(m_ui->actionThemeKeegoDark);
     themeActions->addAction(m_ui->actionThemeClassic);
 
     auto theme = config()->get(Config::GUI_ApplicationTheme).toString();
@@ -2230,6 +2234,8 @@ void MainWindow::initActionCollection()
                     m_ui->actionThemeAuto,
                     m_ui->actionThemeLight,
                     m_ui->actionThemeDark,
+                    m_ui->actionThemeKeegoLight,
+                    m_ui->actionThemeKeegoDark,
                     m_ui->actionThemeClassic,
                     m_ui->actionCompactMode,
 #ifndef Q_OS_MACOS

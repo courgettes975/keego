@@ -6354,6 +6354,14 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
         <translation>Sombre</translation>
     </message>
     <message>
+        <source>KEEGO light</source>
+        <translation>KEEGO clair</translation>
+    </message>
+    <message>
+        <source>KEEGO dark</source>
+        <translation>KEEGO sombre</translation>
+    </message>
+    <message>
         <source>Classic (Platform-native)</source>
         <translation>Classique (de la plateforme)</translation>
     </message>
@@ -6688,6 +6696,14 @@ Voulez-vous poursuivre avec ce fichier ?</translation>
     <message>
         <source>Set Theme: Dark</source>
         <translation>Définir le thème : sombre</translation>
+    </message>
+    <message>
+        <source>Set Theme: KEEGO light</source>
+        <translation>Définir le thème : KEEGO clair</translation>
+    </message>
+    <message>
+        <source>Set Theme: KEEGO dark</source>
+        <translation>Définir le thème : KEEGO sombre</translation>
     </message>
     <message>
         <source>Set Theme: Classic</source>

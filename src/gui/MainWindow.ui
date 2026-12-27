@@ -392,6 +392,8 @@
      <addaction name="actionThemeAuto"/>
      <addaction name="actionThemeLight"/>
      <addaction name="actionThemeDark"/>
+     <addaction name="actionThemeKeegoLight"/>
+     <addaction name="actionThemeKeegoDark"/>
      <addaction name="actionThemeClassic"/>
     </widget>
     <addaction name="menuTheme"/>
@@ -1278,6 +1280,28 @@
    </property>
    <property name="toolTip">
     <string>Set Theme: Dark</string>
+   </property>
+  </action>
+  <action name="actionThemeKeegoLight">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>KEEGO light</string>
+   </property>
+   <property name="toolTip">
+    <string>Set Theme: KEEGO light</string>
+   </property>
+  </action>
+  <action name="actionThemeKeegoDark">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>KEEGO dark</string>
+   </property>
+   <property name="toolTip">
+    <string>Set Theme: KEEGO dark</string>
    </property>
   </action>
   <action name="actionThemeClassic">
