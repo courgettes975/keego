@@ -15,7 +15,7 @@ Si l'app OneDrive est installee sur l'appareil, OneDrive apparait dans Fichiers 
 - **Face ID / Touch ID** (option, par base) : voir « Securite ».
 - **Logos des sites** (option, desactivee par defaut) : voir « Securite ».
 - Verrouille a l'instant ou l'app passe en arriere-plan, et apres 5 minutes sans toucher l'ecran.
-- Efface le presse-papiers 30 secondes apres une copie (si le contenu n'a pas change).
+- Presse-papiers : une valeur copiee reste sur l'appareil (elle n'est pas proposee aux autres appareils par le presse-papiers universel) et iOS la supprime de lui-meme apres le delai des reglages (30 s par defaut, jamais possible), meme si KEEGO est en arriere-plan. Quand l'app passe en arriere-plan, la base se verrouille mais le presse-papiers n'est pas vide : on peut aller coller dans une autre app.
 
 ## Interface
 
@@ -69,7 +69,7 @@ Si l'app est fermee avant l'envoi, les modifications sont conservees et proposee
 - **Non verifie** :
   - l'**envoi vers OneDrive** (selecteur d'export et « Remplacer ») : impossible a piloter sur le simulateur, non consigne sur l'iPhone ;
   - Face ID sur le simulateur : il refuse l'acces au Trousseau sans signature Xcode (erreur -34018) ; verifie a la place sur l'iPhone ;
-  - la modification d'une fiche existante et la mise a la corbeille au toucher, le presse-papiers et son effacement, le verrouillage a l'arriere-plan, une base FIDO2 avec mot de passe de secours, le clavier a l'ecran dans le formulaire.
+  - la modification d'une fiche existante et la mise a la corbeille au toucher, le presse-papiers sur l'iPad, la disparition de la valeur apres le delai sur un vrai appareil et la copie locale sans presse-papiers universel (sur l'iPhone, le collage dans une autre app est confirme par l'utilisateur ; sur le simulateur, la valeur reste disponible quand on passe dans une autre app, puis disparait apres le delai), le verrouillage a l'arriere-plan, une base FIDO2 avec mot de passe de secours, le clavier a l'ecran dans le formulaire.
 - Les tests du simulateur utilisent l'option CMake `KEEGO_IOS_UI_TEST` (desactivee par defaut, jamais pour une version a installer) qui pilote l'app depuis des variables d'environnement.
 
 ## Choix du fichier (important sur iOS)

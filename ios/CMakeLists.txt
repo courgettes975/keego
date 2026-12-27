@@ -64,6 +64,7 @@ set_source_files_properties(${KEEGO_PRIVACY_MANIFEST} PROPERTIES MACOSX_PACKAGE_
 
 qt_add_executable(keego-ios MACOSX_BUNDLE main.cpp MainWindow.cpp MainWindow.h FilePicker.h FilePicker.mm Biometrics.h Biometrics.mm SiteIcons.h SiteIcons.cpp
     SharedStore.h SharedStore.mm OtpQr.h OtpQr.cpp ExtraScreens.h ExtraScreens.cpp QrScanner.h QrScanner.mm WatchSync.h WatchSync.mm
+    SecureClipboard.h SecureClipboard.mm
     ${KEEGO_ICON_CATALOG} ${KEEGO_PRIVACY_MANIFEST})
 target_link_libraries(keego-ios PRIVATE keego_core Qt6::Widgets Qt6::Network "-framework UIKit" "-framework UniformTypeIdentifiers"
     "-framework LocalAuthentication" "-framework Security"

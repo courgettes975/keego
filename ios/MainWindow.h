@@ -124,6 +124,8 @@ private:
     void clearDetail();
     Group* currentGroup() const;
     void restartIdleTimer();
+    // lock(), but the clipboard can be left alone (the app going to the background must not empty it)
+    void lockNow(bool clearClipboard);
     void applyPreferences();
     void openTrash();
     void openHistory();

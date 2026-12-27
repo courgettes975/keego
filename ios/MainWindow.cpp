@@ -14,6 +14,7 @@
 #include "ExtraScreens.h"
 #include "OtpQr.h"
 #include "QrScanner.h"
+#include "SecureClipboard.h"
 #include "SharedStore.h"
 #include "SiteIcons.h"
 #include "WatchSync.h"
@@ -2709,7 +2710,7 @@ void MainWindow::copyField(const QString& value, const QString& what)
     if (value.isEmpty()) {
         return;
     }
-    QGuiApplication::clipboard()->setText(value);
+    SecureClipboard::copy(value, prefClipboardSeconds()); // local to this device, expires by itself
     m_lastCopied = value;
     if (prefClipboardSeconds() > 0) {
         m_clipboardTimer.start();
@@ -2748,7 +2749,14 @@ void MainWindow::clearClipboardIfUnchanged()
 
 void MainWindow::lock()
 {
-    clearClipboardIfUnchanged();
+    lockNow(true);
+}
+
+void MainWindow::lockNow(bool clearClipboard)
+{
+    if (clearClipboard) {
+        clearClipboardIfUnchanged();
+    }
     m_idleTimer.stop();
     clearDetail();
     m_currentGroup = QUuid();
@@ -2781,9 +2789,11 @@ void MainWindow::removeImportedCopy()
 
 void MainWindow::onApplicationStateChanged(Qt::ApplicationState state)
 {
-    // the app goes to the background (app switcher, home): lock at once
+    // the app goes to the background (app switcher, home, another app to paste into): lock at once. The clipboard is
+    // left alone: the user is most likely leaving to paste what was just copied, and iOS removes it by itself when
+    // the delay chosen in the settings is over.
     if (state == Qt::ApplicationHidden || state == Qt::ApplicationSuspended) {
-        lock();
+        lockNow(false);
     }
 }
 
@@ -2924,6 +2934,10 @@ void MainWindow::runTestStep(const QString& dbPath, const QString& password, con
             selectTab(step.mid(4).toInt());
         } else if (step == QLatin1String("gen")) {
             regeneratePassword();
+        } else if (step == QLatin1String("copy")) {
+            // test only: copy a fixed value the way a tap on a field does, then say what the clipboard holds
+            copyField(QStringLiteral("KEEGO-CLIP-TEST-7391"), QStringLiteral("Test value"));
+            testLog(QStringLiteral("copied; clipboard now: '%1'").arg(QGuiApplication::clipboard()->text()));
         } else if (step == QLatin1String("new")) {
             openEditor(QUuid());
             m_edTitle->setText(QStringLiteral("Exemple"));
