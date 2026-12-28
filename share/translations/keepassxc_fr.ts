@@ -10779,6 +10779,18 @@ Cette option est déconseillée, utiliser plutôt --set-key-file.</translation>
 <context>
     <name>TagView</name>
     <message>
+        <source>Change Color...</source>
+        <translation>Changer la couleur…</translation>
+    </message>
+    <message>
+        <source>Remove Color</source>
+        <translation>Retirer la couleur</translation>
+    </message>
+    <message>
+        <source>Color of tag &quot;%1&quot;</source>
+        <translation>Couleur de l’étiquette « %1 »</translation>
+    </message>
+    <message>
         <source>Remove Search</source>
         <translation>Supprimer la recherche</translation>
     </message>

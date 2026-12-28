@@ -20,6 +20,7 @@
 #include "core/Database.h"
 #include "core/Metadata.h"
 #include "gui/Icons.h"
+#include "gui/tag/TagIcon.h"
 #include "gui/MessageBox.h"
 
 #include <QApplication>
@@ -105,7 +106,8 @@ QVariant TagModel::data(const QModelIndex& index, int role) const
         if (row < m_tagListStart) {
             return icons()->icon("database-search");
         }
-        return icons()->icon("tag");
+        // KEEGO: a coloured disc when a colour was chosen for this tag
+        return tagIcon(m_db ? m_db->metadata()->tagColor(m_tagList.at(row).first) : QString());
     case Qt::DisplayRole:
         return m_tagList.at(row).first;
     case Qt::UserRole:

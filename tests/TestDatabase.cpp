@@ -28,6 +28,8 @@
 #include "core/Tools.h"
 #include "crypto/Crypto.h"
 #include "format/KeePass2Writer.h"
+#include "keys/CompositeKey.h"
+#include "keys/PasswordKey.h"
 #include "util/TemporaryFile.h"
 
 #ifdef Q_OS_WIN
@@ -306,6 +308,53 @@ void TestDatabase::testExternallyModified()
     QVERIFY(db->save(Database::Atomic, {}, &error));
     // ignoreFileChangesUntilSaved should reset after save
     QVERIFY(db->ignoreFileChangesUntilSaved() == false);
+}
+
+void TestDatabase::testTagColors()
+{
+    Database db;
+    auto* meta = db.metadata();
+    QVERIFY(meta->tagColors().isEmpty());
+    QCOMPARE(meta->tagColor("work"), QString());
+
+    // a colour is stored as #rrggbb, whatever form was given
+    meta->setTagColor("work", "#ABCDEF");
+    meta->setTagColor("home", "red");
+    QCOMPARE(meta->tagColor("work"), QString("#abcdef"));
+    QCOMPARE(meta->tagColor("home"), QString("#ff0000"));
+
+    // unicode, quotes and separators in the tag name
+    meta->setTagColor(QString::fromUtf8("caf\u00e9 \"x\";y,z"), "#112233");
+    QCOMPARE(meta->tagColor(QString::fromUtf8("caf\u00e9 \"x\";y,z")), QString("#112233"));
+
+    // invalid input is ignored and does not erase the existing colour
+    meta->setTagColor("work", "not a colour");
+    meta->setTagColor("", "#000000");
+    QCOMPARE(meta->tagColor("work"), QString("#abcdef"));
+    QCOMPARE(meta->tagColors().size(), 3);
+
+    // the colours survive a save and a reload (they live in the database custom data)
+    auto key = QSharedPointer<CompositeKey>::create();
+    key->addKey(QSharedPointer<PasswordKey>::create("a"));
+    TemporaryFile file;
+    QVERIFY(file.open());
+    file.close();
+    QString error;
+    db.setKey(key);
+    QVERIFY(db.saveAs(file.fileName(), Database::Atomic, QString(), &error));
+    Database reopened;
+    QVERIFY(reopened.open(file.fileName(), key, &error));
+    QCOMPARE(reopened.metadata()->tagColor("home"), QString("#ff0000"));
+    QCOMPARE(reopened.metadata()->tagColor(QString::fromUtf8("caf\u00e9 \"x\";y,z")), QString("#112233"));
+
+    // removing one colour leaves the others; removing the last drops the custom data key
+    meta->removeTagColor("work");
+    QCOMPARE(meta->tagColor("work"), QString());
+    QCOMPARE(meta->tagColors().size(), 2);
+    meta->removeTagColor("home");
+    meta->removeTagColor(QString::fromUtf8("caf\u00e9 \"x\";y,z"));
+    QVERIFY(meta->tagColors().isEmpty());
+    QVERIFY(!meta->customData()->contains("KEEGO_TagColors"));
 }
 
 void TestDatabase::testCustomAttributeKeys()

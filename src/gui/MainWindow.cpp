@@ -46,11 +46,13 @@
 #include "autotype/AutoType.h"
 #include "gui/reports/ReportsDialog.h"
 #include "core/InactivityTimer.h"
+#include "core/Metadata.h"
 #include "core/Resources.h"
 #include "core/Tools.h"
 #include "gui/AboutDialog.h"
 #include "gui/ActionCollection.h"
 #include "gui/Icons.h"
+#include "gui/tag/TagIcon.h"
 #include "gui/MessageBox.h"
 #include "gui/SearchWidget.h"
 #include "gui/ShortcutSettingsPage.h"
@@ -848,6 +850,8 @@ void MainWindow::updateSetTagsMenu()
                 action->setCheckable(true);
                 m_setTagsMenuActions->addAction(action);
             }
+            // KEEGO: show the colour chosen for the tag
+            action->setIcon(tagIcon(dbWidget->database()->metadata()->tagColor(tag)));
             action->setChecked(selectedTags.contains(tag));
         }
     }

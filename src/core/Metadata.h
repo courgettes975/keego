@@ -157,6 +157,13 @@ public:
     void addSavedSearch(const QString& name, const QString& searchtext);
     void deleteSavedSearch(const QString& name);
     QVariantMap savedSearches();
+
+    // KEEGO: colour of a tag, stored as one JSON object in the database custom data under the key
+    // "KEEGO_TagColors" ({"tag": "#RRGGBB"}). Other KeePass programs keep it as unknown custom data.
+    QVariantMap tagColors() const;
+    QString tagColor(const QString& tag) const;
+    void setTagColor(const QString& tag, const QString& color);
+    void removeTagColor(const QString& tag);
     /*
      * Copy all attributes from other except:
      * - Group pointers/uuids

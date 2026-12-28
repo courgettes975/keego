@@ -22,8 +22,10 @@
 #include "core/Metadata.h"
 #include "gui/Application.h"
 #include "gui/Icons.h"
+#include "gui/tag/TagIcon.h"
 #include "gui/MessageBox.h"
 
+#include <QColorDialog>
 #include <QMenu>
 #include <QPainter>
 #include <QStyledItemDelegate>
@@ -86,17 +88,35 @@ void TagView::contextMenuRequested(const QPoint& pos)
             m_db->metadata()->deleteSavedSearch(index.data(Qt::DisplayRole).toString());
         }
     } else if (type == TagModel::TAG) {
-        // Allow removing tags from all entries in a database
+        const auto tag = index.data(Qt::DisplayRole).toString();
+        const auto currentColor = m_db->metadata()->tagColor(tag);
+
         QMenu menu;
-        auto action = menu.exec({new QAction(icons()->icon("trash"), tr("Remove Tag"), nullptr)}, mapToGlobal(pos));
-        if (action) {
-            auto tag = index.data(Qt::DisplayRole).toString();
+        // KEEGO: choose or clear the colour of the tag
+        auto* colorAction = menu.addAction(tagIcon(currentColor), tr("Change Color..."));
+        auto* clearColorAction = menu.addAction(tr("Remove Color"));
+        clearColorAction->setEnabled(!currentColor.isEmpty());
+        menu.addSeparator();
+        // Allow removing tags from all entries in a database
+        auto* removeAction = menu.addAction(icons()->icon("trash"), tr("Remove Tag"));
+
+        auto action = menu.exec(mapToGlobal(pos));
+        if (action == colorAction) {
+            const QColor initial = currentColor.isEmpty() ? QColor(0x2F, 0x54, 0xC9) : QColor::fromString(currentColor);
+            const QColor chosen = QColorDialog::getColor(initial, this, tr("Color of tag \"%1\"").arg(tag));
+            if (chosen.isValid()) {
+                m_db->metadata()->setTagColor(tag, chosen.name(QColor::HexRgb));
+            }
+        } else if (action == clearColorAction) {
+            m_db->metadata()->removeTagColor(tag);
+        } else if (action == removeAction) {
             auto ans = MessageBox::question(this,
                                             tr("Confirm Remove Tag"),
                                             tr("Remove tag \"%1\" from all entries in this database?").arg(tag),
                                             MessageBox::Remove | MessageBox::Cancel);
             if (ans == MessageBox::Remove) {
                 m_db->removeTag(tag);
+                m_db->metadata()->removeTagColor(tag);
             }
         }
     }

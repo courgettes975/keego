@@ -21,6 +21,7 @@
 #include "core/Clock.h"
 #include "core/Group.h"
 
+#include <QColor>
 #include <QCryptographicHash>
 #include <QJsonDocument>
 
@@ -35,6 +36,7 @@ namespace customDataKeys
 {
     static const QString savedSearch = QStringLiteral("KPXC_SavedSearch");
     static const QString autosaveDelay = QStringLiteral("KPXC_autosaveDelayMin");
+    static const QString tagColors = QStringLiteral("KEEGO_TagColors");
 }; // namespace customDataKeys
 
 Metadata::Metadata(QObject* parent)
@@ -534,4 +536,42 @@ QVariantMap Metadata::savedSearches()
     auto searches = m_customData->value(customDataKeys::savedSearch);
     auto json = QJsonDocument::fromJson(searches.toUtf8());
     return json.toVariant().toMap();
+}
+
+QVariantMap Metadata::tagColors() const
+{
+    const auto text = m_customData->value(customDataKeys::tagColors);
+    return QJsonDocument::fromJson(text.toUtf8()).toVariant().toMap();
+}
+
+QString Metadata::tagColor(const QString& tag) const
+{
+    const auto color = tagColors().value(tag).toString();
+    return QColor::isValidColorName(color) ? color : QString();
+}
+
+void Metadata::setTagColor(const QString& tag, const QString& color)
+{
+    if (tag.isEmpty() || !QColor::isValidColorName(color)) {
+        return;
+    }
+    auto colors = tagColors();
+    // always stored as #RRGGBB, whatever form the caller used
+    colors.insert(tag, QColor::fromString(color).name(QColor::HexRgb));
+    m_customData->set(customDataKeys::tagColors, QJsonDocument::fromVariant(colors).toJson(QJsonDocument::Compact));
+}
+
+void Metadata::removeTagColor(const QString& tag)
+{
+    auto colors = tagColors();
+    if (!colors.contains(tag)) {
+        return;
+    }
+    colors.remove(tag);
+    if (colors.isEmpty()) {
+        m_customData->remove(customDataKeys::tagColors);
+    } else {
+        m_customData->set(customDataKeys::tagColors,
+                          QJsonDocument::fromVariant(colors).toJson(QJsonDocument::Compact));
+    }
 }
